@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ration Dealer Check</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;background:#f4f6fa;color:#222;min-height:100vh}
+.warning-banner{background:#fff3cd;border-bottom:2px solid #ffc107;padding:8px 16px;text-align:center;font-size:13px;color:#856404}
+nav{background:#1a5276;color:#fff;padding:12px 20px;display:flex;align-items:center;gap:16px}
+nav h1{font-size:18px;font-weight:700}
+nav .spacer{flex:1}
+nav button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:6px;cursor:pointer;font-size:13px}
+nav button:hover{background:rgba(255,255,255,.25)}
+.tabs{display:flex;gap:0;border-bottom:2px solid #d0d7de;padding:0 20px;background:#fff}
+.tab{padding:10px 20px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px;font-size:14px;color:#666}
+.tab.active{border-bottom-color:#1a5276;color:#1a5276;font-weight:600}
+.page{display:none;padding:20px}
+.page.active{display:block}
+.card{background:#fff;border-radius:10px;padding:20px;box-shadow:0 1px 4px rgba(0,0,0,.08);margin-bottom:16px}
+.card h2{font-size:16px;margin-bottom:14px;color:#1a5276}
+.form-row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.form-group{display:flex;flex-direction:column;gap:4px;flex:1;min-width:160px}
+label{font-size:12px;font-weight:600;color:#555}
+input,select,textarea{padding:8px 10px;border:1px solid #d0d7de;border-radius:6px;font-size:14px;width:100%}
+input:focus,select:focus{outline:none;border-color:#1a5276;box-shadow:0 0 0 3px rgba(26,82,118,.1)}
+.btn{padding:9px 18px;border:none;border-radius:6px;cursor:pointer;font-size:14px;font-weight:600;transition:all .15s}
+.btn-primary{background:#1a5276;color:#fff}
+.btn-primary:hover{background:#154360}
+.btn-success{background:#1e8449;color:#fff}
+.btn-success:hover{background:#196f3d}
+.btn-danger{background:#c0392b;color:#fff}
+.btn-danger:hover{background:#a93226}
+.btn-secondary{background:#ecf0f1;color:#333;border:1px solid #bdc3c7}
+.btn-secondary:hover{background:#dfe6e9}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:5px 12px;font-size:12px}
+.badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:11px;font-weight:700}
+.badge-primary{background:#d6eaf8;color:#1a5276}
+.badge-success{background:#d5f5e3;color:#1e8449}
+.badge-warning{background:#fef9e7;color:#9a7d0a}
+.badge-danger{background:#fadbd8;color:#c0392b}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:#f4f6fa;padding:9px 10px;text-align:left;font-weight:600;color:#555;border-bottom:2px solid #e0e3e8;cursor:pointer;user-select:none;white-space:nowrap}
+th:hover{background:#eaf0f6}
+td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:top}
+tr:hover td{background:#f8fafc}
+.excluded-b td{background:#fef9e7!important;color:#9a7d0a}
+.excluded-c td{background:#fdedec!important;color:#c0392b}
+.progress-bar{height:8px;background:#ecf0f1;border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:#1a5276;transition:width .3s}
+.alert{padding:12px 16px;border-radius:6px;margin:8px 0;font-size:13px}
+.alert-info{background:#d6eaf8;color:#1a5276;border:1px solid #aed6f1}
+.alert-success{background:#d5f5e3;color:#1e8449;border:1px solid #a9dfbf}
+.alert-warning{background:#fef9e7;color:#9a7d0a;border:1px solid #f9e79f}
+.alert-error{background:#fadbd8;color:#c0392b;border:1px solid #f1948a}
+.stat-row{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.stat{background:#f4f6fa;border-radius:8px;padding:14px 18px;flex:1;min-width:120px}
+.stat .num{font-size:28px;font-weight:700;color:#1a5276}
+.stat .lbl{font-size:12px;color:#777;margin-top:2px}
+.search-bar{position:relative;margin-bottom:12px}
+.search-bar input{padding-left:32px}
+.search-bar::before{content:'🔍';position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:14px}
+.result-tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.result-tab{padding:7px 16px;border-radius:20px;cursor:pointer;font-size:13px;border:2px solid #e0e3e8;background:#fff;font-weight:600}
+.result-tab.active{border-color:#1a5276;background:#1a5276;color:#fff}
+.upload-zone{border:2px dashed #aed6f1;border-radius:10px;padding:30px;text-align:center;cursor:pointer;transition:all .2s;background:#f8fafc}
+.upload-zone:hover,.upload-zone.drag{border-color:#1a5276;background:#eaf0f6}
+.upload-zone p{color:#777;font-size:14px;margin-top:8px}
+.mapping-table td,th{padding:6px 10px}
+.spinner{display:inline-block;width:16px;height:16px;border:3px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loginPage{min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a5276,#2980b9)}
+.login-card{background:#fff;border-radius:16px;padding:40px;width:360px;box-shadow:0 8px 32px rgba(0,0,0,.2)}
+.login-card h1{font-size:22px;color:#1a5276;margin-bottom:6px}
+.login-card p{color:#888;font-size:13px;margin-bottom:24px}
+.error-list{max-height:150px;overflow-y:auto;background:#fff8f8;border:1px solid #f5c6cb;border-radius:6px;padding:8px;font-size:12px}
+.error-list li{padding:2px 0;color:#c0392b}
+@media(max-width:600px){.form-row{flex-direction:column}.stat-row{flex-direction:column}.result-tabs{flex-direction:column}}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<div id="loginPage">
+  <div class="login-card">
+    <h1>🏛️ Ration Dealer Check</h1>
+    <p>Authorised monitoring tool — Bihar PDS</p>
+    <div class="form-group" style="margin-bottom:16px">
+      <label>Password</label>
+      <input type="password" id="loginPassword" placeholder="Enter app password" onkeydown="if(event.key==='Enter')doLogin()"/>
+    </div>
+    <button class="btn btn-primary" style="width:100%" onclick="doLogin()" id="loginBtn">Sign In</button>
+    <div id="loginError" class="alert alert-error" style="display:none;margin-top:12px"></div>
+  </div>
+</div>
+
+<!-- Main App -->
+<div id="app" style="display:none">
+  <div class="warning-banner">
+    ⚠️ This tool is for <strong>authorised monitoring and audit use only</strong>. All access is logged. Unauthorised use is prohibited.
+  </div>
+  <nav>
+    <h1>🏛️ Ration Dealer Check</h1>
+    <div class="spacer"></div>
+    <button onclick="doLogout()">Sign Out</button>
+  </nav>
+  <div class="tabs">
+    <div class="tab active" onclick="showPage('setup')">Setup</div>
+    <div class="tab" onclick="showPage('fetch')">Fetch Data</div>
+    <div class="tab" onclick="showPage('upload')">Upload</div>
+    <div class="tab" onclick="showPage('status')">Data Status</div>
+    <div class="tab" onclick="showPage('check')">Run Check</div>
+    <div class="tab" onclick="showPage('appSettings')">Settings</div>
+  </div>
+
+  <!-- SETUP PAGE -->
+  <div class="page active" id="page-setup">
+    <div class="card">
+      <h2>📍 Target Dealer Setup</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:16px">Configure the district, block and target dealer you want to audit.</p>
+
+      <div class="alert alert-info" style="margin-bottom:16px">
+        <strong>Portal Authentication:</strong> If the portal requires a session cookie, paste it below before fetching.
+        Open the portal in your browser, log in, then copy the cookie from DevTools (Application → Cookies).
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Portal Session Cookie (optional)</label>
+          <input type="text" id="sessionCookie" placeholder="SESSION=abc123... or just the token value"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>District</label>
+          <select id="districtSelect" onchange="onDistrictChange()">
+            <option value="">— select or type below —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>District ID (manual) <small style="color:#888">3-digit portal code</small></label>
+          <input type="text" id="districtId" placeholder="e.g. 223"/>
+        </div>
+        <div class="form-group">
+          <label>District Name (manual)</label>
+          <input type="text" id="districtName" placeholder="e.g. KHAGARIA"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Block / Office</label>
+          <select id="blockSelect" onchange="onBlockChange()">
+            <option value="">— select or type below —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Block ID (manual) <small style="color:#888">5-digit afsoCode</small></label>
+          <input type="text" id="blockId" placeholder="e.g. 01328"/>
+        </div>
+        <div class="form-group">
+          <label>Block Name (manual)</label>
+          <input type="text" id="blockName" placeholder="e.g. PARBATTA"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Target Dealer</label>
+          <select id="dealerSelect" onchange="onDealerChange()">
+            <option value="">— select or type below —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Dealer Shop No. (display)</label>
+          <input type="text" id="dealerShopNo" placeholder="e.g. 96"/>
+        </div>
+        <div class="form-group">
+          <label>Dealer FPS ID <small style="color:#888">(12-digit internal ID for portal fetch)</small></label>
+          <input type="text" id="dealerId" placeholder="e.g. 122300000001"/>
+        </div>
+        <div class="form-group">
+          <label>Dealer Name (manual)</label>
+          <input type="text" id="dealerName" placeholder="e.g. DEMO DEALER"/>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-secondary" onclick="loadPortalData()">🔄 Load from Portal</button>
+        <button class="btn btn-primary" onclick="saveSetup()">💾 Save Setup</button>
+      </div>
+      <div id="setupMsg" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- FETCH PAGE -->
+  <div class="page" id="page-fetch">
+    <div class="card">
+      <h2>📡 Fetch Data from Portal</h2>
+      <div class="alert alert-warning" style="margin-bottom:12px">
+        The portal may require a valid session cookie. If fetching fails, solve captcha/OTP at <a href="https://epos.bihar.gov.in" target="_blank">epos.bihar.gov.in</a>, copy your session cookie, and paste it on the Setup page.
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Months to Fetch</label>
+          <div id="monthCheckboxes" style="display:flex;gap:8px;flex-wrap:wrap;padding:8px 0"></div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group" style="flex:0 0 auto">
+          <label>Force Refresh (re-download cached)</label>
+          <label style="display:flex;align-items:center;gap:6px;margin-top:6px">
+            <input type="checkbox" id="forceRefresh"/> Yes, overwrite existing data
+          </label>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startFetch()" id="fetchBtn">📥 Start Fetch</button>
+      <div id="fetchProgress" style="margin-top:16px;display:none">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0"></div></div>
+        <div id="progressText" style="font-size:13px;color:#555;margin-top:4px"></div>
+        <div id="fetchErrors" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- UPLOAD PAGE -->
+  <div class="page" id="page-upload">
+    <div class="card">
+      <h2>📤 Upload Transaction File</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:16px">Upload CSV, Excel (.xlsx/.xls), or XML export from the portal. Re-uploading the same dealer+month replaces existing data.</p>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Default Block ID</label>
+          <input type="text" id="uploadBlockId" placeholder="e.g. 0401"/>
+        </div>
+        <div class="form-group">
+          <label>Default Block Name</label>
+          <input type="text" id="uploadBlockName" placeholder="e.g. PARBATTA"/>
+        </div>
+        <div class="form-group">
+          <label>Default District ID</label>
+          <input type="text" id="uploadDistrictId" placeholder="e.g. 04"/>
+        </div>
+        <div class="form-group">
+          <label>Default District Name</label>
+          <input type="text" id="uploadDistrictName" placeholder="e.g. KHAGARIA"/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Default Month (if not in file)</label>
+          <input type="month" id="uploadDefaultMonth"/>
+        </div>
+        <div class="form-group">
+          <label>Default Dealer ID</label>
+          <input type="text" id="uploadDefaultDealerId" placeholder="e.g. 96"/>
+        </div>
+        <div class="form-group">
+          <label>Default Dealer Name</label>
+          <input type="text" id="uploadDefaultDealerName" placeholder="e.g. Demo Dealer"/>
+        </div>
+      </div>
+
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()"
+           ondrop="handleDrop(event)" ondragover="event.preventDefault();this.classList.add('drag')"
+           ondragleave="this.classList.remove('drag')">
+        <div style="font-size:36px">📁</div>
+        <p><strong>Click to select file</strong> or drag & drop here</p>
+        <p>Supported: .csv, .xlsx, .xls, .xml</p>
+      </div>
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls,.xml" style="display:none" onchange="handleFileSelect(event)"/>
+      <div id="uploadResult" style="margin-top:12px"></div>
+    </div>
+
+    <!-- Column mapping -->
+    <div class="card" id="mappingCard" style="display:none">
+      <h2>🗂️ Column Mapping Required</h2>
+      <p style="font-size:13px;color:#666;margin-bottom:12px">Could not auto-detect all required columns. Please map them below.</p>
+      <div id="mappingForm"></div>
+      <button class="btn btn-primary" style="margin-top:12px" onclick="submitWithMapping()">Upload with Mapping</button>
+    </div>
+  </div>
+
+  <!-- DATA STATUS PAGE -->
+  <div class="page" id="page-status">
+    <div class="card">
+      <h2>📊 Data Status</h2>
+      <button class="btn btn-secondary btn-sm" onclick="loadDataStatus()" style="margin-bottom:12px">🔄 Refresh</button>
+      <div id="statusContent">
+        <p style="color:#888">Click Refresh to load</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHECK PAGE -->
+  <div class="page" id="page-check">
+    <div class="card">
+      <h2>🔍 Run Eligibility Check</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Current Month</label>
+          <input type="month" id="currentMonth"/>
+        </div>
+        <div class="form-group">
+          <label>Lookback Months</label>
+          <input type="number" id="lookbackMonths" value="3" min="1" max="12"/>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="flex:2;min-width:220px">
+          <label>Target Dealer <small style="color:#888">(from loaded data)</small></label>
+          <select id="checkDealerSelect" onchange="onCheckDealerChange()">
+            <option value="">— loading available dealers —</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Block ID</label>
+          <input type="text" id="checkBlockId" placeholder="auto-filled" readonly style="background:#f8f8f8"/>
+        </div>
+        <div class="form-group">
+          <label>Dealer ID</label>
+          <input type="text" id="checkDealerId" placeholder="auto-filled" readonly style="background:#f8f8f8"/>
+        </div>
+      </div>
+
+      <div id="checkSetupInfo" class="alert alert-info" style="margin-bottom:12px"></div>
+      <button class="btn btn-success" onclick="runCheck()" id="checkBtn">▶ Run Check</button>
+      <div id="checkMsg" style="margin-top:8px"></div>
+    </div>
+
+    <div id="checkResults" style="display:none">
+      <div class="stat-row">
+        <div class="stat"><div class="num" id="countA">0</div><div class="lbl">List A — Collected in lookback</div></div>
+        <div class="stat"><div class="num" id="countB">0</div><div class="lbl">List B — Not in current month (target)</div></div>
+        <div class="stat" style="background:#d5f5e3"><div class="num" id="countC" style="color:#1e8449">0</div><div class="lbl">List C — Final eligible list</div></div>
+      </div>
+
+      <div class="result-tabs">
+        <div class="result-tab active" onclick="showResultTab('C')">List C (Final)</div>
+        <div class="result-tab" onclick="showResultTab('B')">List B</div>
+        <div class="result-tab" onclick="showResultTab('A')">List A</div>
+        <div class="result-tab" onclick="showResultTab('ALL')">All (annotated)</div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <div class="search-bar" style="flex:1;min-width:200px">
+            <input type="text" id="tableSearch" placeholder="Search by card number or name..." oninput="filterTable()"/>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="exportList('csv')">⬇ CSV</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportList('xlsx')">⬇ Excel</button>
+        </div>
+        <div class="table-wrap">
+          <table id="resultTable">
+            <thead>
+              <tr>
+                <th onclick="sortTable(0)">#</th>
+                <th onclick="sortTable(1)">Card Number</th>
+                <th onclick="sortTable(2)">Head Name</th>
+                <th onclick="sortTable(3)">Last Month</th>
+                <th onclick="sortTable(4)">Months Collected</th>
+                <th onclick="sortTable(5)">Status</th>
+                <th onclick="sortTable(6)">Reason</th>
+              </tr>
+            </thead>
+            <tbody id="resultBody"></tbody>
+          </table>
+        </div>
+        <div id="tableCount" style="font-size:12px;color:#888;margin-top:8px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS PAGE -->
+  <div class="page" id="page-appSettings">
+    <div class="card">
+      <h2>⚙️ Settings</h2>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Lookback Months (default)</label>
+          <input type="number" id="settingLookback" min="1" max="24" value="3"/>
+        </div>
+        <div class="form-group">
+          <label>Data Retention Days</label>
+          <input type="number" id="settingRetention" min="30" max="730" value="180"/>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="saveSettings()">💾 Save</button>
+        <button class="btn btn-secondary" onclick="purgeOld()">🗑️ Purge Old Data</button>
+        <button class="btn btn-danger" onclick="deleteAllData()">⚠️ Delete ALL Data</button>
+      </div>
+      <div id="settingsMsg" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State ─────────────────────────────────────────────────────────────────────
+let setup = JSON.parse(localStorage.getItem('ratSetup') || '{}');
+let checkResult = null;
+let activeResultTab = 'C';
+let sortCol = -1, sortAsc = true;
+let uploadFile = null, uploadPendingData = null;
+let pollTimer = null;
+
+// ── Utilities ─────────────────────────────────────────────────────────────────
+const api = async (method, path, body, isForm = false) => {
+  const opts = { method, credentials: 'include', headers: {} };
+  if (body && !isForm) { opts.body = JSON.stringify(body); opts.headers['Content-Type'] = 'application/json'; }
+  if (body && isForm) { opts.body = body; }
+  const r = await fetch(path, opts);
+  if (r.status === 401) { showLoginPage(); return null; }
+  if (!r.ok) { const e = await r.json().catch(() => ({ detail: r.statusText })); throw new Error(e.detail || 'Request failed'); }
+  const ct = r.headers.get('content-type') || '';
+  if (ct.includes('json')) return r.json();
+  return r.blob();
+};
+
+// Review item #7: escape any outside text before putting it into HTML.
+const esc = v => String(v ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+
+const msg = (elId, txt, type = 'info') => {
+  const el = document.getElementById(elId);
+  if (!el) return;
+  if (!txt) { el.innerHTML = ''; return; }
+  el.innerHTML = `<div class="alert alert-${esc(type)}">${esc(txt)}</div>`;
+};
+
+const fmtMonth = m => { if (!m) return ''; const [y, mo] = m.split('-'); return `${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][+mo-1]} ${y}`; };
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+async function checkAuth() {
+  try {
+    const r = await fetch('/api/auth/status', { credentials: 'include' });
+    const d = await r.json();
+    if (d.authenticated) showApp(); else showLoginPage();
+  } catch { showLoginPage(); }
+}
+
+function showLoginPage() {
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('app').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('app').style.display = 'block';
+  applySetup();
+  loadSettings();
+  buildMonthCheckboxes();
+  updateCheckSetupInfo();
+}
+
+async function doLogin() {
+  const pwd = document.getElementById('loginPassword').value;
+  const btn = document.getElementById('loginBtn');
+  btn.innerHTML = '<span class="spinner"></span>Signing in...';
+  btn.disabled = true;
+  document.getElementById('loginError').style.display = 'none';
+  try {
+    await api('POST', '/api/auth/login', { password: pwd });
+    showApp();
+  } catch (e) {
+    document.getElementById('loginError').textContent = e.message;
+    document.getElementById('loginError').style.display = 'block';
+  } finally {
+    btn.innerHTML = 'Sign In'; btn.disabled = false;
+  }
+}
+
+async function doLogout() {
+  await api('POST', '/api/auth/logout');
+  showLoginPage();
+}
+
+// ── Page navigation ───────────────────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id)?.classList.add('active');
+  const tabs = document.querySelectorAll('.tab');
+  const labels = ['setup','fetch','upload','status','check','appSettings'];
+  tabs[labels.indexOf(id)]?.classList.add('active');
+  if (id === 'status') loadDataStatus();
+  if (id === 'check') updateCheckSetupInfo();
+  if (id === 'appSettings') loadSettings();
+}
+
+// ── Setup ─────────────────────────────────────────────────────────────────────
+function applySetup() {
+  if (setup.districtId) document.getElementById('districtId').value = setup.districtId;
+  if (setup.districtName) document.getElementById('districtName').value = setup.districtName;
+  if (setup.blockId) document.getElementById('blockId').value = setup.blockId;
+  if (setup.blockName) document.getElementById('blockName').value = setup.blockName;
+  if (setup.dealerId) document.getElementById('dealerId').value = setup.dealerId;
+  if (setup.dealerShopNo) document.getElementById('dealerShopNo').value = setup.dealerShopNo;
+  if (setup.dealerName) document.getElementById('dealerName').value = setup.dealerName;
+  if (setup.sessionCookie) document.getElementById('sessionCookie').value = setup.sessionCookie;
+
+  // Pre-fill upload defaults
+  if (setup.blockId) document.getElementById('uploadBlockId').value = setup.blockId;
+  if (setup.blockName) document.getElementById('uploadBlockName').value = setup.blockName;
+  if (setup.districtId) document.getElementById('uploadDistrictId').value = setup.districtId;
+  if (setup.districtName) document.getElementById('uploadDistrictName').value = setup.districtName;
+  if (setup.dealerId) document.getElementById('uploadDefaultDealerId').value = setup.dealerId;
+  if (setup.dealerName) document.getElementById('uploadDefaultDealerName').value = setup.dealerName;
+}
+
+function saveSetup() {
+  setup = {
+    districtId: document.getElementById('districtId').value.trim(),
+    districtName: document.getElementById('districtName').value.trim(),
+    blockId: document.getElementById('blockId').value.trim(),
+    blockName: document.getElementById('blockName').value.trim(),
+    dealerId: document.getElementById('dealerId').value.trim(),       // 12-digit fpsId
+    dealerShopNo: document.getElementById('dealerShopNo').value.trim(), // display shop no.
+    dealerName: document.getElementById('dealerName').value.trim(),
+    sessionCookie: document.getElementById('sessionCookie').value.trim(),
+  };
+  localStorage.setItem('ratSetup', JSON.stringify(setup));
+  applySetup();
+  msg('setupMsg', 'Setup saved!', 'success');
+  setTimeout(() => msg('setupMsg', ''), 3000);
+  buildMonthCheckboxes();
+  updateCheckSetupInfo();
+}
+
+async function loadPortalData() {
+  const cookie = document.getElementById('sessionCookie').value.trim();
+  msg('setupMsg', 'Loading districts from portal...', 'info');
+  try {
+    const r = await api('GET', `/api/portal/districts${cookie ? '?session_cookie=' + encodeURIComponent(cookie) : ''}`);
+    if (!r) return;
+    const sel = document.getElementById('districtSelect');
+    sel.innerHTML = '<option value="">— choose district —</option>';
+    (r.districts || []).forEach(d => {
+      const id = d.districtId || d.id;
+      const name = d.districtName || d.name;
+      sel.innerHTML += `<option value="${esc(id)}" data-name="${esc(name)}">${esc(name)}</option>`;
+    });
+    if (!r.districts?.length) msg('setupMsg', 'No districts returned from portal. Try pasting a session cookie.', 'warning');
+    else msg('setupMsg', `Loaded ${r.districts.length} districts.`, 'success');
+  } catch(e) { msg('setupMsg', 'Portal fetch failed: ' + e.message, 'error'); }
+}
+
+async function onDistrictChange() {
+  const sel = document.getElementById('districtSelect');
+  const opt = sel.selectedOptions[0];
+  if (!opt.value) return;
+  document.getElementById('districtId').value = opt.value;
+  document.getElementById('districtName').value = opt.dataset.name || '';
+  const cookie = document.getElementById('sessionCookie').value.trim();
+  try {
+    const r = await api('GET', `/api/portal/blocks?district_id=${opt.value}${cookie ? '&session_cookie=' + encodeURIComponent(cookie) : ''}`);
+    const bsel = document.getElementById('blockSelect');
+    bsel.innerHTML = '<option value="">— choose block —</option>';
+    (r?.blocks || []).forEach(b => {
+      const id = b.blockId || b.id;
+      const name = b.blockName || b.name;
+      bsel.innerHTML += `<option value="${esc(id)}" data-name="${esc(name)}">${esc(name)}</option>`;
+    });
+  } catch(e) { console.warn(e); }
+}
+
+async function onBlockChange() {
+  const sel = document.getElementById('blockSelect');
+  const opt = sel.selectedOptions[0];
+  if (!opt.value) return;
+  document.getElementById('blockId').value = opt.value;
+  document.getElementById('blockName').value = opt.dataset.name || '';
+  const cookie = document.getElementById('sessionCookie').value.trim();
+  try {
+    const distId = document.getElementById('districtId').value.trim();
+    const r = await api('GET', `/api/portal/dealers?district_id=${encodeURIComponent(distId)}&block_id=${opt.value}${cookie ? '&session_cookie=' + encodeURIComponent(cookie) : ''}`);
+    const dsel = document.getElementById('dealerSelect');
+    dsel.innerHTML = '<option value="">— choose dealer —</option>';
+    (r?.dealers || []).forEach(d => {
+      const id = d.id || d.fpsId;
+      const name = d.name || d.fpsName;
+      const code = d.fps_code ? ` [${d.fps_code}]` : '';
+      dsel.innerHTML += `<option value="${esc(id)}" data-name="${esc(name)}" data-shopno="${esc(d.fps_code||'')}">${esc(name)}${esc(code)} (${esc(id)})</option>`;
+    });
+  } catch(e) { console.warn(e); }
+}
+
+function onDealerChange() {
+  const sel = document.getElementById('dealerSelect');
+  const opt = sel.selectedOptions[0];
+  if (!opt.value) return;
+  // opt.value = fpsId (12-digit internal ID), dataset.shopno = display shop number
+  document.getElementById('dealerId').value = opt.value;
+  document.getElementById('dealerShopNo').value = opt.dataset.shopno || '';
+  document.getElementById('dealerName').value = opt.dataset.name || '';
+}
+
+// ── Fetch ─────────────────────────────────────────────────────────────────────
+function buildMonthCheckboxes() {
+  const container = document.getElementById('monthCheckboxes');
+  container.innerHTML = '';
+  const now = new Date();
+  for (let i = 0; i <= 5; i++) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const val = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    const lbl = fmtMonth(val);
+    container.innerHTML += `<label style="display:flex;align-items:center;gap:4px;font-size:13px;background:#f4f6fa;padding:5px 10px;border-radius:6px;cursor:pointer">
+      <input type="checkbox" value="${val}" ${i <= 3 ? 'checked' : ''}> ${lbl}</label>`;
+  }
+}
+
+async function startFetch() {
+  const months = [...document.querySelectorAll('#monthCheckboxes input:checked')].map(c => c.value);
+  if (!months.length) { alert('Select at least one month'); return; }
+
+  const blockId = setup.blockId || document.getElementById('blockId').value.trim();
+  const districtId = setup.districtId || document.getElementById('districtId').value.trim();
+  if (!blockId || !districtId) { alert('Set up district and block on the Setup page first.'); return; }
+
+  const btn = document.getElementById('fetchBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Starting...';
+
+  try {
+    // Pass setup dealer directly so fetch works even when portal API is unreachable
+    const dealers = setup.dealerId ? [{
+      id: setup.dealerId,
+      name: setup.dealerName || setup.dealerId,
+      fps_code: setup.fpscode || ''
+    }] : null;
+
+    const r = await api('POST', '/api/portal/fetch', {
+      district_id: districtId,
+      block_id: blockId,
+      months: months,
+      session_cookie: setup.sessionCookie || null,
+      force_refresh: document.getElementById('forceRefresh').checked,
+      dealers: dealers,
+    });
+    if (!r) return;
+    document.getElementById('fetchProgress').style.display = 'block';
+    pollJob(r.job_id, r.total_tasks);
+  } catch(e) {
+    alert('Fetch error: ' + e.message);
+    btn.disabled = false; btn.textContent = '📥 Start Fetch';
+  }
+}
+
+function pollJob(jobId, total) {
+  const fill = document.getElementById('progressFill');
+  const text = document.getElementById('progressText');
+  const errDiv = document.getElementById('fetchErrors');
+  const btn = document.getElementById('fetchBtn');
+
+  clearTimeout(pollTimer);
+  const poll = async () => {
+    try {
+      const s = await api('GET', `/api/portal/jobs/${jobId}`);
+      if (!s) return;
+      const pct = total > 0 ? Math.round(s.completed_tasks / total * 100) : 0;
+      fill.style.width = pct + '%';
+      text.textContent = `${s.completed_tasks} / ${s.total_tasks} tasks (${pct}%) — ${s.status}`;
+      if (s.errors?.length) {
+        errDiv.innerHTML = `<details><summary class="alert alert-warning" style="cursor:pointer">${s.errors.length} error(s)</summary>
+          <ul class="error-list">${s.errors.map(e => `<li>${esc(e)}</li>`).join('')}</ul></details>`;
+      }
+      if (s.status === 'running' || s.status === 'pending') {
+        pollTimer = setTimeout(poll, 1500);
+      } else {
+        btn.disabled = false; btn.textContent = '📥 Start Fetch';
+        text.textContent += ' ✓ Done';
+      }
+    } catch { pollTimer = setTimeout(poll, 3000); }
+  };
+  poll();
+}
+
+// ── Upload ────────────────────────────────────────────────────────────────────
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadZone').classList.remove('drag');
+  const f = e.dataTransfer.files[0];
+  if (f) uploadSelectedFile(f);
+}
+
+function handleFileSelect(e) { if (e.target.files[0]) uploadSelectedFile(e.target.files[0]); }
+
+async function uploadSelectedFile(file) {
+  uploadFile = file;
+  const fd = new FormData();
+  fd.append('file', file);
+  fd.append('block_id', document.getElementById('uploadBlockId').value.trim());
+  fd.append('block_name', document.getElementById('uploadBlockName').value.trim());
+  fd.append('district_id', document.getElementById('uploadDistrictId').value.trim());
+  fd.append('district_name', document.getElementById('uploadDistrictName').value.trim());
+  fd.append('default_month', document.getElementById('uploadDefaultMonth').value.trim());
+  fd.append('default_dealer_id', document.getElementById('uploadDefaultDealerId').value.trim());
+  fd.append('default_dealer_name', document.getElementById('uploadDefaultDealerName').value.trim());
+
+  msg('uploadResult', 'Uploading...', 'info');
+  try {
+    const r = await api('POST', '/api/upload/', null, true);
+    // Need to fetch manually since we're using FormData
+    const resp = await fetch('/api/upload/', { method: 'POST', credentials: 'include', body: fd });
+    if (resp.status === 401) { showLoginPage(); return; }
+    const d = await resp.json();
+
+    if (d.needs_mapping) {
+      uploadPendingData = d;
+      showMappingForm(d.columns, d.mapping);
+      msg('uploadResult', 'Column mapping required — see below.', 'warning');
+    } else {
+      msg('uploadResult', `✅ Uploaded: ${d.inserted} rows inserted. ${d.skipped} skipped. ${d.errors?.length ? d.errors.length + ' warnings.' : ''}`, 'success');
+      document.getElementById('mappingCard').style.display = 'none';
+    }
+  } catch(e) {
+    // Re-do without double fetch
+    const fd2 = new FormData();
+    fd2.append('file', file);
+    fd2.append('block_id', document.getElementById('uploadBlockId').value.trim());
+    fd2.append('block_name', document.getElementById('uploadBlockName').value.trim());
+    fd2.append('district_id', document.getElementById('uploadDistrictId').value.trim());
+    fd2.append('district_name', document.getElementById('uploadDistrictName').value.trim());
+    fd2.append('default_month', document.getElementById('uploadDefaultMonth').value.trim());
+    fd2.append('default_dealer_id', document.getElementById('uploadDefaultDealerId').value.trim());
+    fd2.append('default_dealer_name', document.getElementById('uploadDefaultDealerName').value.trim());
+    try {
+      const resp = await fetch('/api/upload/', { method: 'POST', credentials: 'include', body: fd2 });
+      if (resp.status === 401) { showLoginPage(); return; }
+      const d = await resp.json();
+      if (d.needs_mapping) {
+        uploadPendingData = { columns: d.columns, mapping: d.mapping };
+        showMappingForm(d.columns, d.mapping);
+        msg('uploadResult', 'Column mapping required — see below.', 'warning');
+      } else {
+        msg('uploadResult', `✅ Inserted: ${d.inserted} rows. ${d.errors?.length ? d.errors.length + ' warnings.' : ''}`, 'success');
+        document.getElementById('mappingCard').style.display = 'none';
+      }
+    } catch(e2) { msg('uploadResult', 'Upload error: ' + e2.message, 'error'); }
+  }
+}
+
+function showMappingForm(columns, currentMapping) {
+  const fields = [
+    ['card_number', 'Card Number *', true],
+    ['head_name', 'Head Name *', true],
+    ['collection_date', 'Collection Date', false],
+    ['dealer_id', 'Dealer ID', false],
+    ['dealer_name', 'Dealer Name', false],
+    ['block_name', 'Block Name', false],
+    ['district_name', 'District Name', false],
+    ['month', 'Month', false],
+  ];
+  let html = '<div class="table-wrap"><table class="mapping-table"><thead><tr><th>Field</th><th>File Column</th></tr></thead><tbody>';
+  fields.forEach(([key, label, req]) => {
+    html += `<tr><td><strong>${label}</strong></td><td>
+      <select id="map_${key}">
+        <option value="">— not in file —</option>
+        ${columns.map(c => `<option value="${esc(c)}" ${currentMapping[key]===c?'selected':''}>${esc(c)}</option>`).join('')}
+      </select></td></tr>`;
+  });
+  html += '</tbody></table></div>';
+  document.getElementById('mappingForm').innerHTML = html;
+  document.getElementById('mappingCard').style.display = 'block';
+}
+
+async function submitWithMapping() {
+  if (!uploadFile) return;
+  const fd = new FormData();
+  fd.append('file', uploadFile);
+  fd.append('block_id', document.getElementById('uploadBlockId').value);
+  fd.append('block_name', document.getElementById('uploadBlockName').value);
+  fd.append('district_id', document.getElementById('uploadDistrictId').value);
+  fd.append('district_name', document.getElementById('uploadDistrictName').value);
+  fd.append('default_month', document.getElementById('uploadDefaultMonth').value);
+  fd.append('default_dealer_id', document.getElementById('uploadDefaultDealerId').value);
+  fd.append('default_dealer_name', document.getElementById('uploadDefaultDealerName').value);
+  ['card_number','head_name','collection_date','dealer_id','dealer_name','block_name','district_name','month'].forEach(k => {
+    fd.append('col_' + k, document.getElementById('map_' + k)?.value || '');
+  });
+  const resp = await fetch('/api/upload/with-mapping', { method: 'POST', credentials: 'include', body: fd });
+  const d = await resp.json();
+  msg('uploadResult', `✅ Inserted: ${d.inserted} rows.`, 'success');
+  document.getElementById('mappingCard').style.display = 'none';
+}
+
+// ── Data Status ───────────────────────────────────────────────────────────────
+async function loadDataStatus() {
+  const c = document.getElementById('statusContent');
+  c.innerHTML = '<p style="color:#888">Loading...</p>';
+  try {
+    const r = await api('GET', '/api/settings/data-status');
+    if (!r) return;
+    if (!r.entries.length) { c.innerHTML = '<p style="color:#888">No data loaded yet.</p>'; return; }
+    // Group by block
+    const byBlock = {};
+    r.entries.forEach(e => {
+      const k = e.block_name || e.block_id;
+      if (!byBlock[k]) byBlock[k] = [];
+      byBlock[k].push(e);
+    });
+    let html = `<p style="font-size:13px;color:#555;margin-bottom:12px">Total records: <strong>${r.total_records}</strong></p>`;
+    Object.entries(byBlock).forEach(([block, entries]) => {
+      html += `<h3 style="font-size:14px;margin:12px 0 6px;color:#1a5276">${esc(block)}</h3>
+      <div class="table-wrap"><table><thead><tr><th>Dealer</th><th>Month</th><th>Records</th></tr></thead><tbody>`;
+      entries.forEach(e => {
+        html += `<tr><td>${esc(e.dealer_name || e.dealer_id)} (${esc(e.dealer_id)})</td><td>${fmtMonth(e.month)}</td><td>${e.count}</td></tr>`;
+      });
+      html += '</tbody></table></div>';
+    });
+    c.innerHTML = html;
+  } catch(e) { c.innerHTML = `<div class="alert alert-error">${esc(e.message)}</div>`; }
+}
+
+// ── Check ─────────────────────────────────────────────────────────────────────
+async function updateCheckSetupInfo() {
+  const el = document.getElementById('checkSetupInfo');
+  if (!el) return;
+
+  // Load dealers from DB
+  try {
+    const r = await api('GET', '/api/settings/dealers');
+    const dealers = r?.dealers || [];
+    const sel = document.getElementById('checkDealerSelect');
+    if (!sel) return;
+
+    sel.innerHTML = '<option value="">— choose a dealer —</option>';
+    dealers.forEach(d => {
+      const label = `${d.dealer_name} (${d.dealer_id}) — ${d.block_name} [${d.record_count} records]`;
+      const opt = document.createElement('option');
+      opt.value = d.dealer_id;
+      opt.dataset.blockId = d.block_id;
+      opt.dataset.blockName = d.block_name;
+      opt.dataset.dealerName = d.dealer_name;
+      opt.textContent = label;
+      // Pre-select if matches setup
+      if (d.dealer_id === setup.dealerId && d.block_id === setup.blockId) opt.selected = true;
+      sel.appendChild(opt);
+    });
+
+    // Auto-select if only one dealer, or if setup matches
+    if (sel.value) {
+      onCheckDealerChange();
+    } else if (dealers.length === 1) {
+      sel.selectedIndex = 1;
+      onCheckDealerChange();
+    }
+
+    if (dealers.length === 0) {
+      el.innerHTML = '<span style="color:#c0392b">No data in DB yet. Upload a file or fetch from portal first.</span>';
+    } else {
+      el.textContent = '';
+    }
+  } catch(e) {
+    if (setup.dealerId && setup.blockId) {
+      el.textContent = `Target dealer: ${setup.dealerName || setup.dealerId} | Block: ${setup.blockName || setup.blockId}`;
+    } else {
+      el.textContent = 'No dealer setup found. Go to Setup page first.';
+    }
+  }
+}
+
+function onCheckDealerChange() {
+  const sel = document.getElementById('checkDealerSelect');
+  const opt = sel.selectedOptions[0];
+  if (!opt || !opt.value) return;
+  document.getElementById('checkDealerId').value = opt.value;
+  document.getElementById('checkBlockId').value = opt.dataset.blockId || '';
+  const info = document.getElementById('checkSetupInfo');
+  if (info) info.textContent = `${opt.dataset.dealerName} | Block: ${opt.dataset.blockName}`;
+}
+
+async function runCheck() {
+  const blockId = document.getElementById('checkBlockId')?.value || setup.blockId;
+  const dealerId = document.getElementById('checkDealerId')?.value || setup.dealerId;
+  if (!blockId || !dealerId) { alert('Select a dealer from the dropdown above first.'); return; }
+
+  const month = document.getElementById('currentMonth').value;
+  if (!month) { alert('Select current month'); return; }
+  const lookback = parseInt(document.getElementById('lookbackMonths').value);
+
+  const btn = document.getElementById('checkBtn');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Running...';
+  msg('checkMsg', '', '');
+
+  try {
+    const r = await api('POST', '/api/check/run', {
+      target_dealer_id: dealerId,
+      block_id: blockId,
+      current_month: month,
+      lookback_months: lookback,
+    });
+    if (!r) return;
+    checkResult = r;
+    document.getElementById('countA').textContent = r.count_a;
+    document.getElementById('countB').textContent = r.count_b;
+    document.getElementById('countC').textContent = r.count_c;
+    document.getElementById('checkResults').style.display = 'block';
+    showResultTab('C');
+  } catch(e) {
+    msg('checkMsg', 'Error: ' + e.message, 'error');
+  } finally {
+    btn.disabled = false; btn.textContent = '▶ Run Check';
+  }
+}
+
+function showResultTab(tab) {
+  activeResultTab = tab;
+  document.querySelectorAll('.result-tab').forEach((t, i) => {
+    t.classList.toggle('active', ['C','B','A','ALL'][i] === tab);
+  });
+  renderTable();
+}
+
+function renderTable() {
+  if (!checkResult) return;
+  const data = {
+    'A': checkResult.list_a,
+    'B': checkResult.list_b,
+    'C': checkResult.list_c,
+    'ALL': checkResult.all_rows,
+  }[activeResultTab] || [];
+
+  const search = document.getElementById('tableSearch')?.value?.toLowerCase() || '';
+  const filtered = data.filter(r =>
+    r.card_number.toLowerCase().includes(search) ||
+    r.head_name.toLowerCase().includes(search)
+  );
+
+  const tbody = document.getElementById('resultBody');
+  tbody.innerHTML = filtered.map((r, i) => {
+    const cls = r.excluded_at === 'B' ? 'excluded-b' : r.excluded_at === 'C' ? 'excluded-c' : '';
+    const badge = r.excluded_at === 'B'
+      ? '<span class="badge badge-warning">Excl. at B</span>'
+      : r.excluded_at === 'C'
+      ? '<span class="badge badge-danger">Excl. at C</span>'
+      : '<span class="badge badge-success">Eligible</span>';
+    return `<tr class="${cls}">
+      <td>${i+1}</td>
+      <td><code style="font-size:12px">${esc(r.card_number)}</code></td>
+      <td>${esc(r.head_name)}</td>
+      <td>${fmtMonth(r.last_month_collected)}</td>
+      <td style="text-align:center">${r.months_collected}</td>
+      <td>${badge}</td>
+      <td style="font-size:12px;color:#888">${esc(r.exclusion_reason || '—')}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('tableCount').textContent = `Showing ${filtered.length} of ${data.length} records`;
+}
+
+function filterTable() { renderTable(); }
+
+function sortTable(col) {
+  if (sortCol === col) sortAsc = !sortAsc; else { sortCol = col; sortAsc = true; }
+  if (!checkResult) return;
+  const key = ['', 'card_number', 'head_name', 'last_month_collected', 'months_collected', 'excluded_at', 'exclusion_reason'][col];
+  if (!key) return;
+  const sortData = arr => arr.sort((a, b) => {
+    const va = a[key] ?? '', vb = b[key] ?? '';
+    return sortAsc ? String(va).localeCompare(String(vb)) : String(vb).localeCompare(String(va));
+  });
+  checkResult.list_a = sortData([...checkResult.list_a]);
+  checkResult.list_b = sortData([...checkResult.list_b]);
+  checkResult.list_c = sortData([...checkResult.list_c]);
+  checkResult.all_rows = sortData([...checkResult.all_rows]);
+  renderTable();
+}
+
+async function exportList(fmt) {
+  if (!checkResult) return;
+  const listName = { 'C': 'c', 'B': 'b', 'A': 'a', 'ALL': 'all' }[activeResultTab];
+  const month = document.getElementById('currentMonth').value;
+  const lookback = document.getElementById('lookbackMonths').value;
+  const url = `/api/check/export/${listName}?fmt=${fmt}`;
+  const resp = await fetch(url, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      target_dealer_id: setup.dealerId,
+      block_id: setup.blockId,
+      current_month: month,
+      lookback_months: parseInt(lookback),
+    }),
+  });
+  if (!resp.ok) { alert('Export failed'); return; }
+  const blob = await resp.blob();
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const cd = resp.headers.get('content-disposition') || '';
+  const match = cd.match(/filename="(.+)"/);
+  a.download = match ? match[1] : `list_${listName}.${fmt}`;
+  a.click();
+}
+
+// ── Settings ──────────────────────────────────────────────────────────────────
+async function loadSettings() {
+  try {
+    const r = await api('GET', '/api/settings/');
+    if (!r) return;
+    document.getElementById('settingLookback').value = r.lookback_months;
+    document.getElementById('settingRetention').value = r.retention_days;
+    document.getElementById('lookbackMonths').value = r.lookback_months;
+  } catch {}
+}
+
+async function saveSettings() {
+  try {
+    await api('PUT', '/api/settings/', {
+      lookback_months: parseInt(document.getElementById('settingLookback').value),
+      retention_days: parseInt(document.getElementById('settingRetention').value),
+    });
+    msg('settingsMsg', 'Settings saved!', 'success');
+    setTimeout(() => msg('settingsMsg', ''), 3000);
+  } catch(e) { msg('settingsMsg', 'Error: ' + e.message, 'error'); }
+}
+
+async function purgeOld() {
+  if (!confirm('Purge data older than retention period?')) return;
+  try {
+    const r = await api('POST', '/api/settings/purge-old');
+    msg('settingsMsg', `Purged ${r.deleted} old records.`, 'success');
+  } catch(e) { msg('settingsMsg', 'Error: ' + e.message, 'error'); }
+}
+
+async function deleteAllData() {
+  if (!confirm('DELETE ALL DATA? This cannot be undone.')) return;
+  try {
+    const r = await api('DELETE', '/api/settings/data');
+    msg('settingsMsg', `Deleted ${r.deleted} records.`, 'warning');
+  } catch(e) { msg('settingsMsg', 'Error: ' + e.message, 'error'); }
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+// Set current month default
+const now = new Date();
+const cm = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('currentMonth').value = cm;
+  checkAuth();
+});
+
+// Fix double fetch issue in upload - rewrite cleanly
+async function uploadSelectedFile(file) {
+  uploadFile = file;
+  const makeFormData = () => {
+    const fd = new FormData();
+    fd.append('file', file);
+    fd.append('block_id', document.getElementById('uploadBlockId').value.trim());
+    fd.append('block_name', document.getElementById('uploadBlockName').value.trim());
+    fd.append('district_id', document.getElementById('uploadDistrictId').value.trim());
+    fd.append('district_name', document.getElementById('uploadDistrictName').value.trim());
+    fd.append('default_month', document.getElementById('uploadDefaultMonth').value.trim());
+    fd.append('default_dealer_id', document.getElementById('uploadDefaultDealerId').value.trim());
+    fd.append('default_dealer_name', document.getElementById('uploadDefaultDealerName').value.trim());
+    return fd;
+  };
+
+  msg('uploadResult', `Uploading ${file.name}...`, 'info');
+  try {
+    const resp = await fetch('/api/upload/', { method: 'POST', credentials: 'include', body: makeFormData() });
+    if (resp.status === 401) { showLoginPage(); return; }
+    if (!resp.ok) { const e = await resp.json(); throw new Error(e.detail || 'Upload failed'); }
+    const d = await resp.json();
+    if (d.needs_mapping) {
+      uploadPendingData = d;
+      showMappingForm(d.columns, d.mapping);
+      msg('uploadResult', 'Column mapping required — see below.', 'warning');
+    } else {
+      const errs = d.errors?.length ? ` (${d.errors.length} warnings)` : '';
+      msg('uploadResult', `✅ Inserted ${d.inserted} rows.${errs}`, 'success');
+      document.getElementById('mappingCard').style.display = 'none';
+    }
+  } catch(e) { msg('uploadResult', 'Upload error: ' + e.message, 'error'); }
+}
+</script>
+</body>
+</html>

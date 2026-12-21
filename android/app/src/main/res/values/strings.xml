@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">DealerHisab</string>
+    <string name="title_activity_main">DealerHisab</string>
+    <string name="package_name">in.dealerhisab.app</string>
+    <string name="custom_url_scheme">in.dealerhisab.app</string>
+</resources>

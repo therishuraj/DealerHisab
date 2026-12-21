@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DealerHisab — Light vs Dark Neumorphism</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#c8cdd6;color:#2d3748;padding:32px 16px 80px}
+h1{font-size:26px;font-weight:900;margin-bottom:4px}
+h2{font-size:20px;font-weight:800;margin:48px 0 6px}
+h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#718096;margin:24px 0 10px}
+.note{font-size:12px;color:#a0aec0;margin-bottom:20px}
+
+/* ── PHONE FRAME ───────────────────────────────────── */
+.comp{display:flex;flex-wrap:wrap;gap:36px;margin-bottom:48px;align-items:flex-start}
+.phone-col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.style-label{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px 14px;border-radius:20px}
+.lbl-lt{background:#e8ecf1;box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;color:#4a7c59}
+.lbl-dk{background:#1e2229;box-shadow:3px 3px 6px #161b22,-3px -3px 6px #2a3040;color:#6b9e7c}
+.screen-label{font-size:11px;font-weight:700;color:#718096;text-align:center}
+.phone-desc{font-size:10px;color:#a0aec0;text-align:center;max-width:220px;line-height:1.5}
+.phone{width:300px;min-height:580px;border-radius:40px;overflow:hidden;position:relative}
+.phone::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:90px;height:24px;z-index:20;border-radius:0 0 16px 16px}
+
+/* ══ LIGHT NEUMORPHIC SYSTEM ══════════════════════════ */
+:root{
+  --nb:#e8ecf1;--nd:#c5cad3;--nl:#ffffff;
+  --np:#4a7c59;--npl:#6b9e7c;--npd:#2f5940;
+  --na:#e8942a;--nt:#2d3748;--nm:#718096;--nlt:#a0aec0;
+  --ns:#48bb78;--nw:#ed8936;
+  --r1:8px 8px 16px var(--nd),-8px -8px 16px var(--nl);
+  --r2:4px 4px 8px var(--nd),-4px -4px 8px var(--nl);
+  --rp:inset 4px 4px 8px var(--nd),inset -4px -4px 8px var(--nl);
+  --rf:3px 3px 6px var(--nd),-3px -3px 6px var(--nl);
+}
+.lt-phone{background:var(--nb);box-shadow:14px 14px 28px var(--nd),-14px -14px 28px var(--nl)}
+.lt-phone::before{background:#d8dce3}
+/* Light cards */
+.nc {background:var(--nb);border-radius:16px;box-shadow:var(--r2);padding:14px}
+.nc-lg{background:var(--nb);border-radius:22px;box-shadow:var(--r1);padding:20px}
+.ni {background:var(--nb);box-shadow:var(--rp);border-radius:12px;padding:11px 14px}
+.nf {background:var(--nb);box-shadow:var(--rf);border-radius:11px;padding:9px 12px}
+/* Light buttons */
+.nb-p{background:linear-gradient(145deg,#5a8e6b,#3a6448);box-shadow:4px 4px 8px #9db8a5,-4px -4px 8px #fff;border-radius:13px;padding:12px;text-align:center;font-size:14px;font-weight:700;color:white}
+.nb-s{background:linear-gradient(145deg,#f0f4f8,#d9dde3);box-shadow:4px 4px 8px var(--nd),-4px -4px 8px var(--nl);border-radius:11px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--nt);text-align:center}
+.nb-wa{background:linear-gradient(145deg,#25d366,#128c3f);box-shadow:4px 4px 8px var(--nd),-4px -4px 8px var(--nl);border-radius:11px;padding:11px;font-size:14px;font-weight:700;color:white;text-align:center}
+/* Light nav */
+.lt-nav{background:linear-gradient(145deg,var(--npd),var(--np));padding:11px 14px;display:flex;align-items:center;gap:9px}
+.nav-back{width:32px;height:32px;border-radius:9px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:14px;color:white;flex-shrink:0}
+.nav-pill{background:rgba(255,255,255,.12);border-radius:16px;padding:4px 10px;font-size:11px;color:white;font-weight:600;margin-left:auto;white-space:nowrap}
+/* Light UI atoms */
+.n-stat{background:var(--nb);border-radius:14px;box-shadow:var(--r2);padding:12px}
+.n-pb-t{background:var(--nb);box-shadow:var(--rp);border-radius:100px;height:9px;overflow:hidden}
+.n-pb-f{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--npd),var(--npl))}
+.n-stale{background:#fff3cd;border-radius:9px;padding:7px 11px;font-size:11px;color:#856404;display:flex;align-items:center;gap:5px}
+.n-portab{background:#fff9f0;border-left:3px solid var(--na);border-radius:0 10px 10px 0;padding:10px 12px;font-size:11px;color:#7a4f1a}
+.n-tab-bar{background:var(--nb);box-shadow:var(--rp);border-radius:10px;padding:3px;display:flex;gap:3px}
+.n-tab-a{background:var(--nb);box-shadow:var(--r2);border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;color:var(--np);flex:1}
+.n-tab-i{padding:7px;text-align:center;font-size:12px;color:var(--nm);flex:1}
+.n-row{display:flex;align-items:center;justify-content:space-between;background:var(--nb);box-shadow:var(--rf);border-radius:10px;padding:9px 11px;margin-bottom:5px}
+.n-pred{background:var(--nb);box-shadow:var(--rf);border:1px solid rgba(74,124,89,.2);border-radius:12px;padding:12px}
+
+/* ══ DARK NEUMORPHIC SYSTEM ══════════════════════════ */
+:root{
+  --db:#1e2229;--dd:#161b22;--dl:#2a3040;
+  --dp:#6b9e7c;--dpl:#89bfa0;--dpd:#4a7c59;
+  --da:#f6a234;--dt:#e2e8f0;--dm:#a0aec0;--dlt:#718096;
+  --dsu:#68d391;--dw:#f6ad55;
+  --dr1:6px 6px 14px var(--dd),-6px -6px 14px var(--dl);
+  --dr2:4px 4px 8px var(--dd),-4px -4px 8px var(--dl);
+  --drp:inset 4px 4px 8px var(--dd),inset -4px -4px 8px var(--dl);
+  --drf:3px 3px 6px var(--dd),-3px -3px 6px var(--dl);
+}
+.dk-phone{background:var(--db);box-shadow:14px 14px 28px var(--dd),-14px -14px 28px var(--dl)}
+.dk-phone::before{background:#131820}
+/* Dark cards */
+.dc {background:var(--db);border-radius:16px;box-shadow:var(--dr2);padding:14px}
+.dc-lg{background:var(--db);border-radius:22px;box-shadow:var(--dr1);padding:20px}
+.di {background:var(--db);box-shadow:var(--drp);border-radius:12px;padding:11px 14px}
+.df {background:var(--db);box-shadow:var(--drf);border-radius:11px;padding:9px 12px}
+/* Dark buttons */
+.db-p{background:linear-gradient(145deg,#5a8e6b,#3a6448);box-shadow:4px 4px 8px var(--dd),-4px -4px 8px var(--dl);border-radius:13px;padding:12px;text-align:center;font-size:14px;font-weight:700;color:white}
+.db-s{background:linear-gradient(145deg,#252d38,#1a2130);box-shadow:4px 4px 8px var(--dd),-4px -4px 8px var(--dl);border-radius:11px;padding:9px 14px;font-size:13px;font-weight:600;color:var(--dm);text-align:center}
+.db-wa{background:linear-gradient(145deg,#1a9e4a,#0d6b30);box-shadow:4px 4px 8px var(--dd),-4px -4px 8px var(--dl);border-radius:11px;padding:11px;font-size:14px;font-weight:700;color:white;text-align:center}
+/* Dark nav */
+.dk-nav{background:linear-gradient(145deg,#0d1f18,#1a3828);padding:11px 14px;display:flex;align-items:center;gap:9px;border-bottom:1px solid rgba(107,158,124,.15)}
+.dk-nav-back{width:32px;height:32px;border-radius:9px;background:rgba(107,158,124,.15);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--dp);flex-shrink:0}
+.dk-nav-pill{background:rgba(107,158,124,.15);border-radius:16px;padding:4px 10px;font-size:11px;color:var(--dp);font-weight:600;margin-left:auto;white-space:nowrap;border:1px solid rgba(107,158,124,.2)}
+/* Dark UI atoms */
+.d-stat{background:var(--db);border-radius:14px;box-shadow:var(--dr2);padding:12px}
+.d-pb-t{background:var(--db);box-shadow:var(--drp);border-radius:100px;height:9px;overflow:hidden}
+.d-pb-f{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--dpd),var(--dpl))}
+.d-stale{background:rgba(255,180,0,.08);border:1px solid rgba(255,180,0,.2);border-radius:9px;padding:7px 11px;font-size:11px;color:#f6c74e;display:flex;align-items:center;gap:5px}
+.d-portab{background:rgba(246,162,52,.08);border-left:3px solid var(--da);border-radius:0 10px 10px 0;padding:10px 12px;font-size:11px;color:#f6ad55}
+.d-tab-bar{background:var(--db);box-shadow:var(--drp);border-radius:10px;padding:3px;display:flex;gap:3px}
+.d-tab-a{background:var(--db);box-shadow:var(--dr2);border-radius:8px;padding:7px;text-align:center;font-size:12px;font-weight:700;color:var(--dp);flex:1}
+.d-tab-i{padding:7px;text-align:center;font-size:12px;color:var(--dlt);flex:1}
+.d-row{display:flex;align-items:center;justify-content:space-between;background:var(--db);box-shadow:var(--drf);border-radius:10px;padding:9px 11px;margin-bottom:5px}
+.d-pred{background:var(--db);box-shadow:var(--drf);border:1px solid rgba(107,158,124,.2);border-radius:12px;padding:12px}
+
+/* ── Shared badges ─────────────────────────────────── */
+.bdg{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+/* Light badges */
+.bg-grn{background:#d4edda;color:#2d6a4f}
+.bg-org{background:#fde8cc;color:#9c4221}
+.bg-blu{background:#e3f0fb;color:#2563a8}
+/* Dark badges */
+.dbg-grn{background:rgba(72,187,120,.15);border:1px solid rgba(72,187,120,.25);color:#68d391}
+.dbg-org{background:rgba(246,173,85,.15);border:1px solid rgba(246,173,85,.25);color:#f6ad55}
+.dbg-blu{background:rgba(130,180,255,.12);border:1px solid rgba(130,180,255,.2);color:#90b8f8}
+
+/* ── Helpers ───────────────────────────────────────── */
+.f10{font-size:10px}.f11{font-size:11px}.f12{font-size:12px}.f13{font-size:13px}.f14{font-size:14px}
+.fw6{font-weight:600}.fw7{font-weight:700}.fw8{font-weight:800}.fw9{font-weight:900}
+.up{text-transform:uppercase;letter-spacing:.05em}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.flex{display:flex}.col{flex-direction:column}.ac{align-items:center}.jb{justify-content:space-between}
+.mt1{margin-top:4px}.mt2{margin-top:8px}.mt3{margin-top:12px}.mt4{margin-top:16px}
+.mb1{margin-bottom:4px}.mb2{margin-bottom:8px}.mb3{margin-bottom:12px}.mb4{margin-bottom:16px}
+/* Light text */
+.tc{color:var(--nt)}.tm{color:var(--nm)}.tl{color:var(--nlt)}.tp{color:var(--np)}.ta{color:var(--na)}.ts{color:var(--ns)}.tw{color:var(--nw)}
+/* Dark text */
+.dt{color:var(--dt)}.dm{color:var(--dm)}.dlt{color:var(--dlt)}.dp{color:var(--dp)}.da{color:var(--da)}.ds{color:var(--dsu)}.dw{color:var(--dw)}
+/* stat shorthand */
+.sl{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.sv{font-size:26px;font-weight:800;line-height:1}
+.ss{font-size:10px}
+
+/* ── Light hero gradient ───────────────────────────── */
+.lt-hero{background:linear-gradient(160deg,#2f5940,#4a7c59,#6b9e7c);padding:28px 18px 44px;text-align:center}
+/* ── Dark hero gradient ────────────────────────────── */
+.dk-hero{background:linear-gradient(160deg,#0a1a12,#1a3828,#2d6448);padding:28px 18px 44px;text-align:center;border-bottom:1px solid rgba(107,158,124,.12)}
+</style>
+</head>
+<body>
+
+<h1>DealerHisab — UX Design v2</h1>
+<p class="note">Side-by-side: ☀️ <strong>Light Neumorphism</strong> (left) · 🌙 <strong>Dark Neumorphism</strong> (right) · Same interaction model, same data — different ambience.</p>
+
+<!-- USER FLOW ─────────────────────────────────────────── -->
+<h2>User Flow</h2>
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px">
+  <div style="background:linear-gradient(135deg,#4a7c59,#2f5940);color:white;border-radius:11px;padding:7px 13px;font-size:12px;font-weight:700">🏠 Home</div>
+  <div style="color:#a0aec0;font-size:18px">→</div>
+  <div style="background:#e8ecf1;box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;border-radius:11px;padding:7px 13px;font-size:12px;font-weight:600">⏳ Discover / cache hit</div>
+  <div style="color:#a0aec0;font-size:18px">→</div>
+  <div style="background:#e8ecf1;box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;border-radius:11px;padding:7px 13px;font-size:12px;font-weight:600">📊 Dashboard</div>
+  <div style="color:#a0aec0;font-size:18px">→</div>
+  <div style="display:flex;flex-direction:column;gap:5px">
+    <div style="background:#e8ecf1;box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;border-radius:9px;padding:5px 11px;font-size:11px;font-weight:600">📋 Baaki Cards → 🎯 Sachchi Baaki (⭐) → 🔄 Portability Detail (⭐) → 📲 Bulk WhatsApp (⭐)</div>
+    <div style="background:#e8ecf1;box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;border-radius:9px;padding:5px 11px;font-size:11px;font-weight:600">🌾 Stock (allocate → running balance → predict next month)</div>
+    <div style="background:#fde8cc;box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;border-radius:9px;padding:5px 11px;font-size:11px;font-weight:600">📄 PDF/Excel Export (⭐) · 🤖 AI Chat (⭐) · 🤖 WhatsApp Bot (⭐)</div>
+  </div>
+</div>
+<p class="note">FREE: Home + Discover + Dashboard + Baaki Cards + Stock · ⭐ PREMIUM: Sachchi Baaki, Portability Detail, Bulk WhatsApp, PDF/Excel, AI Chat, WhatsApp Bot · localStorage: last FPS ID pre-fills · Portal-down: stale cache served with banner</p>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1 — HOME
+══════════════════════════════════════════ -->
+<h2>Screen 1 — Home</h2>
+<div class="comp">
+
+  <!-- 1A LIGHT: First visit -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">1A · First Visit</div>
+    <div class="phone lt-phone">
+      <div class="lt-hero">
+        <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,.12);color:white;font-size:10px;font-weight:700;padding:4px 12px;border-radius:16px;margin-bottom:12px">🌾 Bihar PDS</div>
+        <div style="font-size:28px;font-weight:900;color:white;margin-bottom:3px">DealerHisab</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.8);margin-bottom:2px">FPS Dealers Ka Apna Tool</div>
+        <div style="font-size:11px;color:rgba(255,255,255,.5)">Bina login ke pura hisaab</div>
+      </div>
+      <div style="margin:-26px 14px 0;border-radius:22px;background:var(--nb);box-shadow:var(--r1);padding:20px">
+        <div class="f13 fw7 tc mb1">Apna FPS ID enter karein</div>
+        <div class="f11 tm mb3">Bihar ka koi bhi FPS ID (8–14 digits)</div>
+        <div class="ni mb3 flex ac" style="gap:8px"><span style="font-size:14px">🔢</span><span class="f14 tl" style="font-family:monospace">e.g. 122300000001</span></div>
+        <div class="nb-p" style="opacity:.45">Dashboard Dekho →</div>
+        <div class="f11 tl mt2" style="text-align:center">Pehli baar: 20–40 seconds</div>
+      </div>
+      <div style="padding:16px 14px">
+        <div class="f10 fw7 tm up mb2">Kaise Kaam Karta Hai?</div>
+        <div class="flex col" style="gap:7px">
+          <div class="flex ac" style="gap:8px"><div style="width:26px;height:26px;border-radius:8px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--np);flex-shrink:0">1</div><div class="f11 tm">FPS ID daalo → <strong class="tc">portal se data</strong></div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:26px;height:26px;border-radius:8px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--np);flex-shrink:0">2</div><div class="f11 tm">Dashboard mein <strong class="tc">pura vitran hisaab</strong></div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:26px;height:26px;border-radius:8px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--np);flex-shrink:0">3</div><div class="f11 tm">List download ya <strong class="tc">WhatsApp pe share</strong></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Input grayed until 8+ digits. Hero gradient over light bg.</div>
+  </div>
+
+  <!-- 1A DARK: First visit -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">1A · First Visit</div>
+    <div class="phone dk-phone">
+      <div class="dk-hero">
+        <div style="display:inline-flex;align-items:center;gap:5px;background:rgba(107,158,124,.15);color:var(--dp);font-size:10px;font-weight:700;padding:4px 12px;border-radius:16px;margin-bottom:12px;border:1px solid rgba(107,158,124,.2)">🌾 Bihar PDS</div>
+        <div style="font-size:28px;font-weight:900;color:var(--dt);margin-bottom:3px">DealerHisab</div>
+        <div style="font-size:13px;color:var(--dm);margin-bottom:2px">FPS Dealers Ka Apna Tool</div>
+        <div style="font-size:11px;color:var(--dlt)">Bina login ke pura hisaab</div>
+      </div>
+      <div style="margin:-26px 14px 0;border-radius:22px;background:var(--db);box-shadow:var(--dr1);padding:20px">
+        <div class="f13 fw7 dt mb1">Apna FPS ID enter karein</div>
+        <div class="f11 dm mb3">Bihar ka koi bhi FPS ID (8–14 digits)</div>
+        <div class="di mb3 flex ac" style="gap:8px"><span style="font-size:14px">🔢</span><span class="f14 dlt" style="font-family:monospace">e.g. 122300000001</span></div>
+        <div class="db-p" style="opacity:.45">Dashboard Dekho →</div>
+        <div class="f11 dlt mt2" style="text-align:center">Pehli baar: 20–40 seconds</div>
+      </div>
+      <div style="padding:16px 14px">
+        <div class="f10 fw7 dm up mb2">Kaise Kaam Karta Hai?</div>
+        <div class="flex col" style="gap:7px">
+          <div class="flex ac" style="gap:8px"><div style="width:26px;height:26px;border-radius:8px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--dp);flex-shrink:0">1</div><div class="f11 dm">FPS ID daalo → <strong class="dt">portal se data</strong></div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:26px;height:26px;border-radius:8px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--dp);flex-shrink:0">2</div><div class="f11 dm">Dashboard mein <strong class="dt">pura vitran hisaab</strong></div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:26px;height:26px;border-radius:8px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--dp);flex-shrink:0">3</div><div class="f11 dm">List download ya <strong class="dt">WhatsApp pe share</strong></div></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Same structure. Dark bg #1e2229, raised shadows use #161b22 / #2a3040.</div>
+  </div>
+
+  <!-- 1B LIGHT: Return visit -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">1B · Return Visit</div>
+    <div class="phone lt-phone">
+      <div class="lt-hero" style="padding:28px 18px 44px">
+        <div style="font-size:28px;font-weight:900;color:white;margin-bottom:3px">DealerHisab</div>
+        <div style="font-size:13px;color:rgba(255,255,255,.75)">FPS Dealers Ka Apna Tool</div>
+      </div>
+      <div style="margin:-26px 14px 0;border-radius:22px;background:var(--nb);box-shadow:var(--r1);padding:20px">
+        <div class="ni mb3 flex ac" style="gap:5px;padding:5px 11px;border-radius:20px"><span class="f11 tp fw6">🕐 Last: 122300000001</span></div>
+        <div class="f13 fw7 tc mb1">Apna FPS ID enter karein</div>
+        <div class="ni mb3 flex ac jb" style="padding:12px 14px"><span style="font-size:16px;font-family:monospace;font-weight:700;color:var(--nt)">122300000001</span><span class="f13 tl" style="cursor:pointer">✕</span></div>
+        <div class="nb-p">Dashboard Dekho →</div>
+        <div class="f11 mt2" style="text-align:center;color:var(--ns);font-weight:600">✓ Cached — instant load</div>
+      </div>
+      <div style="padding:14px">
+        <div class="f10 fw7 tm up mb2">Recent Shops</div>
+        <div class="nf flex ac" style="gap:9px">
+          <div style="width:30px;height:30px;border-radius:9px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🏪</div>
+          <div style="flex:1"><div class="f13 fw7 tc">122300000001</div><div class="f10 tm">Khagaria · Mansi Block</div></div>
+          <div class="f11 tp fw7">→</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Last FPS ID pre-filled from localStorage. Green "Cached" note.</div>
+  </div>
+
+  <!-- 1B DARK: Return visit -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">1B · Return Visit</div>
+    <div class="phone dk-phone">
+      <div class="dk-hero" style="padding:28px 18px 44px">
+        <div style="font-size:28px;font-weight:900;color:var(--dt);margin-bottom:3px">DealerHisab</div>
+        <div class="f13 dm">FPS Dealers Ka Apna Tool</div>
+      </div>
+      <div style="margin:-26px 14px 0;border-radius:22px;background:var(--db);box-shadow:var(--dr1);padding:20px">
+        <div class="di mb3 flex ac" style="gap:5px;padding:5px 11px;border-radius:20px"><span class="f11 dp fw6">🕐 Last: 122300000001</span></div>
+        <div class="f13 fw7 dt mb1">Apna FPS ID enter karein</div>
+        <div class="di mb3 flex ac jb" style="padding:12px 14px"><span style="font-size:16px;font-family:monospace;font-weight:700;color:var(--dt)">122300000001</span><span class="f13 dlt" style="cursor:pointer">✕</span></div>
+        <div class="db-p">Dashboard Dekho →</div>
+        <div class="f11 mt2 ds fw6" style="text-align:center">✓ Cached — instant load</div>
+      </div>
+      <div style="padding:14px">
+        <div class="f10 fw7 dm up mb2">Recent Shops</div>
+        <div class="df flex ac" style="gap:9px">
+          <div style="width:30px;height:30px;border-radius:9px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🏪</div>
+          <div style="flex:1"><div class="f13 fw7 dt">122300000001</div><div class="f10 dm">Khagaria · Mansi Block</div></div>
+          <div class="f11 dp fw7">→</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Same localStorage logic. Dark soft shadows on #1e2229.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2 — DISCOVERY
+══════════════════════════════════════════ -->
+<h2>Screen 2 — Discovery</h2>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">2 · Discovering...</div>
+    <div class="phone lt-phone">
+      <div style="display:flex;flex-direction:column;align-items:center;padding:44px 20px 24px">
+        <div style="width:88px;height:88px;border-radius:50%;background:var(--nb);box-shadow:var(--r1);display:flex;align-items:center;justify-content:center;margin-bottom:16px">
+          <div style="width:66px;height:66px;border-radius:50%;background:var(--nb);box-shadow:var(--rp);display:flex;align-items:center;justify-content:center;font-size:26px">🌾</div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:var(--nt);font-family:monospace;margin-bottom:4px">122300000001</div>
+        <div class="f12 tm mb4">Portal se data aa raha hai...</div>
+        <div class="ni mb4" style="text-align:center;min-width:200px;padding:10px 14px"><span class="f12 tp fw6">🔍 Dealers dhoondh raha hai...</span></div>
+        <div class="flex col" style="gap:7px;width:100%;margin-bottom:16px">
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--nb);box-shadow:var(--rp);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--ns)">✓</div><div class="f11 tm">Portal se blocks la raha hai</div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--np);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:9px;color:white">→</div><div class="f11 fw6 tc">Dealers dhoondh raha hai</div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--nb);box-shadow:var(--rf)"></div><div class="f11 tl">Data cache kar raha hai</div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--nb);box-shadow:var(--rf)"></div><div class="f11 tl">Ready!</div></div>
+        </div>
+        <div class="f10 tl mb3" style="text-align:center">Pehli baar mein 20–40 second</div>
+        <div class="nb-s" style="padding:7px 20px">Cancel</div>
+      </div>
+    </div>
+    <div class="phone-desc">Raised outer ring, pressed inner for depth. Step checklist.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">2 · Discovering...</div>
+    <div class="phone dk-phone">
+      <div style="display:flex;flex-direction:column;align-items:center;padding:44px 20px 24px">
+        <div style="width:88px;height:88px;border-radius:50%;background:var(--db);box-shadow:var(--dr1);display:flex;align-items:center;justify-content:center;margin-bottom:16px">
+          <div style="width:66px;height:66px;border-radius:50%;background:var(--db);box-shadow:var(--drp);display:flex;align-items:center;justify-content:center;font-size:26px">🌾</div>
+        </div>
+        <div style="font-size:20px;font-weight:800;color:var(--dt);font-family:monospace;margin-bottom:4px">122300000001</div>
+        <div class="f12 dm mb4">Portal se data aa raha hai...</div>
+        <div class="di mb4" style="text-align:center;min-width:200px;padding:10px 14px"><span class="f12 dp fw6">🔍 Dealers dhoondh raha hai...</span></div>
+        <div class="flex col" style="gap:7px;width:100%;margin-bottom:16px">
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--db);box-shadow:var(--drp);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--dsu)">✓</div><div class="f11 dm">Portal se blocks la raha hai</div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--dp);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:9px;color:white">→</div><div class="f11 fw6 dt">Dealers dhoondh raha hai</div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--db);box-shadow:var(--drf)"></div><div class="f11 dlt">Data cache kar raha hai</div></div>
+          <div class="flex ac" style="gap:8px"><div style="width:20px;height:20px;border-radius:50%;background:var(--db);box-shadow:var(--drf)"></div><div class="f11 dlt">Ready!</div></div>
+        </div>
+        <div class="f10 dlt mb3" style="text-align:center">Pehli baar mein 20–40 second</div>
+        <div class="db-s" style="padding:7px 20px">Cancel</div>
+      </div>
+    </div>
+    <div class="phone-desc">Same depth logic on dark bg. Muted step list, green active step.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3 — DASHBOARD
+══════════════════════════════════════════ -->
+<h2>Screen 3 — Dashboard</h2>
+<div class="comp">
+
+  <!-- 3A LIGHT: Normal -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">3A · Normal (86%)</div>
+    <div class="phone lt-phone" style="min-height:760px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">Ramesh Kumar PDS</div><div class="f10" style="color:rgba(255,255,255,.65)">Khagaria · Mansi · 122...</div></div><div class="nav-pill">Nov 2026 ▾</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="g2"><div class="n-stat"><div class="sl tm">Total</div><div class="sv tc">243</div><div class="ss tl">Registered</div></div><div class="n-stat"><div class="sl tm">Distributed</div><div class="sv ts">210</div><div class="ss tl">Is maah</div></div><div class="n-stat"><div class="sl tm">Pending</div><div class="sv tw">33</div><div class="ss tl">Baaki</div></div><div class="n-stat"><div class="sl tm">Vitran %</div><div class="sv tp">86%</div><div class="ss tl">Progress</div></div></div>
+        <div class="nc"><div class="flex jb f11 tm mb2"><span>Vitran progress — Nov 2026</span><span class="fw7 tp">86%</span></div><div class="n-pb-t"><div class="n-pb-f" style="width:86%"></div></div><div class="flex jb f10 tl mt1"><span>210 mila</span><span>243 total</span></div></div>
+        <div class="g2"><div class="nc flex ac" style="gap:8px"><div style="width:32px;height:32px;border-radius:9px;background:var(--nb);box-shadow:var(--rp);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">⏳</div><div><div class="f12 fw7 tc">Pending</div><div class="f10 tm">33 cards →</div></div></div><div class="nc flex ac" style="gap:8px"><div style="width:32px;height:32px;border-radius:9px;background:var(--nb);box-shadow:var(--rp);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🌾</div><div><div class="f12 fw7 tc">Stock</div><div class="f10 tm">Register →</div></div></div></div>
+        <div class="nc"><div class="f12 fw7 tc mb2">Din-vaar Vitran</div><div class="ni flex ac" style="height:66px;gap:3px;padding:8px 6px 5px;align-items:flex-end"><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:30%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:50%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:80%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:65%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:90%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:45%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#6b9e7c);height:20%"></div></div></div>
+        <div class="nc" style="padding:10px"><div class="n-tab-bar mb2"><div class="n-tab-a">✅ Mila (210)</div><div class="n-tab-i">⏳ Baaki (33)</div></div><div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200391</div><div class="f10 tm">PHH · 3 Nov</div></div><span class="bdg bg-grn">PHH</span></div><div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200148</div><div class="f10 tm">AAY · 4 Nov</div></div><span class="bdg bg-grn">AAY</span></div></div>
+      </div>
+    </div>
+    <div class="phone-desc">4 raised tiles, pressed progress track, pressed chart container.</div>
+  </div>
+
+  <!-- 3A DARK: Normal -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">3A · Normal (86%)</div>
+    <div class="phone dk-phone" style="min-height:760px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">Ramesh Kumar PDS</div><div class="f10 dm">Khagaria · Mansi · 122...</div></div><div class="dk-nav-pill">Nov 2026 ▾</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="g2"><div class="d-stat"><div class="sl dm">Total</div><div class="sv dt">243</div><div class="ss dlt">Registered</div></div><div class="d-stat"><div class="sl dm">Distributed</div><div class="sv ds">210</div><div class="ss dlt">Is maah</div></div><div class="d-stat"><div class="sl dm">Pending</div><div class="sv dw">33</div><div class="ss dlt">Baaki</div></div><div class="d-stat"><div class="sl dm">Vitran %</div><div class="sv dp">86%</div><div class="ss dlt">Progress</div></div></div>
+        <div class="dc"><div class="flex jb f11 dm mb2"><span>Vitran progress — Nov 2026</span><span class="fw7 dp">86%</span></div><div class="d-pb-t"><div class="d-pb-f" style="width:86%"></div></div><div class="flex jb f10 dlt mt1"><span>210 mila</span><span>243 total</span></div></div>
+        <div class="g2"><div class="dc flex ac" style="gap:8px"><div style="width:32px;height:32px;border-radius:9px;background:var(--db);box-shadow:var(--drp);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">⏳</div><div><div class="f12 fw7 dt">Pending</div><div class="f10 dm">33 cards →</div></div></div><div class="dc flex ac" style="gap:8px"><div style="width:32px;height:32px;border-radius:9px;background:var(--db);box-shadow:var(--drp);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🌾</div><div><div class="f12 fw7 dt">Stock</div><div class="f10 dm">Register →</div></div></div></div>
+        <div class="dc"><div class="f12 fw7 dt mb2">Din-vaar Vitran</div><div class="di flex ac" style="height:66px;gap:3px;padding:8px 6px 5px;align-items:flex-end"><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:30%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:50%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:80%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:65%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:90%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:45%"></div><div style="flex:1;border-radius:3px 3px 0 0;background:linear-gradient(to top,#2f5940,#5a9e72);height:20%"></div></div></div>
+        <div class="dc" style="padding:10px"><div class="d-tab-bar mb2"><div class="d-tab-a">✅ Mila (210)</div><div class="d-tab-i">⏳ Baaki (33)</div></div><div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200391</div><div class="f10 dm">PHH · 3 Nov</div></div><span class="bdg dbg-grn">PHH</span></div><div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200148</div><div class="f10 dm">AAY · 4 Nov</div></div><span class="bdg dbg-grn">AAY</span></div></div>
+      </div>
+    </div>
+    <div class="phone-desc">Same depth language on dark. Green primary, emerald success, amber warning.</div>
+  </div>
+
+  <!-- 3B LIGHT: >100% portability -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">3B · Portability (147%)</div>
+    <div class="phone lt-phone" style="min-height:760px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">Ramesh Kumar PDS</div><div class="f10" style="color:rgba(255,255,255,.65)">Khagaria · 122...</div></div><div class="nav-pill">Nov 2026 ▾</div></div>
+      <div class="n-stale" style="border-radius:0;padding:7px 14px">⚠ Cached · 2h ago · <span style="text-decoration:underline;cursor:pointer">Refresh</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="g2"><div class="n-stat"><div class="sl tm">Total</div><div class="sv tc">243</div><div class="ss tl">Registered</div></div><div class="n-stat"><div class="sl tm">Distributed</div><div class="sv ts">359</div><div class="bdg bg-org mt1">+116 portability</div></div><div class="n-stat"><div class="sl tm">Pending</div><div class="sv ts">0</div><div class="ss tl">Sub mil gaye ✓</div></div><div class="n-stat"><div class="sl tm">Vitran %</div><div class="sv ta">147%</div><div class="ss tl">Portability wajah</div></div></div>
+        <div class="n-portab"><div class="flex ac f12 fw7 mb1" style="gap:5px"><span>⚠️</span><span>147% kyun? — Portability</span></div><div class="f11" style="color:#9a6020;line-height:1.5">Aapki dukaan par <strong>116 extra cards</strong> kisi doosri dukaan se aaye. Registered: 243, Actual: 359.</div><div class="flex mt2" style="gap:7px"><span class="bdg bg-org">🏪 Registered: 243</span><span class="bdg bg-grn">🔄 Portability: 116</span></div></div>
+        <div class="nc"><div class="flex jb f11 tm mb2"><span>Vitran progress</span><span class="fw7 ta">147%</span></div><div class="n-pb-t"><div class="n-pb-f" style="width:100%;background:linear-gradient(90deg,#2f5940,var(--na))"></div></div><div class="f10 tl mt1">359 mila (243 reg + 116 portability)</div></div>
+        <div class="nc" style="padding:11px 13px"><div class="flex ac f11" style="gap:5px;color:#2563a8;font-weight:600"><span>📅</span><span>Extended: Nov 1 – Dec 3 included</span></div></div>
+      </div>
+    </div>
+    <div class="phone-desc">147% in accent/saffron — not error red. Hindi portability explanation.</div>
+  </div>
+
+  <!-- 3B DARK: >100% portability -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">3B · Portability (147%)</div>
+    <div class="phone dk-phone" style="min-height:760px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">Ramesh Kumar PDS</div><div class="f10 dm">Khagaria · 122...</div></div><div class="dk-nav-pill">Nov 2026 ▾</div></div>
+      <div class="d-stale" style="border-radius:0;padding:7px 14px">⚠ Cached · 2h ago · <span style="text-decoration:underline;cursor:pointer">Refresh</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="g2"><div class="d-stat"><div class="sl dm">Total</div><div class="sv dt">243</div><div class="ss dlt">Registered</div></div><div class="d-stat"><div class="sl dm">Distributed</div><div class="sv ds">359</div><div class="bdg dbg-org mt1">+116 portability</div></div><div class="d-stat"><div class="sl dm">Pending</div><div class="sv ds">0</div><div class="ss dlt">Sub mil gaye ✓</div></div><div class="d-stat"><div class="sl dm">Vitran %</div><div class="sv da">147%</div><div class="ss dlt">Portability wajah</div></div></div>
+        <div class="d-portab"><div class="flex ac f12 fw7 mb1" style="gap:5px"><span>⚠️</span><span>147% kyun? — Portability</span></div><div class="f11 dm" style="line-height:1.5">Aapki dukaan par <strong class="dt">116 extra cards</strong> kisi doosri dukaan se aaye. Registered: 243, Actual: 359.</div><div class="flex mt2" style="gap:7px"><span class="bdg dbg-org">🏪 Registered: 243</span><span class="bdg dbg-grn">🔄 Portability: 116</span></div></div>
+        <div class="dc"><div class="flex jb f11 dm mb2"><span>Vitran progress</span><span class="fw7 da">147%</span></div><div class="d-pb-t"><div class="d-pb-f" style="width:100%;background:linear-gradient(90deg,var(--dpd),var(--da))"></div></div><div class="f10 dlt mt1">359 mila (243 reg + 116 portability)</div></div>
+        <div class="dc" style="padding:11px 13px"><div class="flex ac f11" style="gap:5px;color:#90b8f8;font-weight:600"><span>📅</span><span>Extended: Nov 1 – Dec 3 included</span></div></div>
+      </div>
+    </div>
+    <div class="phone-desc">Same meaning. Amber stale banner, orange portability line, blue date note.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 4 — PENDING LIST
+══════════════════════════════════════════ -->
+<h2>Screen 4 — Baaki Cards</h2>
+<p class="note">Auto-fetch from epos portal. CSV upload is fallback only.</p>
+<div class="comp">
+  <!-- 4A LIGHT: Fetching -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">4A · Fetching from Portal</div>
+    <div class="phone lt-phone">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">📋 Baaki Cards</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><div class="nav-pill">Nov ▾</div></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:11px">
+        <div class="g3"><div class="n-stat" style="text-align:center"><div class="sl tm">Total</div><div class="sv tc">243</div></div><div class="n-stat" style="text-align:center"><div class="sl tm">Mila</div><div class="sv ts">210</div></div><div class="n-stat" style="text-align:center"><div class="sl tm">Baaki</div><div class="sv tw">33</div></div></div>
+        <div class="nc-lg" style="text-align:center;padding:22px 16px">
+          <div style="width:50px;height:50px;border-radius:14px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 11px">🌐</div>
+          <div class="f13 fw7 tc mb1">Portal se master list la raha hai...</div>
+          <div class="f11 tm mb3">epos.bihar.gov.in se RC numbers</div>
+          <div class="flex ac" style="gap:5px;justify-content:center;margin-bottom:14px"><div style="width:7px;height:7px;border-radius:50%;background:var(--np);opacity:.9"></div><div style="width:7px;height:7px;border-radius:50%;background:var(--np);opacity:.55"></div><div style="width:7px;height:7px;border-radius:50%;background:var(--np);opacity:.25"></div></div>
+          <div class="f10 tl">Portal nahi de raha? <span class="tp fw6" style="text-decoration:underline">CSV upload karein</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Portal fetch auto-starts on page load. CSV link only as small fallback.</div>
+  </div>
+  <!-- 4A DARK: Fetching -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">4A · Fetching from Portal</div>
+    <div class="phone dk-phone">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">📋 Baaki Cards</div><div class="f10 dm">122... · Nov 2026</div></div><div class="dk-nav-pill">Nov ▾</div></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:11px">
+        <div class="g3"><div class="d-stat" style="text-align:center"><div class="sl dm">Total</div><div class="sv dt">243</div></div><div class="d-stat" style="text-align:center"><div class="sl dm">Mila</div><div class="sv ds">210</div></div><div class="d-stat" style="text-align:center"><div class="sl dm">Baaki</div><div class="sv dw">33</div></div></div>
+        <div class="dc-lg" style="text-align:center;padding:22px 16px">
+          <div style="width:50px;height:50px;border-radius:14px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:20px;margin:0 auto 11px">🌐</div>
+          <div class="f13 fw7 dt mb1">Portal se master list la raha hai...</div>
+          <div class="f11 dm mb3">epos.bihar.gov.in se RC numbers</div>
+          <div class="flex ac" style="gap:5px;justify-content:center;margin-bottom:14px"><div style="width:7px;height:7px;border-radius:50%;background:var(--dp);opacity:.9"></div><div style="width:7px;height:7px;border-radius:50%;background:var(--dp);opacity:.55"></div><div style="width:7px;height:7px;border-radius:50%;background:var(--dp);opacity:.25"></div></div>
+          <div class="f10 dlt">Portal nahi de raha? <span class="dp fw6" style="text-decoration:underline">CSV upload karein</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Same loading state. Dark raised card, green pulse dots.</div>
+  </div>
+  <!-- 4B LIGHT: With data -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">4B · 33 Pending Cards</div>
+    <div class="phone lt-phone" style="min-height:700px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">📋 Baaki Cards</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><div class="nav-pill">Nov ▾</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <div class="g3"><div class="n-stat" style="text-align:center"><div class="sl tm">Total</div><div class="sv tc">243</div></div><div class="n-stat" style="text-align:center"><div class="sl tm">Mila</div><div class="sv ts">210</div></div><div class="n-stat" style="text-align:center"><div class="sl tm">Baaki</div><div class="sv tw">33</div></div></div>
+        <div class="nf flex ac jb" style="gap:8px"><div class="flex ac" style="gap:6px"><span style="font-size:12px">🌐</span><div><div class="f11 fw6 tc">Portal se aaya</div><div class="f10 tm">243 RC · 2h ago</div></div></div><span class="f10 tp fw6 up" style="cursor:pointer">Update</span></div>
+        <div class="flex" style="gap:7px"><div class="ni flex-1 f12 tl" style="padding:9px 12px">🔍 RC number...</div><div class="nb-s" style="padding:8px 12px;font-size:12px">⬇ CSV</div></div>
+        <div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200044</div><div class="f10 tm">PHH · nahi aaya</div></div><span class="bdg bg-org">BAAKI</span></div>
+        <div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200391</div><div class="f10 tm">AAY · nahi aaya</div></div><span class="bdg bg-org">BAAKI</span></div>
+        <div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2201108</div><div class="f10 tm">PHH · nahi aaya</div></div><span class="bdg bg-org">BAAKI</span></div>
+        <div class="f11 tm" style="text-align:center;padding:5px">... aur 30 cards</div>
+        <div class="nb-wa flex ac" style="justify-content:center;gap:7px"><span>📲</span> WhatsApp pe Share Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Source shown. WhatsApp CTA. Search + CSV download.</div>
+  </div>
+  <!-- 4B DARK: With data -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">4B · 33 Pending Cards</div>
+    <div class="phone dk-phone" style="min-height:700px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">📋 Baaki Cards</div><div class="f10 dm">122... · Nov 2026</div></div><div class="dk-nav-pill">Nov ▾</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <div class="g3"><div class="d-stat" style="text-align:center"><div class="sl dm">Total</div><div class="sv dt">243</div></div><div class="d-stat" style="text-align:center"><div class="sl dm">Mila</div><div class="sv ds">210</div></div><div class="d-stat" style="text-align:center"><div class="sl dm">Baaki</div><div class="sv dw">33</div></div></div>
+        <div class="df flex ac jb" style="gap:8px"><div class="flex ac" style="gap:6px"><span style="font-size:12px">🌐</span><div><div class="f11 fw6 dt">Portal se aaya</div><div class="f10 dm">243 RC · 2h ago</div></div></div><span class="f10 dp fw6 up" style="cursor:pointer">Update</span></div>
+        <div class="flex" style="gap:7px"><div class="di flex-1 f12 dlt" style="padding:9px 12px">🔍 RC number...</div><div class="db-s" style="padding:8px 12px;font-size:12px">⬇ CSV</div></div>
+        <div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200044</div><div class="f10 dm">PHH · nahi aaya</div></div><span class="bdg dbg-org">BAAKI</span></div>
+        <div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200391</div><div class="f10 dm">AAY · nahi aaya</div></div><span class="bdg dbg-org">BAAKI</span></div>
+        <div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2201108</div><div class="f10 dm">PHH · nahi aaya</div></div><span class="bdg dbg-org">BAAKI</span></div>
+        <div class="f11 dm" style="text-align:center;padding:5px">... aur 30 cards</div>
+        <div class="db-wa flex ac" style="justify-content:center;gap:7px"><span>📲</span> WhatsApp pe Share Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Same data. Dark green WhatsApp button, amber BAAKI badges.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 5 — STOCK REGISTER
+══════════════════════════════════════════ -->
+<h2>Screen 5 — Stock Register</h2>
+<p class="note">Month-start allocation input · Running balance auto-computed from portal data · Predict next month need</p>
+<div class="comp">
+  <!-- 5 LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">5 · Stock Register</div>
+    <div class="phone lt-phone" style="min-height:900px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">🌾 Stock Register</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><div class="nav-pill">Nov ▾</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="g2"><div class="n-stat"><div class="sl tm">🌾 Gehu Balance</div><div class="sv tp">12.5</div><div class="ss tl">quintals bache</div></div><div class="n-stat"><div class="sl tm">🍚 Chawal Balance</div><div class="sv tp">8.3</div><div class="ss tl">quintals bache</div></div></div>
+        <div class="nc"><div class="f12 fw7 tc mb2">🌾 Gehu (Wheat)</div><div class="g2 mb2"><div><div class="f10 fw7 tm up mb1">Allotted (Q)</div><div class="ni" style="font-size:17px;font-weight:800;color:var(--nt);text-align:right;padding:9px 12px">48.5</div></div><div><div class="f10 fw7 tm up mb1">Vitrit (Q)</div><div class="ni" style="font-size:17px;font-weight:700;color:var(--nm);text-align:right;padding:9px 12px">36.0</div></div></div><div class="nf flex jb ac"><span class="f12 tm">Balance</span><span class="fw8 tp" style="font-size:17px">12.5 Q</span></div></div>
+        <div class="nc"><div class="f12 fw7 tc mb2">🍚 Chawal (Rice)</div><div class="g2 mb2"><div><div class="f10 fw7 tm up mb1">Allotted (Q)</div><div class="ni" style="font-size:17px;font-weight:800;color:var(--nt);text-align:right;padding:9px 12px">22.0</div></div><div><div class="f10 fw7 tm up mb1">Vitrit (Q)</div><div class="ni" style="font-size:17px;font-weight:700;color:var(--nm);text-align:right;padding:9px 12px">13.7</div></div></div><div class="nf flex jb ac"><span class="f12 tm">Balance</span><span class="fw8 tp" style="font-size:17px">8.3 Q</span></div></div>
+        <div class="n-pred"><div class="f12 fw7 tc mb1">📈 Next Month Prediction</div><div class="f11 tm mb2">3 months average ke basis par:</div><div class="g2"><div class="nf" style="text-align:center;padding:9px"><div class="f10 tm mb1">Gehu chahiye</div><div class="fw8 tp" style="font-size:16px">46.0 Q</div></div><div class="nf" style="text-align:center;padding:9px"><div class="f10 tm mb1">Chawal chahiye</div><div class="fw8 tp" style="font-size:16px">20.5 Q</div></div></div><div class="f10 tl mt2">📌 PHH: 5kg/card · AAY: 35kg/family · avg 243 cards</div></div>
+        <div><div class="f10 fw7 tm up mb1">Notes</div><div class="ni f12 tl" style="min-height:40px;padding:10px 12px">Kuch notes...</div></div>
+        <div class="nb-p">💾 Save Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Running balance auto-computed. Prediction card with standard ration allocation rates.</div>
+  </div>
+  <!-- 5 DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">5 · Stock Register</div>
+    <div class="phone dk-phone" style="min-height:900px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">🌾 Stock Register</div><div class="f10 dm">122... · Nov 2026</div></div><div class="dk-nav-pill">Nov ▾</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:10px">
+        <div class="g2"><div class="d-stat"><div class="sl dm">🌾 Gehu Balance</div><div class="sv dp">12.5</div><div class="ss dlt">quintals bache</div></div><div class="d-stat"><div class="sl dm">🍚 Chawal Balance</div><div class="sv dp">8.3</div><div class="ss dlt">quintals bache</div></div></div>
+        <div class="dc"><div class="f12 fw7 dt mb2">🌾 Gehu (Wheat)</div><div class="g2 mb2"><div><div class="f10 fw7 dm up mb1">Allotted (Q)</div><div class="di" style="font-size:17px;font-weight:800;color:var(--dt);text-align:right;padding:9px 12px">48.5</div></div><div><div class="f10 fw7 dm up mb1">Vitrit (Q)</div><div class="di" style="font-size:17px;font-weight:700;color:var(--dm);text-align:right;padding:9px 12px">36.0</div></div></div><div class="df flex jb ac"><span class="f12 dm">Balance</span><span class="fw8 dp" style="font-size:17px">12.5 Q</span></div></div>
+        <div class="dc"><div class="f12 fw7 dt mb2">🍚 Chawal (Rice)</div><div class="g2 mb2"><div><div class="f10 fw7 dm up mb1">Allotted (Q)</div><div class="di" style="font-size:17px;font-weight:800;color:var(--dt);text-align:right;padding:9px 12px">22.0</div></div><div><div class="f10 fw7 dm up mb1">Vitrit (Q)</div><div class="di" style="font-size:17px;font-weight:700;color:var(--dm);text-align:right;padding:9px 12px">13.7</div></div></div><div class="df flex jb ac"><span class="f12 dm">Balance</span><span class="fw8 dp" style="font-size:17px">8.3 Q</span></div></div>
+        <div class="d-pred"><div class="f12 fw7 dt mb1">📈 Next Month Prediction</div><div class="f11 dm mb2">3 months average ke basis par:</div><div class="g2"><div class="df" style="text-align:center;padding:9px"><div class="f10 dm mb1">Gehu chahiye</div><div class="fw8 dp" style="font-size:16px">46.0 Q</div></div><div class="df" style="text-align:center;padding:9px"><div class="f10 dm mb1">Chawal chahiye</div><div class="fw8 dp" style="font-size:16px">20.5 Q</div></div></div><div class="f10 dlt mt2">📌 PHH: 5kg/card · AAY: 35kg/family · avg 243 cards</div></div>
+        <div><div class="f10 fw7 dm up mb1">Notes</div><div class="di f12 dlt" style="min-height:40px;padding:10px 12px">Kuch notes...</div></div>
+        <div class="db-p">💾 Save Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Same data, dark treatment. Pressed inputs on dark bg feel like physical recesses.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 6 — SHOP PROFILE
+══════════════════════════════════════════ -->
+<h2>Screen 6 — Shop Profile</h2>
+<p class="note">Dealer identity card · Card breakdown · Sync status · Quick links to all months</p>
+<div class="comp">
+  <!-- 6 LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">6 · Profile</div>
+    <div class="phone lt-phone" style="min-height:960px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">🏪 Shop Profile</div><div class="f10" style="color:rgba(255,255,255,.65)">122300000001</div></div><div class="nav-pill">⚙ Settings</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+
+        <!-- Identity card -->
+        <div class="nc-lg" style="text-align:center">
+          <div style="width:60px;height:60px;border-radius:17px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px">🏪</div>
+          <div class="f14 fw8 tc" style="margin-bottom:3px">Ram Prasad Yadav</div>
+          <div class="f11 tm">Fair Price Shop</div>
+          <div class="f10 tl mt1" style="font-family:monospace;letter-spacing:.05em">FPS: 122300000001</div>
+          <div style="display:flex;justify-content:center;gap:7px;margin-top:10px">
+            <span class="bdg bg-grn">✓ Active</span>
+            <span class="bdg bg-blu">📍 Khagaria</span>
+          </div>
+        </div>
+
+        <!-- Info rows -->
+        <div class="nc" style="display:flex;flex-direction:column;gap:7px">
+          <div class="f10 fw7 tm up mb1">Shop Details</div>
+          <div class="nf flex jb ac"><span class="f11 tm">District</span><span class="f12 fw7 tc">Khagaria</span></div>
+          <div class="nf flex jb ac"><span class="f11 tm">Block / AFSO</span><span class="f12 fw7 tc">Mansi</span></div>
+          <div class="nf flex jb ac"><span class="f11 tm">State</span><span class="f12 fw7 tc">Bihar</span></div>
+        </div>
+
+        <!-- Card breakdown -->
+        <div class="nc">
+          <div class="f10 fw7 tm up mb2">Registered Cards</div>
+          <div class="g3">
+            <div class="n-stat" style="text-align:center"><div class="sl tl">PHH</div><div class="sv tp">218</div><div class="f10 tl">cards</div></div>
+            <div class="n-stat" style="text-align:center"><div class="sl tl">AAY</div><div class="sv tp">24</div><div class="f10 tl">families</div></div>
+            <div class="n-stat" style="text-align:center"><div class="sl tl">Total</div><div class="sv tc">242</div><div class="f10 tl">total</div></div>
+          </div>
+        </div>
+
+        <!-- Sync status -->
+        <div class="nc" style="display:flex;align-items:center;gap:10px">
+          <div style="width:38px;height:38px;border-radius:11px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🔄</div>
+          <div style="flex:1">
+            <div class="f12 fw7 tc">Last Synced</div>
+            <div class="f10 tl mt1">Today 02:07 AM · Auto nightly</div>
+          </div>
+          <div class="nb-s f11 fw7" style="padding:6px 12px;border-radius:9px">Sync Now</div>
+        </div>
+
+        <!-- Months history quick-links -->
+        <div class="nc">
+          <div class="f10 fw7 tm up mb2">Data in Cache</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div class="nf flex jb ac"><span class="f12 fw7 tc">Dec 2026</span><span style="display:flex;align-items:center;gap:5px"><span class="bdg bg-grn">86%</span><span class="f10 tl">→</span></span></div>
+            <div class="nf flex jb ac"><span class="f12 fw7 tc">Nov 2026</span><span style="display:flex;align-items:center;gap:5px"><span class="bdg bg-grn">91%</span><span class="f10 tl">→</span></span></div>
+            <div class="nf flex jb ac"><span class="f12 fw7 tc">Oct 2026</span><span style="display:flex;align-items:center;gap:5px"><span class="bdg bg-org">72%</span><span class="f10 tl">→</span></span></div>
+          </div>
+        </div>
+
+        <!-- Danger zone -->
+        <div class="nc" style="border:1px solid rgba(185,28,28,.12)">
+          <div class="f10 fw7 tw up mb2">⚠ Data</div>
+          <div class="nb-s f12" style="text-align:center;color:#b91c1c;padding:9px">🗑 Clear This Shop's Cache</div>
+        </div>
+
+      </div>
+    </div>
+    <div class="phone-desc">Profile is per-FPS. Tap "⚙ Settings" in nav to jump to global settings. Months history lets you jump straight to any cached month.</div>
+  </div>
+
+  <!-- 6 DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">6 · Profile</div>
+    <div class="phone dk-phone" style="min-height:960px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">🏪 Shop Profile</div><div class="f10 dm">122300000001</div></div><div class="dk-nav-pill">⚙ Settings</div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+
+        <div class="dc-lg" style="text-align:center">
+          <div style="width:60px;height:60px;border-radius:17px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 10px">🏪</div>
+          <div class="f14 fw8 dt" style="margin-bottom:3px">Ram Prasad Yadav</div>
+          <div class="f11 dm">Fair Price Shop</div>
+          <div class="f10 dlt mt1" style="font-family:monospace;letter-spacing:.05em">FPS: 122300000001</div>
+          <div style="display:flex;justify-content:center;gap:7px;margin-top:10px">
+            <span class="bdg dbg-grn">✓ Active</span>
+            <span class="bdg dbg-blu">📍 Khagaria</span>
+          </div>
+        </div>
+
+        <div class="dc" style="display:flex;flex-direction:column;gap:7px">
+          <div class="f10 fw7 dm up mb1">Shop Details</div>
+          <div class="df flex jb ac"><span class="f11 dm">District</span><span class="f12 fw7 dt">Khagaria</span></div>
+          <div class="df flex jb ac"><span class="f11 dm">Block / AFSO</span><span class="f12 fw7 dt">Mansi</span></div>
+          <div class="df flex jb ac"><span class="f11 dm">State</span><span class="f12 fw7 dt">Bihar</span></div>
+        </div>
+
+        <div class="dc">
+          <div class="f10 fw7 dm up mb2">Registered Cards</div>
+          <div class="g3">
+            <div class="d-stat" style="text-align:center"><div class="sl dlt">PHH</div><div class="sv dp">218</div><div class="f10 dlt">cards</div></div>
+            <div class="d-stat" style="text-align:center"><div class="sl dlt">AAY</div><div class="sv dp">24</div><div class="f10 dlt">families</div></div>
+            <div class="d-stat" style="text-align:center"><div class="sl dlt">Total</div><div class="sv dt">242</div><div class="f10 dlt">total</div></div>
+          </div>
+        </div>
+
+        <div class="dc" style="display:flex;align-items:center;gap:10px">
+          <div style="width:38px;height:38px;border-radius:11px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🔄</div>
+          <div style="flex:1"><div class="f12 fw7 dt">Last Synced</div><div class="f10 dlt mt1">Today 02:07 AM · Auto nightly</div></div>
+          <div class="db-s f11 fw7" style="padding:6px 12px;border-radius:9px">Sync Now</div>
+        </div>
+
+        <div class="dc">
+          <div class="f10 fw7 dm up mb2">Data in Cache</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div class="df flex jb ac"><span class="f12 fw7 dt">Dec 2026</span><span style="display:flex;align-items:center;gap:5px"><span class="bdg dbg-grn">86%</span><span class="f10 dlt">→</span></span></div>
+            <div class="df flex jb ac"><span class="f12 fw7 dt">Nov 2026</span><span style="display:flex;align-items:center;gap:5px"><span class="bdg dbg-grn">91%</span><span class="f10 dlt">→</span></span></div>
+            <div class="df flex jb ac"><span class="f12 fw7 dt">Oct 2026</span><span style="display:flex;align-items:center;gap:5px"><span class="bdg dbg-org">72%</span><span class="f10 dlt">→</span></span></div>
+          </div>
+        </div>
+
+        <div class="dc" style="border:1px solid rgba(220,38,38,.15)">
+          <div class="f10 fw7" style="color:#f87171;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">⚠ Data</div>
+          <div class="db-s f12" style="text-align:center;color:#f87171;padding:9px">🗑 Clear This Shop's Cache</div>
+        </div>
+
+      </div>
+    </div>
+    <div class="phone-desc">Dark identity card uses inner glow on the shop icon. Danger zone border is a subtle red tint — present but not alarming.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 7 — SETTINGS
+══════════════════════════════════════════ -->
+<h2>Screen 7 — Settings</h2>
+<p class="note">Language · Nightly refresh · Data management · About · Offline notice</p>
+<div class="comp">
+  <!-- 7 LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">7 · Settings</div>
+    <div class="phone lt-phone" style="min-height:980px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">⚙ Settings</div><div class="f10" style="color:rgba(255,255,255,.65)">DealerHisab</div></div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+
+        <!-- Language -->
+        <div class="nc">
+          <div class="f10 fw7 tm up mb2">🌐 Bhasha / Language</div>
+          <div style="display:flex;gap:7px">
+            <!-- Active = pressed -->
+            <div class="ni fw8 tp" style="flex:1;text-align:center;padding:9px;font-size:12px">Hinglish</div>
+            <div class="nf fw6 tm" style="flex:1;text-align:center;padding:9px;font-size:12px">English</div>
+            <div class="nf fw6 tm" style="flex:1;text-align:center;padding:9px;font-size:12px">हिंदी</div>
+          </div>
+          <div class="f10 tl mt2">Currently: Hinglish (Roman script mein Hindi)</div>
+        </div>
+
+        <!-- Nightly refresh -->
+        <div class="nc" style="display:flex;align-items:center;gap:10px">
+          <div style="width:38px;height:38px;border-radius:11px;background:var(--nb);box-shadow:var(--r2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🌙</div>
+          <div style="flex:1">
+            <div class="f13 fw7 tc">Nightly Auto-Refresh</div>
+            <div class="f10 tl mt1">Roz 2am ko data refresh hoga</div>
+          </div>
+          <!-- Toggle ON = pressed -->
+          <div class="ni" style="width:44px;height:26px;border-radius:13px;position:relative;flex-shrink:0">
+            <div style="position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--np);box-shadow:2px 2px 4px var(--nd)"></div>
+          </div>
+        </div>
+
+        <!-- Stale threshold -->
+        <div class="nc">
+          <div class="f10 fw7 tm up mb2">⏱ Stale Data Warning</div>
+          <div class="f11 tm mb2">Data kitne ghante purana ho to warning dikhao?</div>
+          <div style="display:flex;gap:7px">
+            <div class="nf fw6 tm" style="flex:1;text-align:center;padding:8px;font-size:12px">1h</div>
+            <div class="ni fw8 tp" style="flex:1;text-align:center;padding:8px;font-size:12px">2h</div>
+            <div class="nf fw6 tm" style="flex:1;text-align:center;padding:8px;font-size:12px">6h</div>
+            <div class="nf fw6 tm" style="flex:1;text-align:center;padding:8px;font-size:12px">12h</div>
+          </div>
+        </div>
+
+        <!-- Data management -->
+        <div class="nc" style="display:flex;flex-direction:column;gap:7px">
+          <div class="f10 fw7 tm up mb1">🗄 Data Management</div>
+          <div class="nf flex jb ac"><span class="f12 tc">Cached shops</span><span class="bdg bg-blu fw7">3 shops</span></div>
+          <div class="nf flex jb ac"><span class="f12 tc">Total transactions</span><span class="f12 fw7 tp">4,382 records</span></div>
+          <div class="nf flex jb ac"><span class="f12 tc">DB size</span><span class="f12 fw7 tc">1.2 MB</span></div>
+          <div style="margin-top:3px">
+            <div class="nb-s f12" style="text-align:center;padding:9px">🗑 Clear All Cached Data</div>
+          </div>
+        </div>
+
+        <!-- Portal status -->
+        <div class="n-stale" style="justify-content:space-between">
+          <span>🌐 Portal Status</span>
+          <span class="bdg bg-grn">● Online</span>
+        </div>
+
+        <!-- About -->
+        <div class="nc" style="display:flex;flex-direction:column;gap:6px">
+          <div class="f10 fw7 tm up mb1">ℹ About</div>
+          <div class="nf flex jb ac"><span class="f11 tm">Version</span><span class="f11 fw7 tc">1.0.0</span></div>
+          <div class="nf flex jb ac"><span class="f11 tm">Data source</span><span class="f11 fw7 tc">epos.bihar.gov.in</span></div>
+          <div class="nf flex jb ac"><span class="f11 tm">Backend port</span><span class="f11 fw7 tc">:8001</span></div>
+          <div class="nb-s f12" style="text-align:center;padding:9px;margin-top:3px">🐛 Report an Issue</div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="nf f10 tl" style="line-height:1.6">
+          ⚠ Yeh app government website nahi hai. Data Bihar ePoS portal se public API ke through liya jaata hai. Koi login ya password store nahi hota.
+        </div>
+
+      </div>
+    </div>
+    <div class="phone-desc">Language toggle uses pressed = active state. Nightly refresh toggle is a custom neumorphic pill. Stale threshold lets dealer customise warning sensitivity.</div>
+  </div>
+
+  <!-- 7 DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">7 · Settings</div>
+    <div class="phone dk-phone" style="min-height:980px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">⚙ Settings</div><div class="f10 dm">DealerHisab</div></div></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+
+        <div class="dc">
+          <div class="f10 fw7 dm up mb2">🌐 Bhasha / Language</div>
+          <div style="display:flex;gap:7px">
+            <div class="di fw8 dp" style="flex:1;text-align:center;padding:9px;font-size:12px">Hinglish</div>
+            <div class="df fw6 dm" style="flex:1;text-align:center;padding:9px;font-size:12px">English</div>
+            <div class="df fw6 dm" style="flex:1;text-align:center;padding:9px;font-size:12px">हिंदी</div>
+          </div>
+          <div class="f10 dlt mt2">Currently: Hinglish (Roman script mein Hindi)</div>
+        </div>
+
+        <div class="dc" style="display:flex;align-items:center;gap:10px">
+          <div style="width:38px;height:38px;border-radius:11px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">🌙</div>
+          <div style="flex:1"><div class="f13 fw7 dt">Nightly Auto-Refresh</div><div class="f10 dlt mt1">Roz 2am ko data refresh hoga</div></div>
+          <div class="di" style="width:44px;height:26px;border-radius:13px;position:relative;flex-shrink:0">
+            <div style="position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--dp);box-shadow:2px 2px 4px var(--dd)"></div>
+          </div>
+        </div>
+
+        <div class="dc">
+          <div class="f10 fw7 dm up mb2">⏱ Stale Data Warning</div>
+          <div class="f11 dm mb2">Data kitne ghante purana ho to warning dikhao?</div>
+          <div style="display:flex;gap:7px">
+            <div class="df fw6 dm" style="flex:1;text-align:center;padding:8px;font-size:12px">1h</div>
+            <div class="di fw8 dp" style="flex:1;text-align:center;padding:8px;font-size:12px">2h</div>
+            <div class="df fw6 dm" style="flex:1;text-align:center;padding:8px;font-size:12px">6h</div>
+            <div class="df fw6 dm" style="flex:1;text-align:center;padding:8px;font-size:12px">12h</div>
+          </div>
+        </div>
+
+        <div class="dc" style="display:flex;flex-direction:column;gap:7px">
+          <div class="f10 fw7 dm up mb1">🗄 Data Management</div>
+          <div class="df flex jb ac"><span class="f12 dt">Cached shops</span><span class="bdg dbg-blu fw7">3 shops</span></div>
+          <div class="df flex jb ac"><span class="f12 dt">Total transactions</span><span class="f12 fw7 dp">4,382 records</span></div>
+          <div class="df flex jb ac"><span class="f12 dt">DB size</span><span class="f12 fw7 dt">1.2 MB</span></div>
+          <div style="margin-top:3px">
+            <div class="db-s f12" style="text-align:center;padding:9px">🗑 Clear All Cached Data</div>
+          </div>
+        </div>
+
+        <div class="d-stale" style="justify-content:space-between">
+          <span>🌐 Portal Status</span>
+          <span class="bdg dbg-grn">● Online</span>
+        </div>
+
+        <div class="dc" style="display:flex;flex-direction:column;gap:6px">
+          <div class="f10 fw7 dm up mb1">ℹ About</div>
+          <div class="df flex jb ac"><span class="f11 dm">Version</span><span class="f11 fw7 dt">1.0.0</span></div>
+          <div class="df flex jb ac"><span class="f11 dm">Data source</span><span class="f11 fw7 dt">epos.bihar.gov.in</span></div>
+          <div class="df flex jb ac"><span class="f11 dm">Backend port</span><span class="f11 fw7 dt">:8001</span></div>
+          <div class="db-s f12" style="text-align:center;padding:9px;margin-top:3px">🐛 Report an Issue</div>
+        </div>
+
+        <div class="df f10 dlt" style="line-height:1.6">
+          ⚠ Yeh app government website nahi hai. Data Bihar ePoS portal se public API ke through liya jaata hai. Koi login ya password store nahi hota.
+        </div>
+
+      </div>
+    </div>
+    <div class="phone-desc">Dark toggle: green thumb on dark pressed track. Portal status uses the same stale banner component, repurposed for a live status row.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 8 — SACHCHI BAAKI LIST (TRUE PENDING)  ⭐ PREMIUM
+══════════════════════════════════════════ -->
+<h2>Screen 8 — Sachchi Baaki List <span style="font-size:13px;font-weight:600;color:#e8942a">⭐ PREMIUM</span></h2>
+<p class="note">Who hasn't collected from ANY shop this month — not just yours. Requires cross-FPS portal query. Far more valuable than regular pending list.</p>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">8 · Sachchi Baaki List</div>
+    <div class="phone lt-phone" style="min-height:680px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">🎯 Sachchi Baaki List</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><span class="bdg bg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <div class="nf flex ac" style="gap:8px;padding:9px 12px">
+          <span style="font-size:16px">💡</span>
+          <div class="f10 tm" style="line-height:1.5">Yeh wo log hain jo <strong class="tc">kisi bhi dukan se</strong> ration nahi liye — sirf aapki dukan se nahi, kahin se bhi nahi.</div>
+        </div>
+        <div class="g3">
+          <div class="n-stat" style="text-align:center"><div class="sl tm">Total</div><div class="sv tc">243</div></div>
+          <div class="n-stat" style="text-align:center"><div class="sl tm">Kahin Nahi Gaye</div><div class="sv tw">28</div></div>
+          <div class="n-stat" style="text-align:center"><div class="sl tm">Doosri Jagah</div><div class="sv ts">215</div></div>
+        </div>
+        <div class="ni flex-1 f12 tl" style="padding:9px 12px">🔍 RC ya naam dhundein...</div>
+        <div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200044</div><div class="f10 tm">Ramesh Kumar · PHH</div></div><span class="bdg bg-org">KAHIN NAHI</span></div>
+        <div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200391</div><div class="f10 tm">Sunita Devi · AAY</div></div><span class="bdg bg-org">KAHIN NAHI</span></div>
+        <div class="n-row"><div><div class="f13 fw7 tc" style="font-family:monospace">RC-2201108</div><div class="f10 tm">Mohan Lal · PHH</div></div><span class="bdg bg-org">KAHIN NAHI</span></div>
+        <div class="f11 tm" style="text-align:center;padding:3px">... aur 25 log</div>
+        <div class="nb-wa flex ac" style="justify-content:center;gap:7px"><span>📲</span> Inhe WhatsApp Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Cross-FPS intelligence. Shows full names (premium). Regular pending list only shows RC numbers with status from YOUR shop.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">8 · Sachchi Baaki List</div>
+    <div class="phone dk-phone" style="min-height:680px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">🎯 Sachchi Baaki List</div><div class="f10 dm">122... · Nov 2026</div></div><span class="bdg dbg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <div class="df flex ac" style="gap:8px;padding:9px 12px">
+          <span style="font-size:16px">💡</span>
+          <div class="f10 dm" style="line-height:1.5">Yeh wo log hain jo <strong class="dp">kisi bhi dukan se</strong> ration nahi liye — sirf aapki dukan se nahi, kahin se bhi nahi.</div>
+        </div>
+        <div class="g3">
+          <div class="d-stat" style="text-align:center"><div class="sl dm">Total</div><div class="sv dt">243</div></div>
+          <div class="d-stat" style="text-align:center"><div class="sl dm">Kahin Nahi Gaye</div><div class="sv dw">28</div></div>
+          <div class="d-stat" style="text-align:center"><div class="sl dm">Doosri Jagah</div><div class="sv ds">215</div></div>
+        </div>
+        <div class="di flex-1 f12 dlt" style="padding:9px 12px">🔍 RC ya naam dhundein...</div>
+        <div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200044</div><div class="f10 dm">Ramesh Kumar · PHH</div></div><span class="bdg dbg-org">KAHIN NAHI</span></div>
+        <div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200391</div><div class="f10 dm">Sunita Devi · AAY</div></div><span class="bdg dbg-org">KAHIN NAHI</span></div>
+        <div class="d-row"><div><div class="f13 fw7 dt" style="font-family:monospace">RC-2201108</div><div class="f10 dm">Mohan Lal · PHH</div></div><span class="bdg dbg-org">KAHIN NAHI</span></div>
+        <div class="f11 dm" style="text-align:center;padding:3px">... aur 25 log</div>
+        <div class="db-wa flex ac" style="justify-content:center;gap:7px"><span>📲</span> Inhe WhatsApp Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Same data in dark. Full names visible in premium. Cross-FPS data shows true absentees vs portability users.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 9 — PORTABILITY DETAIL  ⭐ PREMIUM
+══════════════════════════════════════════ -->
+<h2>Screen 9 — Portability Detail <span style="font-size:13px;font-weight:600;color:#e8942a">⭐ PREMIUM</span></h2>
+<p class="note">Who from your registered beneficiaries collected from ANOTHER FPS this month. Explains why your vitran % exceeds 100%.</p>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">9 · Doosri Jagah Gaye</div>
+    <div class="phone lt-phone" style="min-height:660px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">🔄 Doosri Jagah Gaye</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><span class="bdg bg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <div class="n-portab">
+          <div class="f11 fw7 mb1">🔄 147% kyun dikhta hai?</div>
+          <div class="f10" style="line-height:1.5">Aapke 243 cards mein se <strong>116 log doosri FPS se le chuke hain</strong> — yeh portability hai. Unhe bhi aapke khate mein gina gaya.</div>
+        </div>
+        <div class="g2">
+          <div class="n-stat" style="text-align:center"><div class="sl tm">Aapke FPS Se</div><div class="sv tc">243</div></div>
+          <div class="n-stat" style="text-align:center"><div class="sl ta">Doosre FPS Se</div><div class="sv ta">116</div></div>
+        </div>
+        <div class="ni flex-1 f12 tl" style="padding:9px 12px">🔍 RC ya naam dhundein...</div>
+        <div class="n-row">
+          <div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200892</div><div class="f10 tm">Geeta Devi · PHH</div></div>
+          <div style="text-align:right"><div class="f10 fw7 ta">FPS-10810</div><div class="f10 tl">Darbhanga</div></div>
+        </div>
+        <div class="n-row">
+          <div><div class="f13 fw7 tc" style="font-family:monospace">RC-2201445</div><div class="f10 tm">Dinesh Prasad · AAY</div></div>
+          <div style="text-align:right"><div class="f10 fw7 ta">FPS-10923</div><div class="f10 tl">Darbhanga</div></div>
+        </div>
+        <div class="n-row">
+          <div><div class="f13 fw7 tc" style="font-family:monospace">RC-2200310</div><div class="f10 tm">Kavita Singh · PHH</div></div>
+          <div style="text-align:right"><div class="f10 fw7 ta">FPS-11204</div><div class="f10 tl">Khagaria</div></div>
+        </div>
+        <div class="f11 tm" style="text-align:center;padding:3px">... aur 113 log</div>
+        <div class="nb-s flex ac" style="justify-content:center;gap:6px"><span>⬇</span> Excel mein Download Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Shows which FPS each portability beneficiary went to. Explains the 147% mystery. Download for AFSO records.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">9 · Doosri Jagah Gaye</div>
+    <div class="phone dk-phone" style="min-height:660px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">🔄 Doosri Jagah Gaye</div><div class="f10 dm">122... · Nov 2026</div></div><span class="bdg dbg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px">
+        <div class="d-portab">
+          <div class="f11 fw7 mb1">🔄 147% kyun dikhta hai?</div>
+          <div class="f10" style="line-height:1.5">Aapke 243 cards mein se <strong>116 log doosri FPS se le chuke hain</strong> — yeh portability hai.</div>
+        </div>
+        <div class="g2">
+          <div class="d-stat" style="text-align:center"><div class="sl dm">Aapke FPS Se</div><div class="sv dt">243</div></div>
+          <div class="d-stat" style="text-align:center"><div class="sl da">Doosre FPS Se</div><div class="sv da">116</div></div>
+        </div>
+        <div class="di flex-1 f12 dlt" style="padding:9px 12px">🔍 RC ya naam dhundein...</div>
+        <div class="d-row">
+          <div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200892</div><div class="f10 dm">Geeta Devi · PHH</div></div>
+          <div style="text-align:right"><div class="f10 fw7 da">FPS-10810</div><div class="f10 dlt">Darbhanga</div></div>
+        </div>
+        <div class="d-row">
+          <div><div class="f13 fw7 dt" style="font-family:monospace">RC-2201445</div><div class="f10 dm">Dinesh Prasad · AAY</div></div>
+          <div style="text-align:right"><div class="f10 fw7 da">FPS-10923</div><div class="f10 dlt">Darbhanga</div></div>
+        </div>
+        <div class="d-row">
+          <div><div class="f13 fw7 dt" style="font-family:monospace">RC-2200310</div><div class="f10 dm">Kavita Singh · PHH</div></div>
+          <div style="text-align:right"><div class="f10 fw7 da">FPS-11204</div><div class="f10 dlt">Khagaria</div></div>
+        </div>
+        <div class="f11 dm" style="text-align:center;padding:3px">... aur 113 log</div>
+        <div class="db-s flex ac" style="justify-content:center;gap:6px"><span>⬇</span> Excel mein Download Karein</div>
+      </div>
+    </div>
+    <div class="phone-desc">Dark: amber FPS IDs stand out. Same portability explanation in Hindi. AFSO will love this export.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 10 — 1-CLICK BULK WHATSAPP  ⭐ PREMIUM
+══════════════════════════════════════════ -->
+<h2>Screen 10 — 1-Click Bulk WhatsApp <span style="font-size:13px;font-weight:600;color:#e8942a">⭐ PREMIUM</span></h2>
+<p class="note">Send individual WhatsApp reminder messages to every pending beneficiary in one tap. Opens WhatsApp for each or uses WhatsApp API if configured.</p>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">10 · Bulk WhatsApp</div>
+    <div class="phone lt-phone" style="min-height:660px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">📲 Bulk WhatsApp</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><span class="bdg bg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <div class="g2">
+          <div class="n-stat" style="text-align:center"><div class="sl tm">Bhejenge</div><div class="sv tc">33</div><div class="ss tm">logon ko</div></div>
+          <div class="n-stat" style="text-align:center"><div class="sl tm">Status</div><div class="sv tp" style="font-size:18px;margin-top:3px">Tayaar</div></div>
+        </div>
+        <!-- Message preview -->
+        <div class="nc" style="padding:14px">
+          <div class="f10 fw7 tm up mb2">Message Preview</div>
+          <div style="background:#dcf8c6;border-radius:12px 12px 2px 12px;padding:10px 12px;font-size:11px;line-height:1.6;color:#2d3748">
+            Namaste <strong>[Naam]</strong> ji 🙏<br>
+            Aapka November 2026 ka ration abhi tak nahi liya gaya hai.<br>
+            <strong>Dukaan:</strong> Ram Prasad FPS, Darbhanga<br>
+            Jaldi aakar apna ration le lijiye.<br>
+            <span style="color:#4a7c59;font-size:10px">— DealerHisab</span>
+          </div>
+        </div>
+        <!-- Recipient preview -->
+        <div>
+          <div class="f10 fw7 tm up mb2">Pehle 3 Recipients</div>
+          <div class="n-row mb1"><div class="flex ac" style="gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:#e8ecf1;box-shadow:2px 2px 4px #c5cad3,-2px -2px 4px #fff;display:flex;align-items:center;justify-content:center;font-size:12px">👤</div><div><div class="f12 fw7 tc">Ramesh Kumar</div><div class="f10 tm">+91 98765 43210</div></div></div><span class="bdg bg-grn">Tayaar</span></div>
+          <div class="n-row mb1"><div class="flex ac" style="gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:#e8ecf1;box-shadow:2px 2px 4px #c5cad3,-2px -2px 4px #fff;display:flex;align-items:center;justify-content:center;font-size:12px">👤</div><div><div class="f12 fw7 tc">Sunita Devi</div><div class="f10 tm">+91 87654 32109</div></div></div><span class="bdg bg-grn">Tayaar</span></div>
+          <div class="f10 tm" style="text-align:center;padding:4px">... aur 31 log</div>
+        </div>
+        <div class="nb-wa flex ac" style="justify-content:center;gap:7px;font-size:15px"><span>📲</span> 33 Ko Ek Sath Bhejein</div>
+        <div class="f10 tl" style="text-align:center">Har ek ko alag-alag WhatsApp message jayega</div>
+      </div>
+    </div>
+    <div class="phone-desc">Message preview with beneficiary name merge. Send all in one tap. Phone numbers from master list CSV or portal where available.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">10 · Bulk WhatsApp</div>
+    <div class="phone dk-phone" style="min-height:660px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">📲 Bulk WhatsApp</div><div class="f10 dm">122... · Nov 2026</div></div><span class="bdg dbg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <div class="g2">
+          <div class="d-stat" style="text-align:center"><div class="sl dm">Bhejenge</div><div class="sv dt">33</div><div class="ss dm">logon ko</div></div>
+          <div class="d-stat" style="text-align:center"><div class="sl dm">Status</div><div class="sv dp" style="font-size:18px;margin-top:3px">Tayaar</div></div>
+        </div>
+        <div class="dc" style="padding:14px">
+          <div class="f10 fw7 dm up mb2">Message Preview</div>
+          <div style="background:rgba(37,211,102,.12);border:1px solid rgba(37,211,102,.2);border-radius:12px 12px 2px 12px;padding:10px 12px;font-size:11px;line-height:1.6;color:var(--dt)">
+            Namaste <strong>[Naam]</strong> ji 🙏<br>
+            Aapka November 2026 ka ration abhi tak nahi liya gaya hai.<br>
+            <strong>Dukaan:</strong> Ram Prasad FPS, Darbhanga<br>
+            Jaldi aakar apna ration le lijiye.<br>
+            <span style="color:var(--dp);font-size:10px">— DealerHisab</span>
+          </div>
+        </div>
+        <div>
+          <div class="f10 fw7 dm up mb2">Pehle 3 Recipients</div>
+          <div class="d-row" style="margin-bottom:5px"><div class="flex ac" style="gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:12px">👤</div><div><div class="f12 fw7 dt">Ramesh Kumar</div><div class="f10 dm">+91 98765 43210</div></div></div><span class="bdg dbg-grn">Tayaar</span></div>
+          <div class="d-row" style="margin-bottom:5px"><div class="flex ac" style="gap:8px"><div style="width:28px;height:28px;border-radius:8px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:12px">👤</div><div><div class="f12 fw7 dt">Sunita Devi</div><div class="f10 dm">+91 87654 32109</div></div></div><span class="bdg dbg-grn">Tayaar</span></div>
+          <div class="f10 dm" style="text-align:center;padding:4px">... aur 31 log</div>
+        </div>
+        <div class="db-wa flex ac" style="justify-content:center;gap:7px;font-size:15px"><span>📲</span> 33 Ko Ek Sath Bhejein</div>
+        <div class="f10 dlt" style="text-align:center">Har ek ko alag-alag WhatsApp message jayega</div>
+      </div>
+    </div>
+    <div class="phone-desc">Dark: green bubble preview on dark surface. Same one-tap bulk send. Powerful differentiator vs typing names manually.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 11 — PDF / EXCEL EXPORT  ⭐ PREMIUM
+══════════════════════════════════════════ -->
+<h2>Screen 11 — PDF &amp; Excel Export <span style="font-size:13px;font-weight:600;color:#e8942a">⭐ PREMIUM</span></h2>
+<p class="note">Monthly report download. PDF for AFSO/block office submission. Excel for local analysis. Free tier gets CSV-only.</p>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">11 · Export Report</div>
+    <div class="phone lt-phone" style="min-height:620px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">📄 Report Download</div><div class="f10" style="color:rgba(255,255,255,.65)">122... · Nov 2026</div></div><span class="bdg bg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
+        <!-- Month selector -->
+        <div class="nc" style="padding:14px">
+          <div class="f10 fw7 tm up mb2">📅 Mahina Chunein</div>
+          <div style="display:flex;gap:7px">
+            <div class="ni flex-1" style="padding:9px;text-align:center;font-size:12px;font-weight:700;color:var(--np)">Nov 2026</div>
+            <div class="nf" style="padding:9px 14px;font-size:12px;color:var(--nm)">◀</div>
+            <div class="nf" style="padding:9px 14px;font-size:12px;color:var(--nm)">▶</div>
+          </div>
+        </div>
+        <!-- Format options -->
+        <div class="f10 fw7 tm up mb1">Format Chunein</div>
+        <!-- PDF option -->
+        <div class="nc flex ac" style="gap:12px;padding:14px">
+          <div style="width:44px;height:44px;border-radius:12px;background:#fff0f0;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📄</div>
+          <div style="flex:1">
+            <div class="f13 fw7 tc">PDF Report</div>
+            <div class="f10 tm mt1">AFSO ko dene ke liye format · Letterhead ke saath</div>
+          </div>
+          <div class="nb-p" style="padding:8px 14px;font-size:12px;white-space:nowrap">Download</div>
+        </div>
+        <!-- Excel option -->
+        <div class="nc flex ac" style="gap:12px;padding:14px">
+          <div style="width:44px;height:44px;border-radius:12px;background:#f0fff4;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📊</div>
+          <div style="flex:1">
+            <div class="f13 fw7 tc">Excel / CSV</div>
+            <div class="f10 tm mt1">Apne hisaab se filter, sort, analyse karein</div>
+          </div>
+          <div class="nb-s" style="padding:8px 14px;font-size:12px;white-space:nowrap">Download</div>
+        </div>
+        <!-- Report preview thumbnail -->
+        <div class="nf" style="padding:12px">
+          <div class="f10 fw7 tm up mb2">Report Preview</div>
+          <div style="background:white;border-radius:8px;padding:10px;font-size:9px;color:#2d3748;line-height:1.6;border:1px solid #e2e8f0">
+            <div style="font-weight:800;font-size:10px;margin-bottom:4px">DealerHisab — Monthly Report</div>
+            <div style="color:#718096">FPS: 122300000001 · November 2026</div>
+            <div style="border-top:1px solid #e2e8f0;margin:5px 0;padding-top:5px">
+              <div>Total Cards: <strong>243</strong></div>
+              <div>Distributed: <strong>210 (86%)</strong></div>
+              <div>Pending: <strong>33</strong></div>
+              <div>Portability: <strong>116</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Month selector + 2 format cards. PDF has official letterhead. Free tier shows CSV only — premium unlocks PDF + Excel.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">11 · Export Report</div>
+    <div class="phone dk-phone" style="min-height:620px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">📄 Report Download</div><div class="f10 dm">122... · Nov 2026</div></div><span class="bdg dbg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:14px;display:flex;flex-direction:column;gap:12px">
+        <div class="dc" style="padding:14px">
+          <div class="f10 fw7 dm up mb2">📅 Mahina Chunein</div>
+          <div style="display:flex;gap:7px">
+            <div class="di flex-1" style="padding:9px;text-align:center;font-size:12px;font-weight:700;color:var(--dp)">Nov 2026</div>
+            <div class="df" style="padding:9px 14px;font-size:12px;color:var(--dm)">◀</div>
+            <div class="df" style="padding:9px 14px;font-size:12px;color:var(--dm)">▶</div>
+          </div>
+        </div>
+        <div class="f10 fw7 dm up mb1">Format Chunein</div>
+        <div class="dc flex ac" style="gap:12px;padding:14px">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(239,68,68,.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📄</div>
+          <div style="flex:1">
+            <div class="f13 fw7 dt">PDF Report</div>
+            <div class="f10 dm mt1">AFSO ko dene ke liye format · Letterhead ke saath</div>
+          </div>
+          <div class="db-p" style="padding:8px 14px;font-size:12px;white-space:nowrap">Download</div>
+        </div>
+        <div class="dc flex ac" style="gap:12px;padding:14px">
+          <div style="width:44px;height:44px;border-radius:12px;background:rgba(107,158,124,.1);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0">📊</div>
+          <div style="flex:1">
+            <div class="f13 fw7 dt">Excel / CSV</div>
+            <div class="f10 dm mt1">Apne hisaab se filter, sort, analyse karein</div>
+          </div>
+          <div class="db-s" style="padding:8px 14px;font-size:12px;white-space:nowrap">Download</div>
+        </div>
+        <div class="df" style="padding:12px">
+          <div class="f10 fw7 dm up mb2">Report Preview</div>
+          <div style="background:rgba(255,255,255,.05);border-radius:8px;padding:10px;font-size:9px;color:var(--dt);line-height:1.6;border:1px solid rgba(255,255,255,.08)">
+            <div style="font-weight:800;font-size:10px;margin-bottom:4px">DealerHisab — Monthly Report</div>
+            <div style="color:var(--dm)">FPS: 122300000001 · November 2026</div>
+            <div style="border-top:1px solid rgba(255,255,255,.08);margin:5px 0;padding-top:5px">
+              <div>Total Cards: <strong>243</strong></div>
+              <div>Distributed: <strong>210 (86%)</strong></div>
+              <div>Pending: <strong>33</strong></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Dark: format cards with colored icons for PDF vs Excel. Report preview on dark glass surface.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 12 — AI CHAT ASSISTANT  ⭐ PREMIUM
+══════════════════════════════════════════ -->
+<h2>Screen 12 — AI Chat &amp; Voice Assistant <span style="font-size:13px;font-weight:600;color:#e8942a">⭐ PREMIUM</span></h2>
+<p class="note">Ask questions in natural Hindi/Hinglish by typing or speaking. AI reads your FPS data and answers instantly — no need to navigate menus.</p>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">12 · AI Chat</div>
+    <div class="phone lt-phone" style="min-height:680px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">🤖 AI Assistant</div><div class="f10" style="color:rgba(255,255,255,.65)">122300000001</div></div><span class="bdg bg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-height:500px">
+        <!-- Suggested questions -->
+        <div class="f10 fw7 tm up mb1">Seedha Poochein</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <div class="nf" style="padding:6px 10px;font-size:11px;color:var(--np);font-weight:600;cursor:pointer">Kitne log baki hain?</div>
+          <div class="nf" style="padding:6px 10px;font-size:11px;color:var(--np);font-weight:600;cursor:pointer">Pichle mahine ka hisaab?</div>
+          <div class="nf" style="padding:6px 10px;font-size:11px;color:var(--np);font-weight:600;cursor:pointer">Wheat kitna chahiye?</div>
+        </div>
+        <!-- Chat messages -->
+        <div style="flex:1;display:flex;flex-direction:column;gap:9px;padding:4px 0">
+          <!-- User message -->
+          <div style="display:flex;justify-content:flex-end">
+            <div style="background:linear-gradient(135deg,#4a7c59,#2f5940);border-radius:14px 14px 2px 14px;padding:9px 12px;max-width:75%;font-size:12px;color:white;line-height:1.5">
+              Kitne log baki hain November mein?
+            </div>
+          </div>
+          <!-- AI response -->
+          <div style="display:flex;gap:7px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:9px;background:#e8ecf1;box-shadow:2px 2px 5px #c5cad3,-2px -2px 5px #fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🤖</div>
+            <div class="nc" style="max-width:80%;padding:10px 12px;font-size:11px;line-height:1.6;color:var(--nt)">
+              November 2026 mein aapke FPS par <strong class="tw">33 log</strong> abhi tak nahi aaye hain.<br><br>
+              📌 PHH: 28 baki<br>
+              📌 AAY: 5 baki<br><br>
+              <span style="color:var(--np)">Inhe WhatsApp reminder bhejein?</span>
+            </div>
+          </div>
+          <!-- User message 2 -->
+          <div style="display:flex;justify-content:flex-end">
+            <div style="background:linear-gradient(135deg,#4a7c59,#2f5940);border-radius:14px 14px 2px 14px;padding:9px 12px;max-width:75%;font-size:12px;color:white;line-height:1.5">
+              Haan, bhejo
+            </div>
+          </div>
+          <!-- AI response 2 -->
+          <div style="display:flex;gap:7px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:9px;background:#e8ecf1;box-shadow:2px 2px 5px #c5cad3,-2px -2px 5px #fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🤖</div>
+            <div class="nc" style="max-width:80%;padding:10px 12px;font-size:11px;line-height:1.6;color:var(--nt)">
+              ✅ 33 log ko WhatsApp bheja ja raha hai...
+            </div>
+          </div>
+        </div>
+        <!-- Input bar -->
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="ni flex-1" style="padding:10px 13px;font-size:12px;color:var(--nlt)">Kuch bhi poochein...</div>
+          <div style="width:40px;height:40px;border-radius:50%;background:#e8ecf1;box-shadow:4px 4px 8px #c5cad3,-4px -4px 8px #fff;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;cursor:pointer">🎙</div>
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#5a8e6b,#3a6448);box-shadow:3px 3px 6px #c5cad3,-3px -3px 6px #fff;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;cursor:pointer">➤</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Natural language Q&A in Hindi/Hinglish. AI reads live FPS data. Can trigger actions like sending WhatsApp. Voice input via mic button.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">12 · AI Chat</div>
+    <div class="phone dk-phone" style="min-height:680px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">🤖 AI Assistant</div><div class="f10 dm">122300000001</div></div><span class="bdg dbg-org" style="margin-left:auto;font-size:9px">⭐ PREMIUM</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:9px;min-height:500px">
+        <div class="f10 fw7 dm up mb1">Seedha Poochein</div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px">
+          <div class="df" style="padding:6px 10px;font-size:11px;color:var(--dp);font-weight:600;cursor:pointer">Kitne log baki hain?</div>
+          <div class="df" style="padding:6px 10px;font-size:11px;color:var(--dp);font-weight:600;cursor:pointer">Pichle mahine ka hisaab?</div>
+          <div class="df" style="padding:6px 10px;font-size:11px;color:var(--dp);font-weight:600;cursor:pointer">Wheat kitna chahiye?</div>
+        </div>
+        <div style="flex:1;display:flex;flex-direction:column;gap:9px;padding:4px 0">
+          <div style="display:flex;justify-content:flex-end">
+            <div style="background:linear-gradient(135deg,#2d6448,#1a3828);border:1px solid rgba(107,158,124,.25);border-radius:14px 14px 2px 14px;padding:9px 12px;max-width:75%;font-size:12px;color:var(--dt);line-height:1.5">
+              Kitne log baki hain November mein?
+            </div>
+          </div>
+          <div style="display:flex;gap:7px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:9px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🤖</div>
+            <div class="dc" style="max-width:80%;padding:10px 12px;font-size:11px;line-height:1.6;color:var(--dt)">
+              November 2026 mein aapke FPS par <strong class="dw">33 log</strong> abhi tak nahi aaye hain.<br><br>
+              📌 PHH: 28 baki<br>
+              📌 AAY: 5 baki<br><br>
+              <span style="color:var(--dp)">Inhe WhatsApp reminder bhejein?</span>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end">
+            <div style="background:linear-gradient(135deg,#2d6448,#1a3828);border:1px solid rgba(107,158,124,.25);border-radius:14px 14px 2px 14px;padding:9px 12px;max-width:75%;font-size:12px;color:var(--dt);line-height:1.5">Haan, bhejo</div>
+          </div>
+          <div style="display:flex;gap:7px;align-items:flex-start">
+            <div style="width:28px;height:28px;border-radius:9px;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0">🤖</div>
+            <div class="dc" style="max-width:80%;padding:10px 12px;font-size:11px;line-height:1.6;color:var(--dt)">✅ 33 log ko WhatsApp bheja ja raha hai...</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <div class="di flex-1" style="padding:10px 13px;font-size:12px;color:var(--dlt)">Kuch bhi poochein...</div>
+          <div style="width:40px;height:40px;border-radius:50%;background:var(--db);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;cursor:pointer">🎙</div>
+          <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(145deg,#2d6448,#1a3828);box-shadow:var(--dr2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;cursor:pointer;color:var(--dp)">➤</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Dark: green-tinted user bubbles. AI card in dark raised surface. Mic and send in dark neumorphic circles.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 13 — 24×7 WHATSAPP BOT  ⭐ PREMIUM
+══════════════════════════════════════════ -->
+<h2>Screen 13 — 24×7 WhatsApp Bot <span style="font-size:13px;font-weight:600;color:#e8942a">⭐ PREMIUM</span></h2>
+<p class="note">Dealers can query their FPS data via WhatsApp without opening the app. Send a keyword to DealerHisab bot number and get instant reply.</p>
+<div class="comp">
+  <!-- LIGHT -->
+  <div class="phone-col">
+    <div class="style-label lbl-lt">☀️ Light Mode</div>
+    <div class="screen-label">13 · WhatsApp Bot Setup</div>
+    <div class="phone lt-phone" style="min-height:680px">
+      <div class="lt-nav"><div class="nav-back">←</div><div><div class="f13 fw7" style="color:white">🤖 WhatsApp Bot</div><div class="f10" style="color:rgba(255,255,255,.65)">24×7 Active</div></div><span class="bdg bg-grn" style="margin-left:auto;font-size:9px">● Active</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <!-- Bot info card -->
+        <div class="nc-lg" style="text-align:center;padding:20px 16px">
+          <div style="font-size:36px;margin-bottom:8px">🤖</div>
+          <div class="f13 fw7 tc mb1">DealerHisab Bot</div>
+          <div class="f11 tp fw7 mb2">+91 80000 XXXXX</div>
+          <div class="nb-wa" style="font-size:12px;padding:10px">📲 WhatsApp Pe Add Karein</div>
+        </div>
+        <!-- Commands -->
+        <div class="f10 fw7 tm up mb1">Bot Commands</div>
+        <div class="n-row" style="margin-bottom:0"><div><div class="f12 fw7 tp" style="font-family:monospace">PENDING</div><div class="f10 tm">Is mahine ki baaki list</div></div><span class="bdg bg-grn">FREE</span></div>
+        <div class="n-row" style="margin-bottom:0"><div><div class="f12 fw7 tp" style="font-family:monospace">STATS</div><div class="f10 tm">Dashboard ka summary</div></div><span class="bdg bg-grn">FREE</span></div>
+        <div class="n-row" style="margin-bottom:0"><div><div class="f12 fw7 tp" style="font-family:monospace">SACHCHI BAAKI</div><div class="f10 tm">Kahin nahi gaye log</div></div><span class="bdg bg-org">⭐ PREM</span></div>
+        <div class="n-row" style="margin-bottom:0"><div><div class="f12 fw7 tp" style="font-family:monospace">REPORT NOV</div><div class="f10 tm">PDF report bhejo</div></div><span class="bdg bg-org">⭐ PREM</span></div>
+        <!-- Sample chat preview -->
+        <div class="f10 fw7 tm up mb1 mt2">Sample Bot Conversation</div>
+        <div class="nf" style="padding:12px;font-size:10px;line-height:1.8;background:#e8ecf1">
+          <div style="color:#718096">You → <span style="color:#2d3748;font-weight:600">PENDING</span></div>
+          <div style="color:#4a7c59;font-weight:600">Bot → November 2026: 33 log baki<br>PHH: 28 · AAY: 5<br>Details: dealerhisab.in/122...</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Bot number, add-to-WhatsApp CTA, command reference, sample conversation. Free commands as hook; premium for Sachchi Baaki + PDF.</div>
+  </div>
+  <!-- DARK -->
+  <div class="phone-col">
+    <div class="style-label lbl-dk">🌙 Dark Mode</div>
+    <div class="screen-label">13 · WhatsApp Bot Setup</div>
+    <div class="phone dk-phone" style="min-height:680px">
+      <div class="dk-nav"><div class="dk-nav-back">←</div><div><div class="f13 fw7 dt">🤖 WhatsApp Bot</div><div class="f10 dm">24×7 Active</div></div><span class="bdg dbg-grn" style="margin-left:auto;font-size:9px">● Active</span></div>
+      <div style="padding:12px 14px;display:flex;flex-direction:column;gap:11px">
+        <div class="dc-lg" style="text-align:center;padding:20px 16px">
+          <div style="font-size:36px;margin-bottom:8px">🤖</div>
+          <div class="f13 fw7 dt mb1">DealerHisab Bot</div>
+          <div class="f11 dp fw7 mb2">+91 80000 XXXXX</div>
+          <div class="db-wa" style="font-size:12px;padding:10px">📲 WhatsApp Pe Add Karein</div>
+        </div>
+        <div class="f10 fw7 dm up mb1">Bot Commands</div>
+        <div class="d-row" style="margin-bottom:5px"><div><div class="f12 fw7 dp" style="font-family:monospace">PENDING</div><div class="f10 dm">Is mahine ki baaki list</div></div><span class="bdg dbg-grn">FREE</span></div>
+        <div class="d-row" style="margin-bottom:5px"><div><div class="f12 fw7 dp" style="font-family:monospace">STATS</div><div class="f10 dm">Dashboard ka summary</div></div><span class="bdg dbg-grn">FREE</span></div>
+        <div class="d-row" style="margin-bottom:5px"><div><div class="f12 fw7 dp" style="font-family:monospace">SACHCHI BAAKI</div><div class="f10 dm">Kahin nahi gaye log</div></div><span class="bdg dbg-org">⭐ PREM</span></div>
+        <div class="d-row" style="margin-bottom:5px"><div><div class="f12 fw7 dp" style="font-family:monospace">REPORT NOV</div><div class="f10 dm">PDF report bhejo</div></div><span class="bdg dbg-org">⭐ PREM</span></div>
+        <div class="f10 fw7 dm up mb1 mt2">Sample Bot Conversation</div>
+        <div class="df" style="padding:12px;font-size:10px;line-height:1.8">
+          <div style="color:var(--dlt)">You → <span style="color:var(--dt);font-weight:600">PENDING</span></div>
+          <div style="color:var(--dp);font-weight:600">Bot → November 2026: 33 log baki<br>PHH: 28 · AAY: 5<br>Details: dealerhisab.in/122...</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone-desc">Dark: green bot branding, monospace command codes in green. Free commands as hook for premium upsell.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     COMPONENT INVENTORY
+══════════════════════════════════════════ -->
+<h2>Component Inventory</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:860px">
+
+  <!-- Light components -->
+  <div>
+    <div class="style-label lbl-lt" style="display:inline-block;margin-bottom:16px">☀️ Light Mode</div>
+    <h3>Buttons</h3>
+    <div style="display:flex;flex-direction:column;gap:9px;max-width:260px">
+      <div class="nb-p">Primary CTA</div>
+      <div class="nb-s">Secondary</div>
+      <div class="nb-wa">📲 WhatsApp Share</div>
+      <div class="nb-p" style="opacity:.4">Disabled</div>
+    </div>
+    <h3>Shadow Depths</h3>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:260px">
+      <div class="nc-lg"><span class="f12 fw7 tc">Raised Large — Modal / Main Card</span></div>
+      <div class="nc"><span class="f12 fw6 tc">Raised Small — Stat Tile, Card</span></div>
+      <div class="nf"><span class="f12 tc">Flat — List Row</span></div>
+      <div class="ni" style="padding:11px 14px"><span class="f12 tm">Pressed — Input, Progress Track</span></div>
+    </div>
+    <h3>Stat Tiles</h3>
+    <div class="g2" style="max-width:260px">
+      <div class="n-stat"><div class="sl tm">Total Cards</div><div class="sv tc">243</div><div class="ss tl">Registered</div></div>
+      <div class="n-stat"><div class="sl tm">Vitran %</div><div class="sv ta">147%</div><div class="bdg bg-org mt1" style="font-size:9px">portability</div></div>
+    </div>
+    <h3>Badges</h3>
+    <div class="flex" style="gap:7px;flex-wrap:wrap;max-width:260px">
+      <span class="bdg bg-grn">PHH</span><span class="bdg bg-grn">AAY</span><span class="bdg bg-org">BAAKI</span><span class="bdg bg-org">+116 portability</span><span class="bdg bg-blu">🌐 Portal</span>
+    </div>
+    <h3>Stale Banner</h3>
+    <div class="n-stale" style="max-width:260px">⚠ Cached · 2h ago · <span style="text-decoration:underline">Refresh</span></div>
+    <h3>Portability Tooltip</h3>
+    <div class="n-portab" style="max-width:260px"><div class="f11 fw7 mb1">⚠️ 147% kyun?</div><div class="f10" style="color:#9a6020">116 extra portability cards aaye hain</div></div>
+    <h3>Progress Bar</h3>
+    <div style="max-width:260px"><div class="n-pb-t"><div class="n-pb-f" style="width:86%"></div></div></div>
+  </div>
+
+  <!-- Dark components -->
+  <div style="background:var(--db);border-radius:20px;padding:20px;box-shadow:var(--dr1)">
+    <div class="style-label lbl-dk" style="display:inline-block;margin-bottom:16px">🌙 Dark Mode</div>
+    <div class="f10 fw7 dm up mb2 mt1">Buttons</div>
+    <div style="display:flex;flex-direction:column;gap:9px;max-width:260px">
+      <div class="db-p">Primary CTA</div>
+      <div class="db-s">Secondary</div>
+      <div class="db-wa">📲 WhatsApp Share</div>
+      <div class="db-p" style="opacity:.35">Disabled</div>
+    </div>
+    <div class="f10 fw7 dm up mb2 mt3">Shadow Depths</div>
+    <div style="display:flex;flex-direction:column;gap:8px;max-width:260px">
+      <div class="dc-lg"><span class="f12 fw7 dt">Raised Large — Modal / Main Card</span></div>
+      <div class="dc"><span class="f12 fw6 dt">Raised Small — Stat Tile, Card</span></div>
+      <div class="df"><span class="f12 dt">Flat — List Row</span></div>
+      <div class="di" style="padding:11px 14px"><span class="f12 dm">Pressed — Input, Progress Track</span></div>
+    </div>
+    <div class="f10 fw7 dm up mb2 mt3">Stat Tiles</div>
+    <div class="g2" style="max-width:260px">
+      <div class="d-stat"><div class="sl dm">Total Cards</div><div class="sv dt">243</div><div class="ss dlt">Registered</div></div>
+      <div class="d-stat"><div class="sl dm">Vitran %</div><div class="sv da">147%</div><div class="bdg dbg-org mt1" style="font-size:9px">portability</div></div>
+    </div>
+    <div class="f10 fw7 dm up mb2 mt3">Badges</div>
+    <div class="flex" style="gap:7px;flex-wrap:wrap;max-width:260px">
+      <span class="bdg dbg-grn">PHH</span><span class="bdg dbg-grn">AAY</span><span class="bdg dbg-org">BAAKI</span><span class="bdg dbg-org">+116 portability</span><span class="bdg dbg-blu">🌐 Portal</span>
+    </div>
+    <div class="f10 fw7 dm up mb2 mt3">Stale Banner</div>
+    <div class="d-stale" style="max-width:260px">⚠ Cached · 2h ago · <span style="text-decoration:underline">Refresh</span></div>
+    <div class="f10 fw7 dm up mb2 mt3">Portability Tooltip</div>
+    <div class="d-portab" style="max-width:260px"><div class="f11 fw7 mb1">⚠️ 147% kyun?</div><div class="f10 dm">116 extra portability cards aaye hain</div></div>
+    <div class="f10 fw7 dm up mb2 mt3">Progress Bar</div>
+    <div style="max-width:260px"><div class="d-pb-t"><div class="d-pb-f" style="width:86%"></div></div></div>
+  </div>
+
+</div>
+
+<!-- TOKEN REFERENCE ──────────────────────── -->
+<h2>Token Reference</h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:860px;margin-bottom:48px">
+  <div style="background:#e8ecf1;border-radius:14px;box-shadow:var(--r2);padding:14px">
+    <div class="f12 fw7 tc mb2">☀️ Light Tokens</div>
+    <div class="flex col" style="gap:5px">
+      <div class="f11 tm"><code style="background:var(--nb);padding:1px 5px;border-radius:4px;font-size:10px">--nb: #e8ecf1</code> Surface / BG</div>
+      <div class="f11 tm"><code style="background:var(--nb);padding:1px 5px;border-radius:4px;font-size:10px">--nd: #c5cad3</code> Shadow dark</div>
+      <div class="f11 tm"><code style="background:var(--nb);padding:1px 5px;border-radius:4px;font-size:10px">--nl: #ffffff</code> Shadow light</div>
+      <div class="f11 tm"><code style="background:var(--nb);padding:1px 5px;border-radius:4px;font-size:10px">--np: #4a7c59</code> Primary green</div>
+      <div class="f11 tm"><code style="background:var(--nb);padding:1px 5px;border-radius:4px;font-size:10px">--na: #e8942a</code> Accent saffron</div>
+    </div>
+  </div>
+  <div style="background:var(--db);border-radius:14px;box-shadow:var(--dr2);padding:14px">
+    <div class="f12 fw7 dt mb2">🌙 Dark Tokens</div>
+    <div class="flex col" style="gap:5px">
+      <div class="f11 dm"><code style="background:rgba(255,255,255,.06);color:var(--dp);padding:1px 5px;border-radius:4px;font-size:10px">--db: #1e2229</code> Surface / BG</div>
+      <div class="f11 dm"><code style="background:rgba(255,255,255,.06);color:var(--dp);padding:1px 5px;border-radius:4px;font-size:10px">--dd: #161b22</code> Shadow dark</div>
+      <div class="f11 dm"><code style="background:rgba(255,255,255,.06);color:var(--dp);padding:1px 5px;border-radius:4px;font-size:10px">--dl: #2a3040</code> Shadow light</div>
+      <div class="f11 dm"><code style="background:rgba(255,255,255,.06);color:var(--dp);padding:1px 5px;border-radius:4px;font-size:10px">--dp: #6b9e7c</code> Primary green (lifted)</div>
+      <div class="f11 dm"><code style="background:rgba(255,255,255,.06);color:var(--dp);padding:1px 5px;border-radius:4px;font-size:10px">--da: #f6a234</code> Accent saffron</div>
+    </div>
+  </div>
+</div>
+
+<div style="text-align:center;color:#a0aec0;font-size:12px;padding-bottom:40px">
+  DealerHisab — UX Design v2 · Bihar PDS · December 2026 · Say "build it" to start coding
+</div>
+</body>
+</html>

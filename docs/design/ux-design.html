@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DealerHisab — UX Design</title>
+<style>
+  /* ── Reset & Base ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --brand-50:  #f0fdf4;
+    --brand-100: #dcfce7;
+    --brand-500: #22c55e;
+    --brand-600: #16a34a;
+    --brand-700: #15803d;
+    --brand-800: #166534;
+    --brand-900: #14532d;
+    --saffron:   #f97316;
+    --slate-50:  #f8fafc;
+    --slate-100: #f1f5f9;
+    --slate-200: #e2e8f0;
+    --slate-300: #cbd5e1;
+    --slate-400: #94a3b8;
+    --slate-500: #64748b;
+    --slate-600: #475569;
+    --slate-700: #334155;
+    --slate-800: #1e293b;
+    --white: #ffffff;
+    --green-100: #dcfce7; --green-700: #15803d;
+    --orange-100: #ffedd5; --orange-700: #c2410c;
+    --red-100: #fee2e2; --red-600: #dc2626;
+    --amber-50: #fffbeb; --amber-200: #fde68a; --amber-700: #b45309;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f1f5f9; color: #1e293b; }
+
+  /* ── Layout ── */
+  .page { max-width: 1400px; margin: 0 auto; padding: 40px 24px; }
+  h1.title { font-size: 28px; font-weight: 800; color: var(--brand-800); margin-bottom: 4px; }
+  .subtitle { color: var(--slate-500); font-size: 14px; margin-bottom: 48px; }
+
+  /* Section headers */
+  .section-title { font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--slate-400); margin-bottom: 16px; padding-left: 4px; }
+
+  /* Screen grid */
+  .screens-row { display: flex; gap: 32px; flex-wrap: wrap; margin-bottom: 56px; }
+  .screen-col { flex: 0 0 auto; }
+  .screen-label { font-size: 12px; font-weight: 600; color: var(--slate-500); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+  .screen-label .badge { background: var(--brand-600); color: white; font-size: 10px; padding: 2px 6px; border-radius: 999px; }
+
+  /* Phone frame */
+  .phone { width: 320px; border-radius: 28px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.18), 0 2px 8px rgba(0,0,0,.08); background: white; border: 2px solid #e2e8f0; }
+  .phone-wide { width: 420px; }
+
+  /* ── Design tokens panel ── */
+  .tokens-grid { display: flex; gap: 40px; flex-wrap: wrap; margin-bottom: 56px; }
+  .token-group { flex: 0 0 auto; }
+  .token-group h3 { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--slate-400); margin-bottom: 10px; }
+  .color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 12px; color: var(--slate-600); }
+  .swatch { width: 24px; height: 24px; border-radius: 6px; border: 1px solid rgba(0,0,0,.08); flex-shrink: 0; }
+  .type-row { margin-bottom: 8px; }
+  .type-sample { margin-bottom: 2px; }
+  .type-meta { font-size: 11px; color: var(--slate-400); }
+
+  /* ── User flow ── */
+  .flow { display: flex; align-items: center; gap: 0; margin-bottom: 56px; flex-wrap: wrap; }
+  .flow-box { background: white; border: 1.5px solid var(--slate-200); border-radius: 12px; padding: 12px 16px; min-width: 120px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .flow-box .fb-icon { font-size: 20px; margin-bottom: 4px; }
+  .flow-box .fb-title { font-size: 12px; font-weight: 600; color: var(--slate-700); }
+  .flow-box .fb-sub { font-size: 10px; color: var(--slate-400); margin-top: 2px; }
+  .flow-box.primary { border-color: var(--brand-600); background: var(--brand-50); }
+  .flow-box.primary .fb-title { color: var(--brand-700); }
+  .flow-arrow { font-size: 18px; color: var(--slate-300); padding: 0 8px; }
+  .flow-branch { display: flex; flex-direction: column; gap: 4px; }
+  .branch-label { font-size: 10px; color: var(--slate-400); text-align: center; padding: 2px 0; }
+
+  /* ── Component inventory ── */
+  .comp-grid { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 56px; }
+  .comp-card { background: white; border-radius: 16px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.07); min-width: 180px; }
+  .comp-card h4 { font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--slate-400); margin-bottom: 14px; }
+
+  /* ── SCREEN CONTENTS ── */
+
+  /* Shared nav */
+  .s-nav { background: var(--brand-700); color: white; padding: 14px 16px; display: flex; align-items: center; gap: 10px; }
+  .s-nav-back { font-size: 12px; color: rgba(255,255,255,.65); }
+  .s-nav-title { font-size: 15px; font-weight: 700; flex: 1; }
+  .s-nav-sub { font-size: 11px; color: rgba(255,255,255,.65); }
+  .s-nav-pill { background: rgba(255,255,255,.15); font-size: 11px; color: white; padding: 4px 10px; border-radius: 999px; }
+
+  /* ── Screen 1: Home ── */
+  .home-hero { background: linear-gradient(135deg, var(--brand-700) 0%, var(--brand-600) 50%, var(--brand-800) 100%); padding: 32px 20px; text-align: center; }
+  .home-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,.12); color: rgba(255,255,255,.9); font-size: 11px; padding: 4px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .home-h1 { font-size: 28px; font-weight: 800; color: white; margin-bottom: 4px; letter-spacing: -.5px; }
+  .home-tagline { font-size: 13px; color: rgba(255,255,255,.8); margin-bottom: 2px; }
+  .home-sub { font-size: 11px; color: rgba(255,255,255,.55); margin-bottom: 20px; }
+  .search-card { background: white; border-radius: 16px; padding: 20px; margin: 0 4px; }
+  .sc-label { font-size: 14px; font-weight: 600; color: var(--slate-700); margin-bottom: 2px; }
+  .sc-hint { font-size: 12px; color: var(--slate-400); margin-bottom: 14px; }
+  .sc-input { width: 100%; border: 1.5px solid var(--slate-300); border-radius: 12px; padding: 12px 14px; font-size: 16px; font-family: monospace; color: var(--slate-700); margin-bottom: 12px; outline: none; }
+  .sc-btn { width: 100%; background: var(--brand-600); color: white; border: none; border-radius: 12px; padding: 13px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .home-features { padding: 16px; }
+  .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .feat-pill { background: var(--slate-50); border-radius: 10px; padding: 8px 10px; font-size: 11px; color: var(--slate-600); }
+
+  /* ── Screen 2: Discovering ── */
+  .disc-hero { background: linear-gradient(135deg, var(--brand-700), var(--brand-600)); padding: 32px 20px 20px; text-align: center; }
+  .disc-card { background: white; border-radius: 16px; padding: 24px 20px; margin: 0 4px; text-align: center; }
+  .disc-spinner-ring { width: 56px; height: 56px; border: 4px solid var(--brand-100); border-top-color: var(--brand-600); border-radius: 50%; margin: 0 auto 16px; animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .disc-fps { font-size: 15px; font-weight: 700; color: var(--slate-800); margin-bottom: 4px; font-family: monospace; }
+  .disc-label { font-size: 12px; color: var(--slate-500); margin-bottom: 14px; }
+  .disc-step-pill { background: var(--brand-50); border-radius: 10px; padding: 10px 14px; font-size: 12px; font-weight: 600; color: var(--brand-700); margin-bottom: 14px; }
+  .disc-dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+  .disc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--brand-600); }
+  .disc-dot.off { background: var(--slate-200); }
+  .disc-hint { font-size: 11px; color: var(--slate-400); margin-bottom: 14px; }
+  .disc-cancel { font-size: 12px; color: var(--slate-400); text-decoration: underline; }
+
+  /* ── Screen 3: Dashboard ── */
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+  .stat-card { background: white; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .stat-icon { font-size: 18px; margin-bottom: 4px; }
+  .stat-val { font-size: 20px; font-weight: 800; color: var(--slate-800); line-height: 1; }
+  .stat-label { font-size: 11px; color: var(--slate-400); margin-top: 2px; }
+  .stat-green { color: var(--brand-600) !important; }
+  .stat-orange { color: var(--saffron) !important; }
+
+  .progress-bar-wrap { margin: 0 12px; background: white; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .pbar-row { display: flex; justify-content: space-between; font-size: 12px; color: var(--slate-500); margin-bottom: 6px; }
+  .pbar-pct { font-weight: 700; color: var(--brand-700); }
+  .pbar { height: 10px; background: var(--slate-100); border-radius: 999px; overflow: hidden; }
+  .pbar-fill { height: 100%; background: linear-gradient(90deg, var(--brand-500), var(--brand-600)); border-radius: 999px; }
+  .pbar-sub { display: flex; justify-content: space-between; font-size: 10px; color: var(--slate-400); margin-top: 4px; }
+
+  .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 12px; }
+  .ql-card { background: white; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); display: flex; align-items: center; gap: 8px; }
+  .ql-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .ql-orange { background: var(--orange-100); }
+  .ql-green { background: var(--green-100); }
+  .ql-title { font-size: 12px; font-weight: 600; color: var(--slate-700); }
+  .ql-sub { font-size: 10px; color: var(--slate-400); }
+  .ql-arrow { font-size: 12px; color: var(--slate-300); margin-left: auto; }
+
+  .chart-wrap { margin: 8px 12px 0; }
+  .chart-card { background: white; border-radius: 14px; padding: 12px 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 8px; }
+  .chart-title { font-size: 12px; font-weight: 600; color: var(--slate-600); margin-bottom: 8px; }
+
+  /* Mini bar chart */
+  .mini-bars { display: flex; align-items: flex-end; gap: 3px; height: 60px; }
+  .mini-bar { flex: 1; border-radius: 3px 3px 0 0; background: var(--brand-500); opacity: .75; }
+
+  /* Mini line chart */
+  .mini-line svg { width: 100%; height: 60px; }
+
+  /* Pie donut */
+  .pie-row { display: flex; align-items: center; gap: 12px; }
+  .pie-legend { flex: 1; }
+  .pie-leg-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--slate-500); margin-bottom: 4px; }
+  .pie-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* Tabs */
+  .tabs { display: flex; border-bottom: 1px solid var(--slate-100); margin: 8px 0 0; }
+  .tab { flex: 1; padding: 10px; font-size: 12px; font-weight: 500; text-align: center; color: var(--slate-500); }
+  .tab.active { color: var(--brand-700); border-bottom: 2px solid var(--brand-600); background: var(--brand-50); }
+
+  /* Table */
+  .mini-table { width: 100%; font-size: 11px; border-collapse: collapse; margin-top: 8px; }
+  .mini-table th { text-align: left; color: var(--slate-400); padding: 4px 8px; font-weight: 600; font-size: 10px; background: var(--slate-50); }
+  .mini-table td { padding: 5px 8px; color: var(--slate-600); border-bottom: 1px solid var(--slate-50); }
+  .scheme-badge { font-size: 10px; padding: 2px 6px; border-radius: 999px; }
+  .phh { background: var(--green-100); color: var(--green-700); }
+  .aay { background: var(--orange-100); color: var(--orange-700); }
+
+  /* ── Screen 4: Pending ── */
+  .pending-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 12px; }
+  .ps-card { background: white; border-radius: 12px; padding: 10px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .ps-val { font-size: 18px; font-weight: 800; }
+  .ps-label { font-size: 10px; color: var(--slate-400); margin-top: 2px; }
+  .upload-card { background: white; border-radius: 14px; padding: 14px; margin: 0 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); margin-bottom: 8px; }
+  .uc-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+  .uc-title { font-size: 13px; font-weight: 600; color: var(--slate-700); }
+  .uc-sub { font-size: 11px; color: var(--slate-400); margin-top: 2px; }
+  .uc-active { background: var(--green-100); color: var(--green-700); font-size: 10px; padding: 2px 8px; border-radius: 999px; }
+  .upload-btn { background: var(--brand-600); color: white; border: none; border-radius: 10px; padding: 8px 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+  .upload-hint { font-size: 10px; color: var(--slate-400); margin-top: 6px; }
+
+  .pending-table-card { background: white; border-radius: 14px; margin: 0 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); overflow: hidden; }
+  .search-row { display: flex; gap: 8px; padding: 10px; border-bottom: 1px solid var(--slate-100); }
+  .search-input { flex: 1; border: 1.5px solid var(--slate-200); border-radius: 8px; padding: 7px 10px; font-size: 12px; color: var(--slate-600); }
+  .csv-btn { background: var(--brand-50); color: var(--brand-700); border: 1px solid var(--brand-200, #bbf7d0); border-radius: 8px; padding: 7px 12px; font-size: 11px; font-weight: 600; cursor: pointer; }
+
+  /* ── Screen 5: Stock ── */
+  .stock-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 12px; }
+  .ss-card { background: white; border-radius: 14px; padding: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .ss-label { font-size: 11px; font-weight: 600; color: var(--slate-500); margin-bottom: 8px; }
+  .ss-row { display: flex; justify-content: space-between; font-size: 11px; color: var(--slate-500); margin-bottom: 4px; }
+  .ss-bal { display: flex; justify-content: space-between; font-size: 12px; font-weight: 700; color: var(--brand-700); border-top: 1px solid var(--slate-100); padding-top: 6px; margin-top: 4px; }
+  .form-card { background: white; border-radius: 14px; margin: 0 12px; padding: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .form-title { font-size: 13px; font-weight: 600; color: var(--slate-700); margin-bottom: 12px; }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .form-field label { font-size: 10px; font-weight: 600; color: var(--slate-400); display: block; margin-bottom: 4px; }
+  .form-field input { width: 100%; border: 1.5px solid var(--slate-200); border-radius: 8px; padding: 8px 10px; font-size: 12px; color: var(--slate-700); }
+  .balance-preview { background: var(--slate-50); border-radius: 10px; padding: 8px 12px; font-size: 12px; color: var(--slate-600); display: flex; gap: 16px; margin: 10px 0; }
+  .save-btn { width: 100%; background: var(--brand-600); color: white; border: none; border-radius: 12px; padding: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+
+  /* ── Annotation pins ── */
+  .annotated { position: relative; }
+  .pin { position: absolute; width: 20px; height: 20px; background: #3b82f6; border-radius: 50%; color: white; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,.2); z-index: 10; cursor: default; }
+
+  /* Annotation legend */
+  .ann-legend { margin-top: 12px; }
+  .ann-item { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 8px; font-size: 12px; color: var(--slate-600); }
+  .ann-num { width: 20px; height: 20px; background: #3b82f6; border-radius: 50%; color: white; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  /* ── Responsive note ── */
+  .resp-note { background: white; border-radius: 14px; padding: 20px; box-shadow: 0 1px 6px rgba(0,0,0,.06); margin-bottom: 56px; }
+  .resp-note h3 { font-size: 13px; font-weight: 700; color: var(--slate-700); margin-bottom: 12px; }
+  .resp-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .resp-col h4 { font-size: 11px; font-weight: 700; color: var(--slate-500); text-transform: uppercase; letter-spacing: .07em; margin-bottom: 8px; }
+  .resp-item { font-size: 12px; color: var(--slate-600); margin-bottom: 5px; padding-left: 12px; position: relative; }
+  .resp-item::before { content: "–"; position: absolute; left: 0; color: var(--slate-300); }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Title -->
+  <h1 class="title">DealerHisab — UX Design</h1>
+  <p class="subtitle">Screen layouts · User flow · Design tokens · Component inventory</p>
+
+  <!-- ═══════════════════════════════════════════════
+       DESIGN TOKENS
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">Design Tokens</p>
+  <div class="tokens-grid">
+    <!-- Brand palette -->
+    <div class="token-group">
+      <h3>Brand (Green)</h3>
+      <div class="color-row"><div class="swatch" style="background:#f0fdf4"></div> brand-50 · #f0fdf4</div>
+      <div class="color-row"><div class="swatch" style="background:#dcfce7"></div> brand-100 · #dcfce7</div>
+      <div class="color-row"><div class="swatch" style="background:#22c55e"></div> brand-500 · #22c55e</div>
+      <div class="color-row"><div class="swatch" style="background:#16a34a"></div> brand-600 · #16a34a · <em>Primary CTA</em></div>
+      <div class="color-row"><div class="swatch" style="background:#15803d"></div> brand-700 · #15803d · <em>Nav / headers</em></div>
+      <div class="color-row"><div class="swatch" style="background:#14532d"></div> brand-900 · #14532d · <em>Footer</em></div>
+    </div>
+    <div class="token-group">
+      <h3>Accent</h3>
+      <div class="color-row"><div class="swatch" style="background:#f97316"></div> saffron-500 · #f97316 · <em>Pending</em></div>
+      <div class="color-row"><div class="swatch" style="background:#ef4444"></div> red-500 · #ef4444 · <em>Error</em></div>
+      <div class="color-row"><div class="swatch" style="background:#3b82f6"></div> blue-500 · #3b82f6 · <em>Info</em></div>
+    </div>
+    <div class="token-group">
+      <h3>Neutral (Slate)</h3>
+      <div class="color-row"><div class="swatch" style="background:#f8fafc;border:1px solid #e2e8f0"></div> slate-50 · Page background</div>
+      <div class="color-row"><div class="swatch" style="background:#f1f5f9"></div> slate-100 · Dividers</div>
+      <div class="color-row"><div class="swatch" style="background:#94a3b8"></div> slate-400 · Muted text</div>
+      <div class="color-row"><div class="swatch" style="background:#475569"></div> slate-600 · Body text</div>
+      <div class="color-row"><div class="swatch" style="background:#1e293b"></div> slate-800 · Headings</div>
+    </div>
+    <div class="token-group">
+      <h3>Typography</h3>
+      <div class="type-row"><div class="type-sample" style="font-size:24px;font-weight:800;color:#1e293b">DealerHisab</div><div class="type-meta">28px · 800 · Hero</div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:18px;font-weight:700;color:#1e293b">359</div><div class="type-meta">20px · 800 · Stat value</div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:14px;font-weight:600;color:#334155">DEMO DEALER</div><div class="type-meta">15px · 700 · Nav title</div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:12px;font-weight:400;color:#64748b">Total ration cards</div><div class="type-meta">12px · 400 · Label</div></div>
+      <div class="type-row"><div class="type-sample" style="font-size:11px;font-family:monospace;color:#334155">122300000001</div><div class="type-meta">11px · mono · Card/RC numbers</div></div>
+    </div>
+    <div class="token-group">
+      <h3>Radius &amp; Shadow</h3>
+      <div style="display:flex;gap:12px;flex-wrap:wrap">
+        <div style="text-align:center"><div style="width:48px;height:48px;background:white;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.08);border:1px solid #e2e8f0;margin-bottom:4px"></div><div style="font-size:10px;color:#94a3b8">r-8 · sm</div></div>
+        <div style="text-align:center"><div style="width:48px;height:48px;background:white;border-radius:14px;box-shadow:0 1px 6px rgba(0,0,0,.08);border:1px solid #e2e8f0;margin-bottom:4px"></div><div style="font-size:10px;color:#94a3b8">r-14 · card</div></div>
+        <div style="text-align:center"><div style="width:48px;height:48px;background:white;border-radius:20px;box-shadow:0 4px 20px rgba(0,0,0,.12);border:1px solid #e2e8f0;margin-bottom:4px"></div><div style="font-size:10px;color:#94a3b8">r-20 · hero</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       USER FLOW
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">User Flow</p>
+  <div class="flow" style="margin-bottom:56px">
+    <div class="flow-box primary"><div class="fb-icon">🏠</div><div class="fb-title">Home</div><div class="fb-sub">Enter FPS ID</div></div>
+    <div class="flow-arrow">→</div>
+    <div class="flow-box primary"><div class="fb-icon">🔄</div><div class="fb-title">Discovering</div><div class="fb-sub">Portal scan</div></div>
+    <div class="flow-arrow" style="display:flex;flex-direction:column;align-items:center;gap:4px">
+      <span style="font-size:10px;color:#94a3b8">found</span>
+      <span style="font-size:18px;color:#cbd5e1">→</span>
+      <span style="font-size:10px;color:#ef4444">not found ↩</span>
+    </div>
+    <div class="flow-box primary"><div class="fb-icon">📊</div><div class="fb-title">Dashboard</div><div class="fb-sub">Stats + charts</div></div>
+    <div class="flow-arrow">→</div>
+    <div style="display:flex;flex-direction:column;gap:8px">
+      <div class="flow-box"><div class="fb-icon">📋</div><div class="fb-title">Baaki Cards</div><div class="fb-sub">CSV upload</div></div>
+      <div class="flow-box"><div class="fb-icon">🌾</div><div class="fb-title">Stock Register</div><div class="fb-sub">Wheat / rice</div></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREENS ROW 1 — Home + Discovering
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">Screens — Entry &amp; Discovery</p>
+  <div class="screens-row">
+
+    <!-- Screen 1: Home idle -->
+    <div class="screen-col">
+      <div class="screen-label"><span class="badge">1</span> Home — Idle</div>
+      <div class="phone annotated">
+        <div class="home-hero">
+          <div class="home-badge">🌾 Bihar PDS Dashboard</div>
+          <div class="home-h1">DealerHisab</div>
+          <div class="home-tagline">FPS Dealers Ka Apna Tool</div>
+          <div class="home-sub">Bina login ke apni dukaan ka pura hisaab</div>
+          <div class="search-card">
+            <div class="sc-label">Apna FPS ID enter karein</div>
+            <div class="sc-hint">Bihar ka koi bhi FPS ID (8–14 digits)</div>
+            <div class="sc-input" style="color:#94a3b8;border-color:#cbd5e1">122300000001</div>
+            <button class="sc-btn">Dashboard Dekho →</button>
+          </div>
+        </div>
+        <div class="home-features">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px">Kya Milega — Bilkul Free</div>
+          <div class="feat-grid">
+            <div class="feat-pill">✅ Vitran stats</div>
+            <div class="feat-pill">✅ Din-vaar chart</div>
+            <div class="feat-pill">✅ PHH / AAY split</div>
+            <div class="feat-pill">✅ 6-month trend</div>
+            <div class="feat-pill">✅ Ration mil gaya</div>
+            <div class="feat-pill">✅ CSV download</div>
+            <div class="feat-pill">✅ Baaki cards</div>
+            <div class="feat-pill">✅ Stock register</div>
+          </div>
+        </div>
+        <!-- Annotation pins -->
+        <div class="pin" style="top:16px;right:16px">1</div>
+        <div class="pin" style="top:148px;left:16px">2</div>
+        <div class="pin" style="top:218px;right:16px">3</div>
+      </div>
+      <div class="ann-legend">
+        <div class="ann-item"><div class="ann-num">1</div>Gradient hero — brand-700→600→800. Establishes identity.</div>
+        <div class="ann-item"><div class="ann-num">2</div>Monospace input, numeric keyboard on mobile. No submit until 8+ digits.</div>
+        <div class="ann-item"><div class="ann-num">3</div>Feature pills — sets expectation, reduces bounce.</div>
+      </div>
+    </div>
+
+    <!-- Screen 2: Discovering -->
+    <div class="screen-col">
+      <div class="screen-label"><span class="badge">2</span> Home — Discovering</div>
+      <div class="phone annotated">
+        <div class="disc-hero">
+          <div class="home-badge">🌾 Bihar PDS Dashboard</div>
+          <div class="home-h1">DealerHisab</div>
+          <div class="home-sub">Bina login ke apni dukaan ka pura hisaab</div>
+          <div class="disc-card">
+            <div class="disc-spinner-ring"></div>
+            <div class="disc-fps">122300000001</div>
+            <div class="disc-label">Portal se data aa raha hai...</div>
+            <div class="disc-step-pill">🔍 Dealers dhoondh raha hai...</div>
+            <div class="disc-dots">
+              <div class="disc-dot"></div>
+              <div class="disc-dot"></div>
+              <div class="disc-dot off"></div>
+              <div class="disc-dot off"></div>
+            </div>
+            <div class="disc-hint">Pehli baar mein 20–40 second lag sakte hain</div>
+            <div class="disc-cancel">Cancel</div>
+          </div>
+        </div>
+        <div style="padding:16px;font-size:11px;color:#94a3b8;text-align:center">
+          Already discovered dealers load instantly
+        </div>
+        <!-- Annotation pins -->
+        <div class="pin" style="top:142px;right:16px">1</div>
+        <div class="pin" style="top:198px;left:16px">2</div>
+        <div class="pin" style="top:230px;right:16px">3</div>
+      </div>
+      <div class="ann-legend">
+        <div class="ann-item"><div class="ann-num">1</div>Animated spinner — visual feedback during 20–40s portal scan.</div>
+        <div class="ann-item"><div class="ann-num">2</div>Rotating step text every 2.5s: "Blocks la raha hai" → "Dealers dhoondh raha" → "Data cache kar raha" → "Ready!"</div>
+        <div class="ann-item"><div class="ann-num">3</div>Progress dots fill left-to-right as steps advance. Cancel button always visible.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREENS ROW 2 — Dashboard (full)
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">Screen — Dashboard</p>
+  <div class="screens-row">
+
+    <div class="screen-col">
+      <div class="screen-label"><span class="badge">3</span> Dashboard — Overview</div>
+      <div class="phone phone-wide annotated">
+        <!-- Nav -->
+        <div class="s-nav">
+          <div class="s-nav-back">← Wapas</div>
+          <div>
+            <div class="s-nav-title">DEMO DEALER</div>
+            <div class="s-nav-sub">Khagaria · Parbatta · 122300000001</div>
+          </div>
+          <div class="s-nav-pill">Nov '26 ▾</div>
+        </div>
+        <!-- Stat cards -->
+        <div class="stat-grid">
+          <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-val">243</div><div class="stat-label">Total Cards</div></div>
+          <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-val stat-green">359</div><div class="stat-label">Mila (distributed)</div></div>
+          <div class="stat-card"><div class="stat-icon">⏳</div><div class="stat-val stat-orange">0</div><div class="stat-label">Baaki (pending)</div></div>
+          <div class="stat-card"><div class="stat-icon">📈</div><div class="stat-val stat-green">147%</div><div class="stat-label">Vitran %</div></div>
+        </div>
+        <!-- Progress bar -->
+        <div class="progress-bar-wrap">
+          <div class="pbar-row"><span>Vitran progress — Nov 2026</span><span class="pbar-pct">147.7%</span></div>
+          <div class="pbar"><div class="pbar-fill" style="width:100%"></div></div>
+          <div class="pbar-sub"><span>359 mila</span><span>243 total</span></div>
+        </div>
+        <!-- Phase 2 quick links -->
+        <div class="quick-links" style="margin-top:8px">
+          <div class="ql-card"><div class="ql-icon ql-orange">⏳</div><div><div class="ql-title">Baaki Cards</div><div class="ql-sub">Ration lena baaki</div></div><div class="ql-arrow">→</div></div>
+          <div class="ql-card"><div class="ql-icon ql-green">🌾</div><div><div class="ql-title">Stock Register</div><div class="ql-sub">Gehu-chawal</div></div><div class="ql-arrow">→</div></div>
+        </div>
+        <!-- Bar chart -->
+        <div class="chart-wrap">
+          <div class="chart-card">
+            <div class="chart-title">Din-vaar Vitran — Nov 2026</div>
+            <div class="mini-bars">
+              <div class="mini-bar" style="height:12%"></div>
+              <div class="mini-bar" style="height:18%"></div>
+              <div class="mini-bar" style="height:55%"></div>
+              <div class="mini-bar" style="height:38%"></div>
+              <div class="mini-bar" style="height:42%"></div>
+              <div class="mini-bar" style="height:28%"></div>
+              <div class="mini-bar" style="height:66%"></div>
+              <div class="mini-bar" style="height:100%"></div>
+              <div class="mini-bar" style="height:82%"></div>
+              <div class="mini-bar" style="height:48%"></div>
+              <div class="mini-bar" style="height:35%"></div>
+              <div class="mini-bar" style="height:62%"></div>
+              <div class="mini-bar" style="height:44%"></div>
+              <div class="mini-bar" style="height:30%"></div>
+            </div>
+          </div>
+          <!-- Scheme pie + trend side by side -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div class="chart-card">
+              <div class="chart-title">Scheme Split</div>
+              <div class="pie-row">
+                <svg width="60" height="60" viewBox="0 0 60 60">
+                  <circle cx="30" cy="30" r="22" fill="none" stroke="#16a34a" stroke-width="12" stroke-dasharray="100 38.6" stroke-dashoffset="0" />
+                  <circle cx="30" cy="30" r="22" fill="none" stroke="#f97316" stroke-width="12" stroke-dasharray="38.6 100" stroke-dashoffset="-100" />
+                  <circle cx="30" cy="30" r="14" fill="white" />
+                </svg>
+                <div class="pie-legend">
+                  <div class="pie-leg-item"><div class="pie-dot" style="background:#16a34a"></div>PHH<br/><span style="font-size:10px;color:#94a3b8">198 reg</span></div>
+                  <div class="pie-leg-item"><div class="pie-dot" style="background:#f97316"></div>AAY<br/><span style="font-size:10px;color:#94a3b8">45 reg</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title">6-Month Trend</div>
+              <svg viewBox="0 0 100 60" style="width:100%;height:60px">
+                <polyline points="0,58 20,58 40,8 60,10 80,8 100,10" fill="none" stroke="#16a34a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                <polyline points="0,30 20,30 40,30 60,30 80,30 100,30" fill="none" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="4,2"/>
+                <circle cx="40" cy="8" r="3" fill="#16a34a"/>
+                <circle cx="60" cy="10" r="3" fill="#16a34a"/>
+                <circle cx="80" cy="8" r="3" fill="#16a34a"/>
+                <circle cx="100" cy="10" r="3" fill="#16a34a"/>
+              </svg>
+            </div>
+          </div>
+          <!-- Tabs -->
+          <div class="chart-card" style="padding:0;overflow:hidden">
+            <div class="tabs">
+              <div class="tab active">✅ Mila (359)</div>
+              <div class="tab">⏳ Baaki (0)</div>
+            </div>
+            <table class="mini-table">
+              <tr><th>#</th><th>Card Number</th><th>Date</th><th>Scheme</th></tr>
+              <tr><td>1</td><td style="font-family:monospace">1021007002...</td><td>Nov 30</td><td><span class="scheme-badge phh">PHH</span></td></tr>
+              <tr><td>2</td><td style="font-family:monospace">1021007002...</td><td>Nov 29</td><td><span class="scheme-badge aay">AAY</span></td></tr>
+              <tr><td>3</td><td style="font-family:monospace">1021007002...</td><td>Nov 28</td><td><span class="scheme-badge phh">PHH</span></td></tr>
+            </table>
+            <div style="padding:8px;text-align:center;font-size:11px;color:#94a3b8">Page 1 of 8 · 50/page · ⬇ CSV Download</div>
+          </div>
+        </div>
+        <!-- Annotation pins -->
+        <div class="pin" style="top:14px;right:14px">1</div>
+        <div class="pin" style="top:72px;left:14px">2</div>
+        <div class="pin" style="top:148px;left:14px">3</div>
+        <div class="pin" style="top:195px;right:14px">4</div>
+        <div class="pin" style="top:275px;left:14px">5</div>
+      </div>
+      <div class="ann-legend">
+        <div class="ann-item"><div class="ann-num">1</div>Month picker dropdown — 2024–2027 × 12 months. Affects all charts simultaneously.</div>
+        <div class="ann-item"><div class="ann-num">2</div>4 stat tiles: Total · Distributed · Pending · %. Green for delivered, orange for pending.</div>
+        <div class="ann-item"><div class="ann-num">3</div>Phase 2 quick links — Baaki Cards &amp; Stock Register. Always visible above charts.</div>
+        <div class="ann-item"><div class="ann-num">4</div>Day-wise bar chart — green bars, hover tooltip with exact count.</div>
+        <div class="ann-item"><div class="ann-num">5</div>Paginated distributed list — 50/page, search filter, CSV download.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       SCREENS ROW 3 — Pending + Stock
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">Screens — Phase 2 Pages</p>
+  <div class="screens-row">
+
+    <!-- Screen 4: Baaki Cards -->
+    <div class="screen-col">
+      <div class="screen-label"><span class="badge">4</span> Baaki Cards</div>
+      <div class="phone annotated">
+        <div class="s-nav">
+          <div class="s-nav-back">← Back</div>
+          <div>
+            <div class="s-nav-title">Baaki Cards</div>
+            <div class="s-nav-sub">DEMO DEALER · Khagaria</div>
+          </div>
+          <div class="s-nav-pill">Dec '26 ▾</div>
+        </div>
+        <!-- Stats row -->
+        <div class="pending-stats">
+          <div class="ps-card"><div class="ps-val" style="color:#334155">362</div><div class="ps-label">Total Reg</div></div>
+          <div class="ps-card"><div class="ps-val" style="color:#16a34a">0</div><div class="ps-label">Distributed</div></div>
+          <div class="ps-card"><div class="ps-val" style="color:#f97316">362</div><div class="ps-label">Pending</div></div>
+        </div>
+        <!-- Upload card -->
+        <div class="upload-card">
+          <div class="uc-row">
+            <div><div class="uc-title">Beneficiary Master List</div><div class="uc-sub">362 cards uploaded · 2026-12-05</div></div>
+            <div class="uc-active">Active</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <button class="upload-btn">📂 Upload CSV</button>
+            <div class="upload-hint">Columns: rc_number, scheme, member_name</div>
+          </div>
+        </div>
+        <!-- Search + table -->
+        <div class="pending-table-card">
+          <div class="search-row">
+            <input class="search-input" placeholder="Search RC number..." />
+            <button class="csv-btn">⬇ CSV</button>
+          </div>
+          <div style="padding:4px 10px;font-size:10px;color:#94a3b8">362 pending cards · Page 1</div>
+          <table class="mini-table">
+            <tr><th>#</th><th>RC Number</th><th>Scheme</th><th>Name</th></tr>
+            <tr><td>1</td><td style="font-family:monospace;font-size:10px">1021007002...</td><td><span class="scheme-badge aay">AAY</span></td><td style="color:#94a3b8">—</td></tr>
+            <tr><td>2</td><td style="font-family:monospace;font-size:10px">1021007002...</td><td><span class="scheme-badge phh">PHH</span></td><td style="color:#94a3b8">—</td></tr>
+            <tr><td>3</td><td style="font-family:monospace;font-size:10px">1021007002...</td><td><span class="scheme-badge phh">PHH</span></td><td style="color:#94a3b8">—</td></tr>
+          </table>
+          <div style="padding:8px;display:flex;justify-content:center;gap:8px;font-size:11px;color:#94a3b8">
+            ← Pehle &nbsp; Page 1 &nbsp; Aage →
+          </div>
+        </div>
+        <!-- No master warning -->
+        <div style="margin:8px 12px;background:#fffbeb;border:1px solid #fde68a;border-radius:12px;padding:10px;font-size:11px;color:#b45309">
+          <strong>No master list?</strong> Upload CSV to see card-level pending.
+        </div>
+        <!-- Annotation pins -->
+        <div class="pin" style="top:14px;right:14px">1</div>
+        <div class="pin" style="top:70px;right:14px">2</div>
+        <div class="pin" style="top:130px;left:14px">3</div>
+        <div class="pin" style="top:198px;right:14px">4</div>
+      </div>
+      <div class="ann-legend">
+        <div class="ann-item"><div class="ann-num">1</div>Month picker — Dec 2026 shows all 362 as pending (no distributions yet).</div>
+        <div class="ann-item"><div class="ann-num">2</div>Upload card — shows "Active" badge + upload date when master is loaded. Replace anytime.</div>
+        <div class="ann-item"><div class="ann-num">3</div>Pending = master list minus this month's distributed cards. Recomputed live.</div>
+        <div class="ann-item"><div class="ann-num">4</div>Amber warning box shown only when no master is uploaded.</div>
+      </div>
+    </div>
+
+    <!-- Screen 5: Stock Register -->
+    <div class="screen-col">
+      <div class="screen-label"><span class="badge">5</span> Stock Register</div>
+      <div class="phone annotated">
+        <div class="s-nav">
+          <div class="s-nav-back">← Back</div>
+          <div>
+            <div class="s-nav-title">Stock Register</div>
+            <div class="s-nav-sub">DEMO DEALER</div>
+          </div>
+          <div class="s-nav-pill">Nov '26 ▾</div>
+        </div>
+        <!-- Summary cards -->
+        <div class="stock-summary">
+          <div class="ss-card">
+            <div class="ss-label">🌾 Wheat (Gehu)</div>
+            <div class="ss-row"><span>Allocated</span><span style="font-weight:600">1200.5 kg</span></div>
+            <div class="ss-row"><span>Distributed</span><span style="font-weight:600;color:#16a34a">1100.0 kg</span></div>
+            <div class="ss-bal"><span>Balance</span><span>100.5 kg</span></div>
+          </div>
+          <div class="ss-card">
+            <div class="ss-label">🍚 Rice (Chawal)</div>
+            <div class="ss-row"><span>Allocated</span><span style="font-weight:600">850.0 kg</span></div>
+            <div class="ss-row"><span>Distributed</span><span style="font-weight:600;color:#16a34a">820.5 kg</span></div>
+            <div class="ss-bal"><span>Balance</span><span>29.5 kg</span></div>
+          </div>
+        </div>
+        <!-- Form -->
+        <div class="form-card">
+          <div class="form-title">Nov 2026 — Stock Entry</div>
+          <div class="form-grid">
+            <div class="form-field"><label>🌾 Wheat Allocated (kg)</label><input value="1200.5" /></div>
+            <div class="form-field"><label>🌾 Wheat Distributed (kg)</label><input value="1100.0" /></div>
+            <div class="form-field"><label>🍚 Rice Allocated (kg)</label><input value="850.0" /></div>
+            <div class="form-field"><label>🍚 Rice Distributed (kg)</label><input value="820.5" /></div>
+          </div>
+          <div class="balance-preview">
+            <span>Wheat balance: <strong>100.5 kg</strong></span>
+            <span>Rice balance: <strong>29.5 kg</strong></span>
+          </div>
+          <div class="form-field" style="margin-bottom:12px"><label>Notes (optional)</label><input value="November vitran complete" /></div>
+          <button class="save-btn">Save Stock Register</button>
+          <div style="text-align:center;font-size:11px;color:#16a34a;margin-top:8px">✅ Saved successfully</div>
+        </div>
+        <!-- Annotation pins -->
+        <div class="pin" style="top:14px;right:14px">1</div>
+        <div class="pin" style="top:70px;left:14px">2</div>
+        <div class="pin" style="top:195px;right:14px">3</div>
+        <div class="pin" style="top:290px;left:14px">4</div>
+      </div>
+      <div class="ann-legend">
+        <div class="ann-item"><div class="ann-num">1</div>Month picker — independent from dashboard. Historical entries preserved per month.</div>
+        <div class="ann-item"><div class="ann-num">2</div>Summary cards show balance immediately. Red if balance goes negative (over-distributed).</div>
+        <div class="ann-item"><div class="ann-num">3</div>Live balance preview updates as you type — no submit needed to see the math.</div>
+        <div class="ann-item"><div class="ann-num">4</div>Single "Save" button — idempotent. Re-saves overwrite, never duplicate.</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       COMPONENT INVENTORY
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">Component Inventory</p>
+  <div class="comp-grid">
+
+    <div class="comp-card">
+      <h4>Buttons</h4>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button style="background:#16a34a;color:white;border:none;border-radius:12px;padding:11px 20px;font-size:13px;font-weight:600;cursor:pointer">Primary CTA</button>
+        <button style="background:#f0fdf4;color:#15803d;border:1.5px solid #bbf7d0;border-radius:10px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer">Secondary</button>
+        <button style="background:transparent;color:#94a3b8;border:none;font-size:12px;text-decoration:underline;cursor:pointer">Ghost / Cancel</button>
+        <button style="background:#16a34a;color:white;border:none;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px">📂 Upload CSV</button>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <h4>Badges &amp; Pills</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="scheme-badge phh">PHH</span>
+        <span class="scheme-badge aay">AAY</span>
+        <span style="background:#dcfce7;color:#15803d;font-size:11px;padding:3px 8px;border-radius:999px">Active</span>
+        <span style="background:#ffe4e6;color:#be123c;font-size:11px;padding:3px 8px;border-radius:999px">Error</span>
+        <span style="background:#fef9c3;color:#a16207;font-size:11px;padding:3px 8px;border-radius:999px">Warning</span>
+        <div style="background:#15803d;color:white;font-size:10px;padding:2px 7px;border-radius:999px">New</div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <h4>Stat Tile</h4>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div style="background:#f8fafc;border-radius:12px;padding:12px;border:1px solid #e2e8f0">
+          <div style="font-size:11px;margin-bottom:4px">📋</div>
+          <div style="font-size:22px;font-weight:800;color:#1e293b">243</div>
+          <div style="font-size:11px;color:#94a3b8">Total Cards</div>
+        </div>
+        <div style="background:#f8fafc;border-radius:12px;padding:12px;border:1px solid #e2e8f0">
+          <div style="font-size:11px;margin-bottom:4px">✅</div>
+          <div style="font-size:22px;font-weight:800;color:#16a34a">359</div>
+          <div style="font-size:11px;color:#94a3b8">Mila</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <h4>Nav Bar</h4>
+      <div style="background:#15803d;border-radius:10px;padding:12px 14px;display:flex;align-items:center;gap:8px">
+        <div style="font-size:11px;color:rgba(255,255,255,.65)">← Back</div>
+        <div style="flex:1"><div style="font-size:13px;font-weight:700;color:white">DEMO DEALER</div><div style="font-size:10px;color:rgba(255,255,255,.65)">Khagaria · FPS 122300000001</div></div>
+        <div style="background:rgba(255,255,255,.15);font-size:11px;color:white;padding:4px 10px;border-radius:999px">Nov '26 ▾</div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <h4>Month Picker Dropdown</h4>
+      <div style="background:white;border-radius:14px;padding:12px;box-shadow:0 4px 20px rgba(0,0,0,.1);border:1px solid #e2e8f0;width:200px">
+        <div style="font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;margin-bottom:6px">Year</div>
+        <div style="display:flex;gap:4px;margin-bottom:10px">
+          <div style="background:#f1f5f9;color:#64748b;font-size:11px;padding:4px 8px;border-radius:6px">2024</div>
+          <div style="background:#f1f5f9;color:#64748b;font-size:11px;padding:4px 8px;border-radius:6px">2025</div>
+          <div style="background:#16a34a;color:white;font-size:11px;padding:4px 8px;border-radius:6px">2026</div>
+          <div style="background:#f1f5f9;color:#64748b;font-size:11px;padding:4px 8px;border-radius:6px">2027</div>
+        </div>
+        <div style="font-size:10px;font-weight:600;color:#94a3b8;text-transform:uppercase;margin-bottom:6px">Month</div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:3px">
+          {Jan,Feb,Mar,Apr,May,Jun,Jul,Aug,Sep,Oct,<strong>Nov</strong>,Dec}.map(m =>
+          <div style="font-size:10px;padding:4px 2px;border-radius:5px;text-align:center;background:#f1f5f9;color:#64748b">Jan</div>
+          )
+        </div>
+      </div>
+    </div>
+
+    <div class="comp-card">
+      <h4>Table Row</h4>
+      <div style="border-radius:10px;overflow:hidden;border:1px solid #f1f5f9">
+        <div style="display:grid;grid-template-columns:28px 1fr 70px 44px;background:#f8fafc;padding:6px 8px;font-size:10px;font-weight:600;color:#94a3b8;gap:4px">
+          <span>#</span><span>Card Number</span><span>Date</span><span>Scheme</span>
+        </div>
+        <div style="display:grid;grid-template-columns:28px 1fr 70px 44px;padding:7px 8px;font-size:11px;color:#475569;border-top:1px solid #f8fafc;gap:4px;align-items:center">
+          <span style="color:#94a3b8">1</span>
+          <span style="font-family:monospace;font-size:10px">10210070027...</span>
+          <span>Nov 30</span>
+          <span class="scheme-badge phh">PHH</span>
+        </div>
+        <div style="display:grid;grid-template-columns:28px 1fr 70px 44px;padding:7px 8px;font-size:11px;color:#475569;border-top:1px solid #f8fafc;gap:4px;align-items:center">
+          <span style="color:#94a3b8">2</span>
+          <span style="font-family:monospace;font-size:10px">10210070027...</span>
+          <span>Nov 29</span>
+          <span class="scheme-badge aay">AAY</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ═══════════════════════════════════════════════
+       RESPONSIVE NOTES
+  ═══════════════════════════════════════════════ -->
+  <p class="section-title">Responsive &amp; Accessibility</p>
+  <div class="resp-note">
+    <h3>Breakpoints &amp; Behaviour</h3>
+    <div class="resp-grid">
+      <div>
+        <h4>Mobile (&lt;640px) — Primary target</h4>
+        <div class="resp-item">Single column layout throughout</div>
+        <div class="resp-item">inputmode="numeric" on FPS ID field</div>
+        <div class="resp-item">Touch targets ≥ 44px (all buttons)</div>
+        <div class="resp-item">Charts: 100% width, capped at 180px height</div>
+        <div class="resp-item">Stat grid: 2×2</div>
+        <div class="resp-item">Stock form: 2-col grid (fits on small screen)</div>
+      </div>
+      <div>
+        <h4>Tablet (640–1024px)</h4>
+        <div class="resp-item">Home features: 3-col grid</div>
+        <div class="resp-item">Dashboard: bar chart spans 2/3, pie 1/3</div>
+        <div class="resp-item">How-it-works: 3 steps in one row</div>
+        <div class="resp-item">Tables: more columns visible</div>
+      </div>
+      <div>
+        <h4>Accessibility</h4>
+        <div class="resp-item">Hindi + English bilingual UI</div>
+        <div class="resp-item">Colors never sole differentiator (labels + icons)</div>
+        <div class="resp-item">Scheme badges: text label + color</div>
+        <div class="resp-item">Progress bar has text values alongside</div>
+        <div class="resp-item">Monospace font for all card/RC numbers</div>
+        <div class="resp-item">Error states: red border + text message</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,26 @@
+import type { Metadata } from "next"
+import "./globals.css"
+import { LanguageProvider } from "@/lib/LanguageContext"
+import { DarkModeProvider } from "@/lib/DarkModeContext"
+import { Suspense } from "react"
+import DemoBanner from "@/components/DemoBanner"
+import NativeShell from "@/components/NativeShell"
+
+export const metadata: Metadata = {
+  title: "DealerHisab — FPS Dealers Ka Apna Hisab",
+  description: "Bihar PDS ration distribution accounts for FPS dealers",
+}
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="hi">
+      <body className="nm-surface min-h-screen">
+        <DemoBanner />
+        <Suspense fallback={null}><NativeShell /></Suspense>
+        <DarkModeProvider>
+          <LanguageProvider>{children}</LanguageProvider>
+        </DarkModeProvider>
+      </body>
+    </html>
+  )
+}

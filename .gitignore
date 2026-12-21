@@ -1,0 +1,23 @@
+# dependencies / builds
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+coverage/
+
+# env
+.env
+.env.local
+
+# OS
+.DS_Store
+__MACOSX/
+
+# captures (may contain personal data)
+*.har
+
+# python (legacy/)
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db

@@ -1,0 +1,301 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Theme CSS custom properties ───────────────────── */
+:root {
+  --nm-bg:           #e8ecf1;
+  --nm-shadow-dark:  #c5cad3;
+  --nm-shadow-light: #ffffff;
+  --nm-text:         #2d3748;
+  --nm-text-muted:   #718096;
+  --nm-text-faint:   #a0aec0;
+  --nm-green:        #4a7c59;
+  --nm-green-dark:   #2f5940;
+  --nm-green-light:  #6b9e7c;
+  --nm-orange:       #e8942a;
+  --nm-red:          #b91c1c;
+  --nm-blue:         #2563a8;
+  --nm-blue-bg:      #e3f0fb;
+  --nm-badge-green-bg:  #d4edda;
+  --nm-badge-green-fg:  #2d6a4f;
+  --nm-badge-orange-bg: #fde8cc;
+  --nm-badge-orange-fg: #9c4221;
+  --nm-badge-blue-bg:   #e3f0fb;
+  --nm-badge-blue-fg:   #2563a8;
+}
+
+html.dark {
+  --nm-bg:           #252c37;
+  --nm-shadow-dark:  #1b2029;
+  --nm-shadow-light: #2f3847;
+  --nm-text:         #e2e8f0;
+  --nm-text-muted:   #94a3b8;
+  --nm-text-faint:   #64748b;
+  --nm-green:        #68b98a;
+  --nm-green-dark:   #4a9068;
+  --nm-green-light:  #86cca0;
+  --nm-orange:       #f0a742;
+  --nm-red:          #f87171;
+  --nm-blue:         #60a5fa;
+  --nm-blue-bg:      #1e3a52;
+  --nm-badge-green-bg:  #1a3d2b;
+  --nm-badge-green-fg:  #68b98a;
+  --nm-badge-orange-bg: #3d2606;
+  --nm-badge-orange-fg: #f0a742;
+  --nm-badge-blue-bg:   #1e3a52;
+  --nm-badge-blue-fg:   #60a5fa;
+}
+
+@layer base {
+  body {
+    background-color: var(--nm-bg);
+    color: var(--nm-text);
+    transition: background-color 0.25s, color 0.25s;
+  }
+}
+
+@layer components {
+  /* ── Neumorphism surfaces ─────────────────────────── */
+  .nm-surface {
+    background: var(--nm-bg);
+  }
+  .nm-raised {
+    background: var(--nm-bg);
+    box-shadow: 8px 8px 16px var(--nm-shadow-dark), -8px -8px 16px var(--nm-shadow-light);
+    border-radius: 16px;
+  }
+  .nm-raised-lg {
+    background: var(--nm-bg);
+    box-shadow: 14px 14px 28px var(--nm-shadow-dark), -14px -14px 28px var(--nm-shadow-light);
+    border-radius: 24px;
+  }
+  .nm-raised-sm {
+    background: var(--nm-bg);
+    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 12px;
+  }
+  .nm-pressed {
+    background: var(--nm-bg);
+    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 12px;
+  }
+  .nm-flat {
+    background: var(--nm-bg);
+    box-shadow: 3px 3px 6px var(--nm-shadow-dark), -3px -3px 6px var(--nm-shadow-light);
+    border-radius: 10px;
+  }
+
+  /* ── Neumorphism buttons ──────────────────────────── */
+  .nm-btn-primary {
+    background: linear-gradient(145deg, #5a8e6b, #3a6448);
+    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 13px;
+    color: white;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+  .nm-btn-primary:hover:not(:disabled) {
+    box-shadow: 5px 5px 10px var(--nm-shadow-dark), -5px -5px 10px var(--nm-shadow-light);
+  }
+  .nm-btn-primary:active:not(:disabled) {
+    box-shadow: inset 3px 3px 6px #2f5940, inset -3px -3px 6px #5a9e6b;
+  }
+  .nm-btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+  .nm-btn-secondary {
+    background: var(--nm-bg);
+    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 11px;
+    color: var(--nm-text);
+    font-weight: 600;
+    transition: all 0.15s;
+  }
+  .nm-btn-secondary:hover {
+    box-shadow: 5px 5px 10px var(--nm-shadow-dark), -5px -5px 10px var(--nm-shadow-light);
+  }
+  .nm-btn-whatsapp {
+    background: linear-gradient(145deg, #25d366, #128c3f);
+    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 13px;
+    color: white;
+    font-weight: 700;
+    transition: all 0.15s;
+  }
+  .nm-btn-whatsapp:hover {
+    box-shadow: 5px 5px 10px var(--nm-shadow-dark), -5px -5px 10px var(--nm-shadow-light);
+  }
+
+  /* ── Neumorphism input ────────────────────────────── */
+  .nm-input {
+    background: var(--nm-bg);
+    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    color: var(--nm-text);
+    padding: 11px 14px;
+    font-size: 14px;
+    width: 100%;
+    transition: box-shadow 0.15s;
+  }
+  .nm-input::placeholder { color: var(--nm-text-faint); }
+  .nm-input:focus {
+    box-shadow: inset 5px 5px 10px var(--nm-shadow-dark), inset -5px -5px 10px var(--nm-shadow-light);
+  }
+
+  /* ── Progress bar ─────────────────────────────────── */
+  .nm-progress-track {
+    background: var(--nm-bg);
+    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 100px;
+    height: 10px;
+    overflow: hidden;
+  }
+  .nm-progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, #2f5940, #6b9e7c);
+    transition: width 0.6s ease-out;
+  }
+
+  /* ── Nav ──────────────────────────────────────────── */
+  .nm-nav {
+    background: linear-gradient(145deg, #2f5940, #4a7c59);
+    padding: 11px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .nm-nav-back {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: rgba(255,255,255,0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 14px;
+    flex-shrink: 0;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .nm-nav-back:hover { background: rgba(255,255,255,0.2); }
+
+  /* ── Stale data banner ────────────────────────────── */
+  .nm-stale {
+    background: #fff3cd;
+    border-bottom: 1px solid #ffe69c;
+    padding: 7px 16px;
+    font-size: 12px;
+    color: #856404;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  html.dark .nm-stale {
+    background: #3d2e06;
+    border-bottom-color: #5a4210;
+    color: #f0d060;
+  }
+
+  /* ── Portability explanation panel ───────────────── */
+  .nm-portab {
+    background: #fff9f0;
+    border-left: 3px solid #e8942a;
+    border-radius: 0 12px 12px 0;
+    padding: 11px 13px;
+    font-size: 12px;
+    color: #7a4f1a;
+  }
+  html.dark .nm-portab {
+    background: #2d1f06;
+    color: #f0a742;
+  }
+
+  /* ── Tab bar ──────────────────────────────────────── */
+  .nm-tab-bar {
+    background: var(--nm-bg);
+    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 10px;
+    padding: 3px;
+    display: flex;
+    gap: 3px;
+  }
+  .nm-tab-active {
+    background: var(--nm-bg);
+    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
+    border-radius: 8px;
+    font-weight: 700;
+    color: var(--nm-green);
+  }
+  .nm-tab-inactive {
+    color: var(--nm-text-muted);
+    border-radius: 8px;
+  }
+  .nm-tab-inactive:hover { color: var(--nm-green); }
+
+  /* ── List row ─────────────────────────────────────── */
+  .nm-row {
+    background: var(--nm-bg);
+    box-shadow: 3px 3px 6px var(--nm-shadow-dark), -3px -3px 6px var(--nm-shadow-light);
+    border-radius: 10px;
+    padding: 9px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  /* ── Badge ────────────────────────────────────────── */
+  .nm-badge-green {
+    background: var(--nm-badge-green-bg);
+    color: var(--nm-badge-green-fg);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .nm-badge-orange {
+    background: var(--nm-badge-orange-bg);
+    color: var(--nm-badge-orange-fg);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+  .nm-badge-blue {
+    background: var(--nm-badge-blue-bg);
+    color: var(--nm-badge-blue-fg);
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 20px;
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+  }
+
+  /* ── Responsive chart pair ────────────────────────── */
+  .chart-pair {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+
+@media (min-width: 540px) {
+  .chart-pair {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
