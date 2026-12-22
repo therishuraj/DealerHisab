@@ -55,6 +55,13 @@ npm run android:apk      # web build + copy into android/ + debug APK
 
 The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`. Every push also builds it in GitHub Actions (download it from the run's **Artifacts**).
 
+**On your phone:** every push to `main` puts the newest APK in the repo's **Releases** page under "Latest test build" (`latest-debug`).
+To let a new APK update the installed one without uninstalling, give GitHub one fixed debug key: copy it with the PowerShell command below, then paste it in the repo's Settings → Secrets and variables → Actions as `DEBUG_KEYSTORE_BASE64`. This is only the test key; never do this with the Play Store upload key.
+
+```powershell
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("$HOME\.android\debug.keystore")) | Set-Clipboard
+```
+
 ### Signed release for Google Play (.aab)
 
 1. Create your upload key once (Step 3 of `docs/PLAY_STORE_GUIDE.md`). Keep it outside this folder.

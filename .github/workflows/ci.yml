@@ -44,9 +44,45 @@ jobs:
       - run: npm run cap:sync
         env:
           NEXT_TELEMETRY_DISABLED: 1
+      # Without a fixed key every build is signed differently, and the phone
+      # can't update the app without uninstalling it first (which erases its data).
+      - name: Use the fixed debug key, if the secret is set
+        if: github.event_name == 'push'
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p ~/.android
+            echo "$DEBUG_KEYSTORE_BASE64" | base64 -d > ~/.android/debug.keystore
+          else
+            echo "::warning::Secret DEBUG_KEYSTORE_BASE64 is not set: this APK can't update an installed app."
+          fi
       - run: ./gradlew assembleDebug --no-daemon
         working-directory: android
       - uses: actions/upload-artifact@v4
         with:
           name: DealerHisab-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
+
+  release-debug:
+    name: Publish APK to the "latest-debug" pre-release
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency:
+      group: latest-debug
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: DealerHisab-debug-apk
+      - run: |
+          mv app-debug.apk DealerHisab-debug.apk
+          gh release delete latest-debug --cleanup-tag --yes || true
+          gh release create latest-debug DealerHisab-debug.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Latest test build" \
+            --notes "Debug APK built from ${GITHUB_SHA::7} on $(date -u +'%d %b %Y %H:%M UTC'). For testing only, not the Play Store version."
