@@ -384,7 +384,7 @@ const EN: Strings = {
 }
 
 const HI: Strings = {
-  appName: "राशनडैश",
+  appName: "DealerHisab",
   tagline: "बिहार PDS डैशबोर्ड",
   homeTagline: "FPS डीलरों का अपना टूल",
   homeSubtitle: "बिना लॉगिन के पूरा हिसाब",
@@ -523,7 +523,7 @@ const HI: Strings = {
   waBaakiCards20: "बाकी कार्ड (पहले 20):",
   waMorePre: "... और",
   waMorePost: "और",
-  waFrom: "_राशनडैश से_",
+  waFrom: "_DealerHisab से_",
 
   stockRegisterNav: "🌾 स्टॉक रजिस्टर",
   gehuWheat: "गेहूं",
