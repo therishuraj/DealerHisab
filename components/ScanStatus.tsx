@@ -30,14 +30,14 @@ export default function ScanStatus({ fps, month, year, onFound }: { fps: string;
     const pct = p.total ? Math.round((p.done / p.total) * 100) : 0
     return (
       <div className="nm-flat" style={style}>
-        🔍 {L("Checking other shops in the block", "ब्लॉक की दूसरी दुकानें जाँच रहे हैं", "Block ki dusri dukaan check ho rahi hain")}: {p.done}/{p.total || "…"} · {p.found} {L("found", "मिले", "mile")}
+        🔍 {L("Checking other shops in the block", "ब्लॉक की दूसरी दुकानें जाँच रहे हैं")}: {p.done}/{p.total || "…"} · {p.found} {L("found", "मिले")}
         <div style={{ height: "4px", background: "var(--nm-shadow-dark)", borderRadius: "2px", marginTop: "5px", overflow: "hidden" }}>
           <div style={{ width: `${pct}%`, height: "100%", background: "var(--nm-green)", transition: "width 0.3s" }} />
         </div>
       </div>
     )
   }
-  if (p?.error) return <p style={style}>⚠ {L("Other-shop check stopped; press the button to continue.", "दूसरी दुकान की जाँच रुकी; आगे चलाने के लिए बटन दबाएँ।", "Dusri dukaan ki check ruki; aage chalane ke liye button dabayein.")}</p>
-  if (last) return <p style={style}>✓ {L("Other shops in the block checked", "ब्लॉक की दूसरी दुकानें जाँची गईं", "Block ki dusri dukaan check ho gayi")}: {new Date(last).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
+  if (p?.error) return <p style={style}>⚠ {L("Other-shop check stopped; press the button to continue.", "दूसरी दुकान की जाँच रुकी; आगे चलाने के लिए बटन दबाएँ।")}</p>
+  if (last) return <p style={style}>✓ {L("Other shops in the block checked", "ब्लॉक की दूसरी दुकानें जाँची गईं")}: {new Date(last).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
   return null
 }

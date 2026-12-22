@@ -11,7 +11,7 @@ export function NotGovernment() {
   const L = useL()
   return (
     <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", lineHeight: 1.6 }}>
-      ⚠ {L("Not affiliated with the Government of Bihar", "बिहार सरकार से संबद्ध नहीं", "Not affiliated with the Government of Bihar (sarkari app nahi hai)")}; {L("data source", "डेटा स्रोत", "data source")}:{" "}
+      ⚠ {L("Not affiliated with the Government of Bihar", "बिहार सरकार से संबद्ध नहीं")}; {L("data source", "डेटा स्रोत")}:{" "}
       <a href={SOURCE} target="_blank" rel="noreferrer" style={{ color: "var(--nm-green)", fontWeight: 700 }}>{SOURCE}</a>
     </p>
   )
@@ -28,8 +28,7 @@ export default function FirstRunNotice() {
       <NotGovernment />
       <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", lineHeight: 1.6, marginTop: "8px" }}>
         {L("This is a private tool for ration dealers. Your data stays on this phone.",
-           "यह राशन डीलरों के लिए एक निजी टूल है। आपका डेटा इसी फ़ोन में रहता है।",
-           "Ye ration dealers ke liye ek private tool hai. Aapka data isi phone mein rehta hai.")}
+           "यह राशन डीलरों के लिए एक निजी टूल है। आपका डेटा इसी फ़ोन में रहता है।")}
       </p>
       <button onClick={close} className="nm-btn-primary" style={{ width: "100%", padding: "12px", fontSize: "14px", marginTop: "14px" }}>OK</button>
     </Sheet>

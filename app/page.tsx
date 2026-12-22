@@ -138,7 +138,7 @@ export default function Home() {
         >⚙</Link>
         {/* Language toggle */}
         <div style={{ position: "absolute", top: "12px", right: "14px", display: "flex", gap: "4px", background: "rgba(0,0,0,0.15)", borderRadius: "20px", padding: "3px" }}>
-          {(["en", "hi", "hl"] as Lang[]).map(l => (
+          {(["en", "hi"] as Lang[]).map(l => (
             <button
               key={l}
               onClick={() => setLang(l)}
@@ -221,7 +221,7 @@ export default function Home() {
                 </div>
                 <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                   <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--nm-text-muted)" }}>
-                    📅 {lang === "hi" ? "महीना" : lang === "hl" ? "Mahina" : "Month"}
+                    📅 {L("Month", "महीना")}
                   </span>
                   <select className="nm-input" value={pick} onChange={e => setPick(e.target.value)} aria-label="Month"
                     style={{ fontSize: "15px", fontWeight: 600, width: "100%", boxSizing: "border-box" }}>
@@ -251,7 +251,7 @@ export default function Home() {
               {/* The number keypad has no letters, so DEMO can also be opened with one tap. */}
               <button onClick={() => { setFpsId(DEMO_FPS); void search(DEMO_FPS) }}
                 style={{ display: "block", margin: "10px auto 0", fontSize: "12px", fontWeight: 600, color: "var(--nm-green)", background: "none", border: "none", textDecoration: "underline", cursor: "pointer" }}>
-                {L("Try with demo data (DEMO)", "डेमो डेटा से देखें (DEMO)", "Demo data se dekhein (DEMO)")}
+                {L("Try with demo data (DEMO)", "डेमो डेटा से देखें (DEMO)")}
               </button>
             </>
           ) : (

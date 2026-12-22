@@ -5,7 +5,6 @@ import Link from "next/link"
 import StatCards from "@/components/StatCards"
 import DayWiseChart from "@/components/DayWiseChart"
 import TrendChart from "@/components/TrendChart"
-import SchemePieChart from "@/components/SchemePieChart"
 import DistributedList from "@/components/DistributedList"
 import BaakiList from "@/components/BaakiList"
 import MonthPicker from "@/components/MonthPicker"
@@ -95,7 +94,7 @@ export default function DashboardPage() {
   const bar = (
     <TopBar fps={fps_id} fallback="/" title={shopName} subtitle={dealer ? `${dealer.dist_name} · ${dealer.afso_name}` : fps_id}
       right={<>
-        <BarButton onClick={refresh} label={L("Refresh from ePoS", "ePoS से ताज़ा करें", "ePoS se refresh")} disabled={refreshing || loading}>
+        <BarButton onClick={refresh} label={L("Refresh from ePoS", "ePoS से ताज़ा करें")} disabled={refreshing || loading}>
           <span style={{ display: "inline-block", animation: refreshing ? "spin 1s linear infinite" : undefined }}>🔄</span>
         </BarButton>
         <span style={{ marginLeft: "6px" }}><MonthPicker month={month} year={year} onChange={changeMonth} /></span>
@@ -111,10 +110,10 @@ export default function DashboardPage() {
           <div className="nm-raised" style={{ padding: "20px", textAlign: "center" }}>
             <div style={{ fontSize: "32px", marginBottom: "8px" }}>🔴</div>
             <p style={{ fontSize: "14px", fontWeight: 700, color: "var(--nm-text)", marginBottom: "6px" }}>
-              {L(`ePoS is not responding and there is no saved data for ${monthLabel}.`, `ePoS अभी बंद है और ${monthLabel} का कोई सेव डेटा नहीं है।`, `ePoS abhi band hai aur ${monthLabel} ka koi saved data nahi hai.`)}
+              {L(`ePoS is not responding and there is no saved data for ${monthLabel}.`, `ePoS अभी बंद है और ${monthLabel} का कोई सेव डेटा नहीं है।`)}
             </p>
-            <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", marginBottom: "14px" }}>{L("Please try again after a while.", "थोड़ी देर बाद कोशिश करें।", "Thodi der baad try karein.")}</p>
-            <button onClick={() => { setLoading(true); load() }} className="nm-btn-primary" style={{ padding: "10px 22px", fontSize: "14px" }}>{L("Try again", "फिर कोशिश करें", "Phir try karein")}</button>
+            <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", marginBottom: "14px" }}>{L("Please try again after a while.", "थोड़ी देर बाद कोशिश करें।")}</p>
+            <button onClick={() => { setLoading(true); load() }} className="nm-btn-primary" style={{ padding: "10px 22px", fontSize: "14px" }}>{L("Try again", "फिर कोशिश करें")}</button>
           </div>
         </div>
       </div>
@@ -133,14 +132,14 @@ export default function DashboardPage() {
       {f?.status === "saved" ? (
         <div className="nm-stale">
           <span>🟡</span>
-          <span>{L(`Could not connect to ePoS. Showing saved data: last saved ${whenText}`, `ePoS से कनेक्ट नहीं हुआ। पुराना डेटा दिखा रहे हैं: आखिरी बार ${whenText}`, `ePoS se connect nahi hua. Purana data dikha rahe hain: last saved ${whenText}`)}</span>
+          <span>{L(`Could not connect to ePoS. Showing saved data: last saved ${whenText}`, `ePoS से कनेक्ट नहीं हुआ। पुराना डेटा दिखा रहे हैं: आखिरी बार ${whenText}`)}</span>
           <button onClick={refresh} disabled={refreshing} style={{ marginLeft: "auto", textDecoration: "underline", background: "none", border: "none", cursor: "pointer", fontSize: "12px", color: "#856404", fontWeight: 600, whiteSpace: "nowrap" }}>
             {t.refresh} →
           </button>
         </div>
       ) : when && (
         <p style={{ textAlign: "center", fontSize: "11px", color: "var(--nm-text-faint)", padding: "8px 0 0" }}>
-          🟢 {L("Updated", "अपडेट", "Updated")} {whenText}
+          🟢 {L("Updated", "अपडेट")} {whenText}
         </p>
       )}
 
@@ -153,16 +152,18 @@ export default function DashboardPage() {
             sub={stats && !stats.list_available ? "—" : `${stats?.baaki ?? "..."} ${t.cardsBaaki}`} />
           <QuickLink href={dashboardUrl(fps_id, "stock", month, year)} icon="🌾" title={t.stockRegister}
             sub={stock
-              ? `${L("Left", "बचा", "Bacha")}: ${L("Wheat", "गेहूं", "Gehu")} ${fmtKg(stock.wheat_left)} · ${L("Rice", "चावल", "Chawal")} ${fmtKg(stock.rice_left)}`
-              : L("Tap to load from ePoS", "ePoS से लोड करने के लिए दबाएं", "ePoS se load karne ke liye dabayein")} />
+              ? `${L("Left", "बचा")}: ${L("Wheat", "गेहूं")} ${fmtKg(stock.wheat_left)} · ${L("Rice", "चावल")} ${fmtKg(stock.rice_left)}`
+              : L("Tap to load from ePoS", "ePoS से लोड करने के लिए दबाएं")} />
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "14px" }}>
           <DayWiseChart data={daywise} month={month} year={year} />
-          <div className="chart-pair">
-            <SchemePieChart scheme={scheme} />
-            <TrendChart trends={trends} />
-          </div>
+          {scheme && (
+            <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", padding: "0 2px" }}>
+              PHH <b>{scheme.PHH.cards}</b> · AAY <b>{scheme.AAY.cards}</b> {L("cards came this month", "कार्ड इस महीने आए")}
+            </p>
+          )}
+          <TrendChart trends={trends} />
         </div>
 
         <div ref={listRef} className="nm-raised-sm" style={{ overflow: "hidden" }}>

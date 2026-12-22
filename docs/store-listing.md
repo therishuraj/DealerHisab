@@ -76,7 +76,7 @@ ePoS पोर्टल पढ़ने के लिए इंटरनेट �
 Say that some functionality is restricted, and paste:
 
 > No login is needed. The app normally needs a ration shop's FPS ID, and the ePoS portal may not answer outside India.
-> To see everything with made-up data: on the first screen tap "Try with demo data (DEMO)", or enter DEMO as the FPS ID.
+> To see everything with made-up data: on the first screen tap "Try with demo data (DEMO)" (in Hindi: "डेमो डेटा से देखें (DEMO)"; English is at the top right), or enter DEMO as the FPS ID.
 > For card details and the stock register, type the characters shown in the demo captcha picture.
 
 ## Data safety

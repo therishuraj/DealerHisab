@@ -1,6 +1,6 @@
 # DealerHisab
 
-An Android app that helps Bihar ration shop (FPS) dealers track their monthly distribution: how many cards have collected ration, which cards are still pending (*baaki*), day-wise trends, and a simple stock register. Hindi, English and Hinglish, with dark mode.
+An Android app that helps Bihar ration shop (FPS) dealers track their monthly distribution: how many cards have collected ration, which cards are still pending (*baaki*), day-wise trends, and a simple stock register. Hindi and English, with dark mode.
 
 > **Not affiliated with the Government of Bihar.** Data comes from the public Bihar ePoS portal (`epos.bihar.gov.in`).
 
@@ -14,7 +14,7 @@ There is **no server**. Everything happens on the dealer's phone:
 4. **Mila** counts cards; every transaction is kept (a card that came twice shows "2×"). Tap a card to see each visit: date, time, wheat/rice kg, receipt, finger/iris.
 5. **Baaki** = unique cards of the last 3 months (or 6, or an uploaded registered list — chosen in Settings) − this month's Mila.
 6. Full card details (members, mobile, ration left) and the stock register need the portal's captcha, which **the dealer types**. Results are saved on the phone.
-7. **Other-shop check:** when the dealer presses "Dusri dukaan check karein" on the Baaki screen, the app reads the transaction lists of the other shops in the same block (2 at a time, dropping to 1 if ePoS is slow) and moves Baaki cards found there to a 3rd tab, "Dusri dukaan se liya". It never starts by itself. Only matches are saved. Next time only shops with new transactions are read again. A card can also be moved there by hand (one tap + confirm), and loaded card details update it too.
+7. **Other-shop check:** when the dealer presses "दूसरी दुकान चेक करें" (Check other shops) on the Baaki screen, the app reads the transaction lists of the other shops in the same block (2 at a time, dropping to 1 if ePoS is slow) and moves Baaki cards found there to a 3rd tab, "दूसरी दुकान से लिया" (Other shop). It never starts by itself. Only matches are saved. Next time only shops with new transactions are read again. A card can also be moved there by hand (one tap + confirm), and loaded card details update it too.
 8. Phone numbers come from card details, a CSV column (`mobile`), or are typed in. With a number, a Baaki row shows Call and WhatsApp for **that one person**; the dealer presses call/send. There is no bulk messaging or auto-calling.
 
 Portal requests identify honestly as `DealerHisab/0.2` (no fake browser headers), go at most 2 at a time with a pause between them, and are only made for the shop the dealer opens and the other shops of its block (other-shop check).
@@ -85,7 +85,6 @@ Store text and answers are in `docs/store-listing.md`, the privacy policy in `do
 | `android/` | Capacitor Android project |
 | `tests/`, `e2e/` | Unit tests and a browser smoke test |
 | `docs/` | Portal API notes and design mockups |
-| `legacy/` | Earlier server-based versions, kept for reference |
 
 ## Before publishing on Google Play
 

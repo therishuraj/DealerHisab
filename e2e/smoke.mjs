@@ -27,31 +27,31 @@ try {
   // Mila card → popup → full details with the (demo) captcha
   await page.locator("[role=button]").filter({ hasText: /^\d+9\d{3}/ }).first().click()
   await page.getByRole("dialog").waitFor()
-  await page.getByRole("dialog").getByRole("button", { name: /full details|poori details|पूरा विवरण/i }).click()
+  await page.getByRole("dialog").getByRole("button", { name: /full details|पूरा विवरण/i }).click()
   const img = page.getByRole("dialog").locator("img[alt=captcha]")
   await img.waitFor({ timeout: 10_000 })
   const svg = Buffer.from((await img.getAttribute("src")).split(",")[1], "base64").toString()
   await page.getByRole("dialog").getByPlaceholder("Captcha").fill(/>(\w+)<\/text>/.exec(svg)[1])
-  await page.getByRole("dialog").getByRole("button", { name: /^Load$/ }).click()
+  await page.getByRole("dialog").getByRole("button", { name: /^(Load|लोड)$/ }).click()
   await page.getByText("DEMO MEMBER 1").first().waitFor({ timeout: 10_000 })
   await page.keyboard.press("Escape")
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click()
 
   await page.goto(base + "/dashboard/pending/?fps=122300000001")
-  await page.getByText(/Bilkul nahi aaye|Did not come/).first().waitFor({ timeout: 60_000 })
+  await page.getByText(/बिल्कुल नहीं आए|Did not come/).first().waitFor({ timeout: 60_000 })
 
   // The other-shop check must not start by itself, only from the button
-  const scanLine = page.getByText(/Checking other shops|Block ki dusri dukaan|Other shops in the block checked/)
-  const scanButton = page.getByRole("button", { name: /Dusri dukaan check karein|Check other shops/ })
+  const scanLine = page.getByText(/Checking other shops|ब्लॉक की दूसरी दुकानें|Other shops in the block checked/)
+  const scanButton = page.getByRole("button", { name: /दूसरी दुकान चेक करें|Check other shops/ })
   await scanButton.waitFor()
   await page.waitForTimeout(3000)
   if (await scanLine.count()) fail("the other-shop check started without the button")
   await scanButton.click()
-  await page.getByText(/Checking other shops|check ho rahi hain/).first().waitFor({ timeout: 10_000 })
-  await page.getByText(/Other shops in the block checked|check ho gayi/).first().waitFor({ timeout: 60_000 })
+  await page.getByText(/Checking other shops|जाँच रहे हैं/).first().waitFor({ timeout: 10_000 })
+  await page.getByText(/Other shops in the block checked|जाँची गईं/).first().waitFor({ timeout: 60_000 })
 
   await page.goto(base + "/settings/?fps=122300000001")
-  await page.getByText(/Only on this phone|Sirf is phone par/).first().waitFor()
+  await page.getByText(/Only on this phone|सिर्फ इस फ़ोन पर/).first().waitFor()
   await page.getByText("DEMO DEALER").first().waitFor()
 
   // Typing DEMO opens the made-up shop

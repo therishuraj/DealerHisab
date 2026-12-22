@@ -21,8 +21,3 @@ keystore.properties
 # captures (may contain personal data)
 *.har
 
-# python (legacy/)
-__pycache__/
-*.pyc
-.pytest_cache/
-*.db

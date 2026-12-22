@@ -97,22 +97,22 @@ export default function StockPage() {
       <div style={{ maxWidth: "680px", margin: "0 auto", padding: "16px 14px", display: "flex", flexDirection: "column", gap: "14px" }}>
         {/* Stock register from ePoS */}
         <div className="nm-raised" style={card}>
-          <p style={h}>📦 {L("Stock left (ePoS register)", "बचा स्टॉक (ePoS रजिस्टर)", "Bacha stock (ePoS register)")} — {mName(month, lang)} {year}</p>
+          <p style={h}>📦 {L("Stock left (ePoS register)", "बचा स्टॉक (ePoS रजिस्टर)")} — {mName(month, lang)} {year}</p>
           {reg ? (
             <>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
-                <Big label={`🌾 ${L("Wheat left", "गेहूं बचा", "Gehu bacha")}`} value={kg(reg.wheat_left)} neg={reg.wheat_left < 0} />
-                <Big label={`🍚 ${L("Rice left", "चावल बचा", "Chawal bacha")}`} value={kg(reg.rice_left)} neg={reg.rice_left < 0} />
+                <Big label={`🌾 ${L("Wheat left", "गेहूं बचा")}`} value={kg(reg.wheat_left)} neg={reg.wheat_left < 0} />
+                <Big label={`🍚 ${L("Rice left", "चावल बचा")}`} value={kg(reg.rice_left)} neg={reg.rice_left < 0} />
               </div>
               <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px", color: "var(--nm-text)" }}>
                   <thead>
                     <tr style={{ color: "var(--nm-text-faint)", textAlign: "right" }}>
-                      <th style={{ textAlign: "left", padding: "4px" }}>{L("Item", "सामान", "Saamaan")}</th>
-                      <th style={{ padding: "4px" }}>{L("Opening", "शुरुआती", "Shuru")}</th>
-                      <th style={{ padding: "4px" }}>{L("Received", "मिला", "Aaya")}</th>
-                      <th style={{ padding: "4px" }}>{L("Issued", "बांटा", "Baanta")}</th>
-                      <th style={{ padding: "4px" }}>{L("Left", "बचा", "Bacha")}</th>
+                      <th style={{ textAlign: "left", padding: "4px" }}>{L("Item", "सामान")}</th>
+                      <th style={{ padding: "4px" }}>{L("Opening", "शुरुआती")}</th>
+                      <th style={{ padding: "4px" }}>{L("Received", "मिला")}</th>
+                      <th style={{ padding: "4px" }}>{L("Issued", "बांटा")}</th>
+                      <th style={{ padding: "4px" }}>{L("Left", "बचा")}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -129,18 +129,18 @@ export default function StockPage() {
                 </table>
               </div>
               <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "8px" }}>
-                {L("All rice types are added together for “rice left”. ePoS updated", "“चावल बचा” में सभी तरह के चावल जोड़े गए हैं। ePoS अपडेट", "“Chawal bacha” mein sab tarah ke chawal jode gaye hain. ePoS update")}: {reg.refreshed || "—"} · {L("saved", "सेव", "save")}: {new Date(reg.fetched_at).toLocaleString()}
-                {!askCaptcha && <> · <button onClick={() => setAskCaptcha(true)} style={{ background: "none", border: "none", color: "var(--nm-green)", textDecoration: "underline", fontSize: "10px", cursor: "pointer", padding: 0 }}>{L("Update", "अपडेट करें", "Update karein")}</button></>}
+                {L("All rice types are added together for “rice left”. ePoS updated", "“चावल बचा” में सभी तरह के चावल जोड़े गए हैं। ePoS अपडेट")}: {reg.refreshed || "—"} · {L("saved", "सेव")}: {new Date(reg.fetched_at).toLocaleString()}
+                {!askCaptcha && <> · <button onClick={() => setAskCaptcha(true)} style={{ background: "none", border: "none", color: "var(--nm-green)", textDecoration: "underline", fontSize: "10px", cursor: "pointer", padding: 0 }}>{L("Update", "अपडेट करें")}</button></>}
               </p>
             </>
           ) : (
             <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", marginBottom: "8px" }}>
-              {L("Not loaded yet for this month.", "इस महीने का अभी लोड नहीं हुआ।", "Is mahine ka abhi load nahi hua.")}
+              {L("Not loaded yet for this month.", "इस महीने का अभी लोड नहीं हुआ।")}
             </p>
           )}
           {askCaptcha && (
             <div style={{ marginTop: "8px" }}>
-              <CaptchaBox fps={fps_id} submitLabel={L("Load", "लोड", "Load")} onSubmit={async (answer, salt) => {
+              <CaptchaBox fps={fps_id} submitLabel={L("Load", "लोड")} onSubmit={async (answer, salt) => {
                 setReg(await fetchStockRegister(fps_id, month, year, answer, salt))
                 setAskCaptcha(false)
               }} />
@@ -151,19 +151,19 @@ export default function StockPage() {
         {/* Distributed this month, by scheme (from the transactions) */}
         {split && (
           <div className="nm-raised-sm" style={card}>
-            <p style={h}>{L("Given out this month (from transactions)", "इस महीने बांटा (लेन-देन से)", "Is mahine baanta (transaction se)")}</p>
+            <p style={h}>{L("Given out this month (from transactions)", "इस महीने बांटा (लेन-देन से)")}</p>
             <div style={{ display: "grid", gridTemplateColumns: "auto 1fr 1fr 1fr", gap: "6px 12px", fontSize: "12px", color: "var(--nm-text)" }}>
               <b />
-              <b style={{ textAlign: "right" }}>{L("Cards", "कार्ड", "Card")}</b>
-              <b style={{ textAlign: "right" }}>🌾 {L("Wheat", "गेहूं", "Gehu")}</b>
-              <b style={{ textAlign: "right" }}>🍚 {L("Rice", "चावल", "Chawal")}</b>
+              <b style={{ textAlign: "right" }}>{L("Cards", "कार्ड")}</b>
+              <b style={{ textAlign: "right" }}>🌾 {L("Wheat", "गेहूं")}</b>
+              <b style={{ textAlign: "right" }}>🍚 {L("Rice", "चावल")}</b>
               {(["PHH", "AAY"] as const).map(k => (
                 <Row4 key={k} a={k} b={String(split[k].cards)} c={kg(split[k].wheat)} d={kg(split[k].rice)} />
               ))}
-              <Row4 a={L("Total", "कुल", "Kul")} b={String(split.PHH.cards + split.AAY.cards)} c={kg(split.PHH.wheat + split.AAY.wheat)} d={kg(split.PHH.rice + split.AAY.rice)} bold />
+              <Row4 a={L("Total", "कुल")} b={String(split.PHH.cards + split.AAY.cards)} c={kg(split.PHH.wheat + split.AAY.wheat)} d={kg(split.PHH.rice + split.AAY.rice)} bold />
             </div>
             <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "8px" }}>
-              {L("The ePoS stock register does not split stock left by PHH/AAY, so only what was given out is shown per scheme.", "ePoS स्टॉक रजिस्टर में बचा स्टॉक PHH/AAY अलग नहीं दिखता, इसलिए योजना के हिसाब से सिर्फ बांटा हुआ दिखा रहे हैं।", "ePoS stock register mein bacha stock PHH/AAY alag nahi dikhta, isliye scheme ke hisaab se sirf baanta hua dikha rahe hain.")}
+              {L("The ePoS stock register does not split stock left by PHH/AAY, so only what was given out is shown per scheme.", "ePoS स्टॉक रजिस्टर में बचा स्टॉक PHH/AAY अलग नहीं दिखता, इसलिए योजना के हिसाब से सिर्फ बांटा हुआ दिखा रहे हैं।")}
             </p>
           </div>
         )}
@@ -173,11 +173,11 @@ export default function StockPage() {
           <div className="nm-raised-sm" style={card}>
             <p style={{ ...h, color: "var(--nm-green)", marginBottom: "4px" }}>{t.predictionTitle}</p>
             <p style={{ fontSize: "11px", color: "var(--nm-text-muted)", marginBottom: "10px" }}>
-              {L(`Average given out in the last ${history.length} months`, `पिछले ${history.length} महीने में औसत बांटा`, `Pichhle ${history.length} mahine mein ausat baanta`)}: {history.map(x => mName(x.month, lang).slice(0, 3)).join(", ")}
+              {L(`Average given out in the last ${history.length} months`, `पिछले ${history.length} महीने में औसत बांटा`)}: {history.map(x => mName(x.month, lang).slice(0, 3)).join(", ")}
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-              <Big label={`🌾 ${L("Wheat", "गेहूं", "Gehu")}`} value={kg(avg.wheat)} />
-              <Big label={`🍚 ${L("Rice", "चावल", "Chawal")}`} value={kg(avg.rice)} />
+              <Big label={`🌾 ${L("Wheat", "गेहूं")}`} value={kg(avg.wheat)} />
+              <Big label={`🍚 ${L("Rice", "चावल")}`} value={kg(avg.rice)} />
             </div>
           </div>
         )}
@@ -185,7 +185,7 @@ export default function StockPage() {
         {/* Manual entry (fallback) */}
         <details className="nm-raised" style={{ padding: "14px 16px" }} open={!!stock?.has_data}>
           <summary style={{ fontSize: "13px", fontWeight: 700, color: "var(--nm-text)", cursor: "pointer" }}>
-            ✍ {L("Manual entry (if ePoS doesn't load)", "हाथ से भरें (अगर ePoS न चले)", "Haath se bharein (agar ePoS na chale)")}
+            ✍ {L("Manual entry (if ePoS doesn't load)", "हाथ से भरें (अगर ePoS न चले)")}
           </summary>
           <div style={{ marginTop: "14px" }}>
           <div>

@@ -16,17 +16,18 @@ interface LangCtx {
 }
 
 const LanguageContext = createContext<LangCtx>({
-  lang: "hl",
-  t: TRANSLATIONS["hl"],
+  lang: "hi",
+  t: TRANSLATIONS["hi"],
   setLang: () => {},
 })
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
-  const [lang, setLangState] = useState<Lang>("hl")
+  const [lang, setLangState] = useState<Lang>("hi")
 
   useEffect(() => {
-    const saved = localStorage.getItem("dealerhisab_lang") as Lang | null
-    if (saved && (saved === "en" || saved === "hi" || saved === "hl")) {
+    // Phones that had Hinglish (removed) get Hindi.
+    const saved = localStorage.getItem("dealerhisab_lang")
+    if (saved === "en" || saved === "hi") {
       setLangState(saved)
     }
   }, [])

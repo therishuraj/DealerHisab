@@ -14,11 +14,11 @@ export function usePageSize(): [number, (n: number) => void] {
 export function SizePicker({ size, onChange }: { size: number; onChange: (n: number) => void }) {
   const L = useL()
   return (
-    <select value={size} onChange={e => onChange(Number(e.target.value))} aria-label={L("Rows per page", "प्रति पेज", "Per page")}
+    <select value={size} onChange={e => onChange(Number(e.target.value))} aria-label={L("Rows per page", "प्रति पेज")}
       className="nm-btn-secondary" style={{ padding: "9px 8px", fontSize: "12px" }}>
       <option value={50}>50</option>
       <option value={100}>100</option>
-      <option value={0}>{L("All", "सभी", "Sab")}</option>
+      <option value={0}>{L("All", "सभी")}</option>
     </select>
   )
 }

@@ -83,8 +83,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
     return (
       <div className="nm-flat" style={{ padding: "14px", fontSize: "12px", color: "var(--nm-text-muted)", lineHeight: 1.6 }}>
         {L("Baaki is set to count against the registered card list, but no list is saved on this phone. Upload the list (CSV) on the Baaki screen, or choose 3 or 6 months in Settings.",
-           "बाकी को रजिस्टर्ड कार्ड सूची से गिनना चुना है, पर इस फ़ोन में कोई सूची नहीं है। बाकी स्क्रीन पर सूची (CSV) अपलोड करें, या सेटिंग्स में 3 या 6 महीने चुनें।",
-           "Baaki ko registered card list se ginna chuna hai, par is phone mein koi list nahi hai. Baaki screen par list (CSV) upload karein, ya Settings mein 3 ya 6 mahine chunein.")}
+           "बाकी को रजिस्टर्ड कार्ड सूची से गिनना चुना है, पर इस फ़ोन में कोई सूची नहीं है। बाकी स्क्रीन पर सूची (CSV) अपलोड करें, या सेटिंग्स में 3 या 6 महीने चुनें।")}
       </div>
     )
   }
@@ -95,9 +94,9 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
         {(["none", "elsewhere", "partial"] as const).map(k => (
           <button key={k} onClick={() => setTab(k)} className={k === tab ? "nm-tab-active" : "nm-tab-inactive"}
             style={{ flex: 1, padding: "7px 4px", fontSize: "11px", lineHeight: 1.25, border: "none", background: "transparent", cursor: "pointer", fontWeight: k === tab ? 700 : 500 }}>
-            {k === "none" ? L("Did not come", "बिल्कुल नहीं आए", "Bilkul nahi aaye")
-              : k === "elsewhere" ? L("Other shop", "दूसरी दुकान से लिया", "Dusri dukaan se liya")
-              : L("Partly taken", "अधूरा", "Adhura")}
+            {k === "none" ? L("Did not come", "बिल्कुल नहीं आए")
+              : k === "elsewhere" ? L("Other shop", "दूसरी दुकान से लिया")
+              : L("Partly taken", "अधूरा")}
             {" "}({k === "none" ? data.pending.length : k === "elsewhere" ? data.elsewhere.length : data.partial.length})
           </button>
         ))}
@@ -108,13 +107,12 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
       {tab === "elsewhere" && (
         <p style={{ fontSize: "11px", color: "var(--nm-text-faint)", marginBottom: "8px" }}>
           {L("Your Baaki cards that took ration at another shop. Badge: Scan = found in a nearby shop's list, ePoS ✓ = from card details, Manual = marked by you.",
-             "आपके बाकी कार्ड जिन्होंने दूसरी दुकान से राशन लिया। Scan = पास की दुकान की सूची में मिला, ePoS ✓ = कार्ड विवरण से, Manual = आपने चुना।",
-             "Aapke Baaki card jinhone dusri dukaan se ration liya. Scan = paas ki dukaan ki list mein mila, ePoS ✓ = card details se, Manual = aapne chuna.")}
+             "आपके बाकी कार्ड जिन्होंने दूसरी दुकान से राशन लिया। Scan = पास की दुकान की सूची में मिला, ePoS ✓ = कार्ड विवरण से, Manual = आपने चुना।")}
         </p>
       )}
       {tab === "partial" && (
         <p style={{ fontSize: "11px", color: "var(--nm-text-faint)", marginBottom: "8px" }}>
-          {L("Shows cards whose full details you loaded and that still have ration left.", "उन कार्ड के लिए जिनका पूरा विवरण लोड किया है और राशन बाकी है।", "Un card ke liye jinki poori details load ki hain aur ration baaki hai.")}
+          {L("Shows cards whose full details you loaded and that still have ration left.", "उन कार्ड के लिए जिनका पूरा विवरण लोड किया है और राशन बाकी है।")}
         </p>
       )}
 
@@ -127,26 +125,26 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
 
       {items.length > 0 && (
         <button onClick={shareList} className="nm-btn-whatsapp" style={{ width: "100%", padding: "10px", fontSize: "13px", marginBottom: "10px" }}>
-          {L("Share this list on WhatsApp", "यह सूची WhatsApp पर भेजें", "Ye list WhatsApp par bhejein")}
+          {L("Share this list on WhatsApp", "यह सूची WhatsApp पर भेजें")}
         </button>
       )}
 
       <p style={{ fontSize: "11px", color: "var(--nm-text-faint)", marginBottom: "8px" }}>
-        {q ? `${filtered.length} ${L("found", "मिले", "mile")}` : `${items.length} ${L("cards", "कार्ड", "card")}`}
-        {" · "}{L("Tap a card for details", "विवरण के लिए कार्ड दबाएं", "Details ke liye card dabayein")}
+        {q ? `${filtered.length} ${L("found", "मिले")}` : `${items.length} ${L("cards", "कार्ड")}`}
+        {" · "}{L("Tap a card for details", "विवरण के लिए कार्ड दबाएं")}
       </p>
 
       <CardList
         withActions={tab !== "elsewhere"}
-        headers={[t.colHash, t.colCardNumber, tab === "elsewhere" ? L("Shop · date", "दुकान · तारीख", "Dukaan · tareekh") : showNames ? L("Name", "नाम", "Naam") : "", t.colScheme]}
-        empty={items.length === 0 ? (tab === "none" ? t.sabhi : tab === "elsewhere" ? L("None found at other shops yet", "अभी दूसरी दुकान पर कोई नहीं मिला", "Abhi dusri dukaan par koi nahi mila") : L("No partly-taken cards found", "कोई अधूरा कार्ड नहीं", "Koi adhura card nahi")) : t.noRecord}
+        headers={[t.colHash, t.colCardNumber, tab === "elsewhere" ? L("Shop · date", "दुकान · तारीख") : showNames ? L("Name", "नाम") : "", t.colScheme]}
+        empty={items.length === 0 ? (tab === "none" ? t.sabhi : tab === "elsewhere" ? L("None found at other shops yet", "अभी दूसरी दुकान पर कोई नहीं मिला") : L("No partly-taken cards found", "कोई अधूरा कार्ड नहीं")) : t.noRecord}
         rows={pageRows.map((r, i) => ({
           key: r.rc_number,
           n: start + i + 1,
           card: r.rc_number,
           badge: r.elsewhere && tab !== "none" ? <Badge>{srcLabel(r.elsewhere.source)}</Badge>
             : r.manual_conflict ? <Badge tone="orange">⚠</Badge>
-            : r.partial ? <Badge tone="orange">{L("Part", "अधूरा", "Adhura")}</Badge> : undefined,
+            : r.partial ? <Badge tone="orange">{L("Part", "अधूरा")}</Badge> : undefined,
           middle: r.elsewhere && tab !== "none"
             ? [r.elsewhere.other_fps ? `…${r.elsewhere.other_fps.slice(-5)}` : "", r.elsewhere.date ? shortDate(r.elsewhere.date) : ""].filter(Boolean).join(" · ") || "—"
             : showNames ? r.member_name : "",
@@ -158,7 +156,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
       <PageButtons page={page} size={size} total={filtered.length} onPage={setPage} />
 
       {addFor && (
-        <Sheet title={L("Add mobile number", "मोबाइल नंबर जोड़ें", "Mobile number jodein")} onClose={() => setAddFor(null)}>
+        <Sheet title={L("Add mobile number", "मोबाइल नंबर जोड़ें")} onClose={() => setAddFor(null)}>
           <PhoneEditor fps={fps_id} rc={addFor.rc_number} name={addFor.member_name} onDone={() => { setAddFor(null); changed() }} />
         </Sheet>
       )}

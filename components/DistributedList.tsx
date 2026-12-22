@@ -63,9 +63,9 @@ export default function DistributedList({ fps_id, month, year, shop, reloadKey }
 
       <p style={{ fontSize: "11px", color: "var(--nm-text-faint)", marginBottom: "8px" }}>
         {q
-          ? `${filtered.length} ${L("found", "मिले", "mile")}`
-          : `${rows.length} ${L("cards", "कार्ड", "card")} · ${txnCount(rows)} ${L("transactions", "लेन-देन", "transaction")}`}
-        {" · "}{L("Tap a card for details", "विवरण के लिए कार्ड दबाएं", "Details ke liye card dabayein")}
+          ? `${filtered.length} ${L("found", "मिले")}`
+          : `${rows.length} ${L("cards", "कार्ड")} · ${txnCount(rows)} ${L("transactions", "लेन-देन")}`}
+        {" · "}{L("Tap a card for details", "विवरण के लिए कार्ड दबाएं")}
       </p>
 
       <CardList

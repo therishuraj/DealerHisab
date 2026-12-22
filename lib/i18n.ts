@@ -1,16 +1,14 @@
 /** Supported UI languages */
-export type Lang = "en" | "hi" | "hl"
+export type Lang = "en" | "hi"
 
 export const LANG_LABELS: Record<Lang, string> = {
   en: "English",
   hi: "हिंदी",
-  hl: "Hinglish",
 }
 
 export const MONTH_NAMES: Record<Lang, string[]> = {
   en: ["January","February","March","April","May","June","July","August","September","October","November","December"],
   hi: ["जनवरी","फ़रवरी","मार्च","अप्रैल","मई","जून","जुलाई","अगस्त","सितंबर","अक्टूबर","नवंबर","दिसंबर"],
-  hl: ["January","February","March","April","May","June","July","August","September","October","November","December"],
 }
 
 export function mName(month: number, lang: Lang): string {
@@ -140,7 +138,6 @@ type Strings = {
   vitrit: string
 
   // SchemePieChart
-  schemeSplit: string
 
   // DistributedList
   cardSearch: string
@@ -322,7 +319,6 @@ const EN: Strings = {
   noTrendData: "No data found",
   vitrit: "Distributed",
 
-  schemeSplit: "🥧 Scheme Split",
 
   cardSearch: "🔍 Card number search...",
   colHash: "#",
@@ -499,7 +495,6 @@ const HI: Strings = {
   noTrendData: "कोई डेटा नहीं मिला",
   vitrit: "वितरित",
 
-  schemeSplit: "🥧 योजना विभाजन",
 
   cardSearch: "🔍 कार्ड नंबर खोजें...",
   colHash: "#",
@@ -564,181 +559,4 @@ const HI: Strings = {
   profileTitle: "दुकान प्रोफ़ाइल",
 }
 
-const HL: Strings = {
-  appName: "DealerHisab",
-  tagline: "Bihar PDS Dashboard",
-  homeTagline: "FPS Dealers Ka Apna Tool",
-  homeSubtitle: "Bina login ke pura hisaab",
-
-  enterFpsId: "Apna FPS ID enter karein",
-  fpsHint: "Bihar ka koi bhi FPS ID (8–14 digits)",
-  fpsIdPlaceholder: "FPS ID (jaise 122300000001)",
-  discoverBtn: "Meri Dukaan Dhundho",
-  validFpsError: "Valid FPS ID enter karein (8+ digits)",
-  notFoundError: "FPS ID Bihar portal mein nahi mila. ID check karein.",
-  serverError: "Bihar ePoS portal se connect nahi ho paya. Internet check karke dobara try karein.",
-  discoverySub: "Portal se data aa raha hai...",
-  firstTimeNote: "Pehli baar: 20–40 second",
-  firstTimeFull: "Pehli baar: 20–40 seconds · baad mein instant",
-  cancelBtn: "Cancel",
-  recentShops: "Recent Shops",
-  districtHint: "District",
-  discovering: "Dukaan dhoondh raha hai...",
-  discoverDesc: "Portal se data aa raha hai",
-
-  stepBlocks: "Portal se blocks la raha hai...",
-  stepDealers: "Dealers dhoondh raha hai...",
-  stepCache: "Data cache kar raha hai...",
-  stepReady: "Ready!",
-
-  howItWorks: "Kaise Kaam Karta Hai?",
-  howStep1Title: "FPS ID Daalo",
-  howStep1Desc: "Bihar ka koi bhi FPS ID enter karein",
-  howStep2Title: "Dashboard Dekho",
-  howStep2Desc: "Vitran ka pura hisaab ek jagah",
-  howStep3Title: "Report Banao",
-  howStep3Desc: "List download ya WhatsApp pe share karein",
-
-  footerDisclaimer: "Data from epos.bihar.gov.in · Not affiliated with the Government of Bihar · Your data stays on this phone",
-
-  loading: "Loading...",
-  dashboard: "Dashboard",
-  pending: "Baaki",
-  stock: "Stock",
-  distributed: "Vitrit",
-  total: "Total",
-  search: "Search",
-  page: "Page",
-  noRecord: "Koi record nahi mila",
-  allCollected: "Sabhi cards ko ration mil gaya!",
-  dataFetchedAt: "Data liya gaya",
-  nightlyRefresh: "Raat ko auto update hota hai",
-  refresh: "Refresh",
-  prevPage: "← Pehle",
-  nextPage: "Aage →",
-  pageLabel: "Page",
-  downloadCsv: "⬇ CSV",
-  uploadMaster: "Beneficiary List Upload Karein",
-  saveBtn: "💾 Save Karein",
-  savingBtn: "Saving...",
-  notes: "Notes",
-  yearLabel: "Year",
-  monthLabel: "Month",
-  uploading: "Uploading...",
-  of: "mein se",
-  recordsPage: "records · Page",
-
-  totalCards: "Total Cards",
-  vitranPct: "Vitran %",
-  isMonth: "Is maah",
-  subMilGaye: "Sub mil gaye ✓",
-  baaki: "Baaki",
-  portabilityReason: "Portability wajah",
-  pendingCards: "Baaki Cards",
-  portability: "Portability",
-  portabilityNote: "Registered se zyada — portability cards shamil hain",
-  staleWarning: "Data purana ho sakta hai — Refresh karein",
-
-  staleCachedData: "Cached data ·",
-  staleHPehleKa: "h pehle ka",
-  vitranProgress: "Vitran progress",
-  milaLabel: "mila",
-  totalLabel: "total",
-  pendingList: "Baaki Cards",
-  cardsBaaki: "cards baaki",
-  stockRegister: "Stock Register",
-  stockDesc: "Gehu-chawal ka hisaab",
-  portabilityWhyTitle: "% kyun? — Portability",
-  portabilityPre: "Aapki dukaan par",
-  extraCards: "extra cards",
-  portabilityPost: "kisi doosri dukaan se aaye.",
-  portabilityLine2: "Bihar PDS mein koi bhi card kisi bhi FPS se ration le sakta hai.",
-  registeredColon: "Registered:",
-  actualColon: "Actual:",
-  registeredBadge: "🏪 Registered:",
-  portabilityBadge: "🔄 Portability:",
-  tabMila: "✅ Mila",
-  tabBaaki: "⏳ Baaki",
-  cardsAbhiTak: "cards abhi tak nahi aaye",
-  registeredMeinSe: "registered mein se",
-  aaChuke: "aa chuke hain",
-  fullPendingList: "📋 Full Baaki Cards Dekho →",
-  loadingData: "Portal se data la raha hai...",
-  firstTimeSlow: "Pehli baar mein thoda time lagta hai",
-  errorTitle: "Kuch galat hua",
-  wapasJao: "Wapas Jao",
-
-  dayWiseTitle: "📅 Din-vaar Vitran —",
-  noDataMonth: "Is mahine ka data nahi mila",
-  cardsLabel: "Cards",
-
-  trendTitle: "📈 6 Mahine Ka Trend",
-  noTrendData: "Koi data nahi mila",
-  vitrit: "Vitrit",
-
-  schemeSplit: "🥧 Scheme Split",
-
-  cardSearch: "🔍 Card number search...",
-  colHash: "#",
-  colCardNumber: "Card Number",
-  colDate: "Date",
-  colScheme: "Scheme",
-
-  pendingListNav: "📋 Baaki Cards",
-  statTotal: "Total",
-  statMila: "Mila",
-  statBaaki: "Baaki",
-  uploadMasterTitle: "Beneficiary Master List Upload Karein",
-  uploadMasterDesc: "RC numbers ka CSV upload karo — tab individual pending cards dikhenge.\nColumns: rc_number, scheme (optional), member_name (optional)",
-  csvUploadBtn: "📂 CSV Upload Karein",
-  masterListUploaded: "Master list uploaded",
-  updateCsv: "Update CSV",
-  rcSearch: "🔍 RC number search...",
-  pendingCardsMeta: "pending cards · Page",
-  sabhi: "🎉 Sabhi cards ko ration mil gaya!",
-  whatsappShareBtn: "📲 WhatsApp pe Share Karein",
-
-  waPendingList: "Baaki Cards —",
-  waTotal: "Total",
-  waMila: "Mila",
-  waBaaki: "Baaki",
-  waBaakiCards20: "Baaki cards (pehle 20):",
-  waMorePre: "... aur",
-  waMorePost: "aur",
-  waFrom: "_DealerHisab se_",
-
-  stockRegisterNav: "🌾 Stock Register",
-  gehuWheat: "Gehu (Wheat)",
-  chawalRice: "Chawal (Rice)",
-  predictionTitle: "📈 Next Month Prediction",
-  predBasis: "maah ke average ke basis par (",
-  predAvgCards: " avg cards vitrit)",
-  gehuChahiye: "Gehu chahiye",
-  chawalChahiye: "Chawal chahiye",
-  quintals: "quintals",
-  stockEntry: "— Stock Entry",
-  wheatAllocatedField: "🌾 Wheat Allocated (kg)",
-  wheatDistField: "🌾 Wheat Distributed (kg)",
-  riceAllocatedField: "🍚 Rice Allocated (kg)",
-  riceDistField: "🍚 Rice Distributed (kg)",
-  wheatBalance: "Wheat balance",
-  riceBalance: "Rice balance",
-  notesOptional: "Notes (optional)",
-  notesPlaceholder: "Koi notes...",
-  allotted: "Allotted",
-  vitritRow: "Vitrit",
-  balanceRow: "Balance",
-
-  whatsappShare: "WhatsApp pe Share Karein",
-  monthPrediction: "Agle Mahine ka Andaza",
-  wheatAllocated: "Gehu Allot (kg)",
-  wheatDistributed: "Gehu Vitrit (kg)",
-  riceAllocated: "Chawal Allot (kg)",
-  riceDistributed: "Chawal Vitrit (kg)",
-  balance: "Bacha hua",
-  biharPdsBadge: "Bihar PDS",
-  settingsTitle: "Settings",
-  profileTitle: "Shop Profile",
-}
-
-export const TRANSLATIONS: Record<Lang, Strings> = { en: EN, hi: HI, hl: HL }
+export const TRANSLATIONS: Record<Lang, Strings> = { en: EN, hi: HI }

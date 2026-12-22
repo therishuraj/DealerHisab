@@ -45,7 +45,7 @@ Run typecheck, lint, tests and e2e before calling a change done.
 - Call / WhatsApp buttons are for **one person at a time** — no bulk sending, no loops.
 - The app is **not** a government app and must not look like one.
 - Keystores (`*.jks`, `*.keystore`) and signing passwords never go in the repo.
-- UI text comes in English / Hindi / Hinglish via `useL` (`lib/tr.ts`).
+- UI text comes in English and Hindi via `useL` (`lib/tr.ts`): `L("English", "हिंदी")`. Hindi is the default.
 
 ## Planned later
 

@@ -53,14 +53,14 @@ function Settings() {
     setBusy(true); setMsg("")
     try {
       const n = await refreshMonth(fps, cm, cy)
-      setMsg(`✅ ${mName(cm, lang)} ${cy}: ${n} ${L("cards updated", "कार्ड अपडेट", "card update hue")}`)
+      setMsg(`✅ ${mName(cm, lang)} ${cy}: ${n} ${L("cards updated", "कार्ड अपडेट")}`)
     } catch {
-      setMsg(`🔴 ${L("Could not connect to ePoS", "ePoS से कनेक्ट नहीं हुआ", "ePoS se connect nahi hua")}`)
+      setMsg(`🔴 ${L("Could not connect to ePoS", "ePoS से कनेक्ट नहीं हुआ")}`)
     } finally { setBusy(false) }
   }
 
   async function removeShop() {
-    if (!confirm(L(`Delete all data saved for shop ${fps}?`, `दुकान ${fps} का सारा सेव डेटा हटाएं?`, `Shop ${fps} ka sara saved data delete karein?`))) return
+    if (!confirm(L(`Delete all data saved for shop ${fps}?`, `दुकान ${fps} का सारा सेव डेटा हटाएं?`))) return
     setBusy(true)
     try {
       await clearShop(fps)
@@ -69,13 +69,13 @@ function Settings() {
   }
 
   async function removeAll() {
-    if (!confirm(L("Delete all data saved on this phone?", "इस फ़ोन से सारा सेव डेटा हटाएं?", "Is phone se sara saved data delete karein?"))) return
+    if (!confirm(L("Delete all data saved on this phone?", "इस फ़ोन से सारा सेव डेटा हटाएं?"))) return
     setBusy(true); setMsg("")
     try {
       await clearAll()
       localStorage.removeItem("dealerhisab_recent_fps")
       saveLastRoute("/", "")   // the last screen holds the FPS ID
-      setMsg(L("✅ All data cleared", "✅ सब हटाया गया", "✅ Sab clear ho gaya"))
+      setMsg(L("✅ All data cleared", "✅ सब हटाया गया"))
       setDbStats({ shops: 0, transactions: 0 })
     } catch {
       setMsg("❌ Error")
@@ -94,17 +94,17 @@ function Settings() {
         {/* This shop */}
         {fps && (
           <div className="nm-raised" style={section}>
-            <p style={label}>🏪 {L("This shop", "यह दुकान", "Ye dukaan")}</p>
+            <p style={label}>🏪 {L("This shop", "यह दुकान")}</p>
             <p style={{ fontSize: "16px", fontWeight: 800, color: "var(--nm-text)" }}>{dealer?.del_name || "—"}</p>
             {[
-              [L("FPS ID", "FPS आईडी", "FPS ID"), fps],
-              [L("District", "ज़िला", "Zila"), dealer?.dist_name],
-              [L("Block", "प्रखंड", "Block"), dealer?.afso_name],
-              [L("Registered cards (ePoS)", "रजिस्टर्ड कार्ड (ePoS)", "Registered card (ePoS)"), dealer?.total_cards],
+              [L("FPS ID", "FPS आईडी"), fps],
+              [L("District", "ज़िला"), dealer?.dist_name],
+              [L("Block", "प्रखंड"), dealer?.afso_name],
+              [L("Registered cards (ePoS)", "रजिस्टर्ड कार्ड (ePoS)"), dealer?.total_cards],
             ].map(([k, v]) => <Line key={String(k)} k={String(k)} v={v ?? "—"} />)}
             <div style={{ display: "flex", gap: "8px", marginTop: "4px" }}>
               <button onClick={sync} disabled={busy} className="nm-btn-primary" style={{ flex: 1, padding: "10px", fontSize: "13px", opacity: busy ? 0.6 : 1 }}>
-                🔄 {L(`Refresh ${mName(cm, lang)} from ePoS`, `${mName(cm, lang)} ePoS से ताज़ा करें`, `${mName(cm, lang)} ePoS se refresh`)}
+                🔄 {L(`Refresh ${mName(cm, lang)} from ePoS`, `${mName(cm, lang)} ePoS से ताज़ा करें`)}
               </button>
               <button onClick={removeShop} disabled={busy} className="nm-btn-secondary" style={{ padding: "10px", fontSize: "13px", color: "var(--nm-red)" }}>🗑</button>
             </div>
@@ -113,34 +113,34 @@ function Settings() {
 
         {/* Baaki base */}
         <div className="nm-raised" style={section}>
-          <p style={label}>⏳ {L("Count Baaki against", "बाकी किससे गिनें", "Baaki kisse ginein")}</p>
+          <p style={label}>⏳ {L("Count Baaki against", "बाकी किससे गिनें")}</p>
           {([
-            ["3", L("Unique cards of the last 3 months", "पिछले 3 महीने के अलग-अलग कार्ड", "Pichhle 3 mahine ke unique card")],
-            ["6", L("Unique cards of the last 6 months", "पिछले 6 महीने के अलग-अलग कार्ड", "Pichhle 6 mahine ke unique card")],
-            ["registered", L("Only my registered card list (upload CSV on the Baaki screen)", "सिर्फ मेरी रजिस्टर्ड कार्ड सूची (बाकी स्क्रीन पर CSV अपलोड करें)", "Sirf meri registered card list (Baaki screen par CSV upload karein)")],
+            ["3", L("Unique cards of the last 3 months", "पिछले 3 महीने के अलग-अलग कार्ड")],
+            ["6", L("Unique cards of the last 6 months", "पिछले 6 महीने के अलग-अलग कार्ड")],
+            ["registered", L("Only my registered card list (upload CSV on the Baaki screen)", "सिर्फ मेरी रजिस्टर्ड कार्ड सूची (बाकी स्क्रीन पर CSV अपलोड करें)")],
           ] as [BaakiBase, string][]).map(([v, text]) => (
             <Choice key={v} on={base === v} onClick={() => { setBaakiBase(v); setBase(v) }}>{text}</Choice>
           ))}
           <p style={{ fontSize: "10px", color: "var(--nm-text-faint)" }}>
-            {L("Baaki = these cards − cards that came this month.", "बाकी = ये कार्ड − इस महीने आए कार्ड।", "Baaki = ye card − is mahine aaye card.")}
+            {L("Baaki = these cards − cards that came this month.", "बाकी = ये कार्ड − इस महीने आए कार्ड।")}
           </p>
         </div>
 
         {/* List size */}
         <div className="nm-raised" style={section}>
-          <p style={label}>📄 {L("Rows per page in lists", "सूची में एक पेज पर", "List mein ek page par")}</p>
+          <p style={label}>📄 {L("Rows per page in lists", "सूची में एक पेज पर")}</p>
           <div style={{ display: "flex", gap: "8px" }}>
             {[50, 100, 0].map(n => (
-              <Choice key={n} on={size === n} onClick={() => { setPageSize(n); setSize(n) }} center>{n === 0 ? L("All", "सभी", "Sab") : n}</Choice>
+              <Choice key={n} on={size === n} onClick={() => { setPageSize(n); setSize(n) }} center>{n === 0 ? L("All", "सभी") : n}</Choice>
             ))}
           </div>
         </div>
 
         {/* Language */}
         <div className="nm-raised" style={section}>
-          <p style={label}>🌐 {L("Language", "भाषा", "Bhasha")}</p>
+          <p style={label}>🌐 {L("Language", "भाषा")}</p>
           <div style={{ display: "flex", gap: "8px" }}>
-            {(["en", "hi", "hl"] as Lang[]).map(l => (
+            {(["en", "hi"] as Lang[]).map(l => (
               <Choice key={l} on={l === lang} onClick={() => setLang(l)} center>{LANG_LABELS[l]}</Choice>
             ))}
           </div>
@@ -149,7 +149,7 @@ function Settings() {
         {/* Dark mode */}
         <div className="nm-raised" style={{ padding: "16px", display: "flex", alignItems: "center", gap: "12px" }}>
           <span style={{ fontSize: "18px" }}>{isDark ? "🌙" : "☀️"}</span>
-          <p style={{ flex: 1, fontSize: "13px", fontWeight: 700, color: "var(--nm-text)" }}>{L("Dark mode", "डार्क मोड", "Dark mode")}</p>
+          <p style={{ flex: 1, fontSize: "13px", fontWeight: 700, color: "var(--nm-text)" }}>{L("Dark mode", "डार्क मोड")}</p>
           <button onClick={toggleDark} aria-label="Dark mode" style={{
             width: "48px", height: "28px", borderRadius: "14px", border: "none", cursor: "pointer", background: "var(--nm-bg)",
             boxShadow: "inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light)", position: "relative", padding: 0,
@@ -160,16 +160,15 @@ function Settings() {
 
         {/* Data */}
         <div className="nm-raised" style={section}>
-          <p style={label}>🗄 {L("Data on this phone", "इस फ़ोन का डेटा", "Is phone ka data")}</p>
-          <Line k={L("Saved shops", "सेव दुकानें", "Saved dukaan")} v={dbStats?.shops ?? "—"} />
-          <Line k={L("Saved transactions", "सेव लेन-देन", "Saved transaction")} v={dbStats?.transactions?.toLocaleString() ?? "—"} />
+          <p style={label}>🗄 {L("Data on this phone", "इस फ़ोन का डेटा")}</p>
+          <Line k={L("Saved shops", "सेव दुकानें")} v={dbStats?.shops ?? "—"} />
+          <Line k={L("Saved transactions", "सेव लेन-देन")} v={dbStats?.transactions?.toLocaleString() ?? "—"} />
           <p style={{ fontSize: "10px", color: "var(--nm-text-faint)" }}>
             {L("Each screen gets fresh data from ePoS when you open it; tap 🔄 to update again. If ePoS is down, the last saved data is shown with its time.",
-               "हर स्क्रीन खोलने पर ePoS से ताज़ा डेटा आता है; फिर से अपडेट के लिए 🔄 दबाएं। ePoS बंद हो तो आखिरी सेव डेटा समय के साथ दिखता है।",
-               "Har screen kholne par ePoS se taaza data aata hai; dobara update ke liye 🔄 dabayein. ePoS band ho to last saved data time ke saath dikhta hai.")}
+               "हर स्क्रीन खोलने पर ePoS से ताज़ा डेटा आता है; फिर से अपडेट के लिए 🔄 दबाएं। ePoS बंद हो तो आखिरी सेव डेटा समय के साथ दिखता है।")}
           </p>
           <button onClick={removeAll} disabled={busy} className="nm-btn-secondary" style={{ padding: "10px", fontSize: "13px", color: "var(--nm-red)", opacity: busy ? 0.5 : 1 }}>
-            🗑 {L("Clear all data on this phone", "फ़ोन से सारा डेटा हटाएं", "Phone se sara data clear karein")}
+            🗑 {L("Clear all data on this phone", "फ़ोन से सारा डेटा हटाएं")}
           </button>
         </div>
         {msg && <p style={{ fontSize: "12px", textAlign: "center" }}>{msg}</p>}
@@ -186,9 +185,9 @@ function Settings() {
         </div>
 
         <div className="nm-raised" style={section}>
-          <p style={label}>ℹ {L("About", "बारे में", "Baare mein")}</p>
-          <Line k={L("Version", "संस्करण", "Version")} v="0.2.0" />
-          <Line k={L("Data stored", "डेटा कहाँ है", "Data kahan hai")} v={L("Only on this phone", "सिर्फ इस फ़ोन पर", "Sirf is phone par")} />
+          <p style={label}>ℹ {L("About", "बारे में")}</p>
+          <Line k={L("Version", "संस्करण")} v="0.2.0" />
+          <Line k={L("Data stored", "डेटा कहाँ है")} v={L("Only on this phone", "सिर्फ इस फ़ोन पर")} />
           <NotGovernment />
         </div>
 

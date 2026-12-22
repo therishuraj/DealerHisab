@@ -283,19 +283,6 @@ html.dark {
     align-items: center;
     gap: 3px;
   }
-
-  /* ── Responsive chart pair ────────────────────────── */
-  .chart-pair {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-}
-
-@media (min-width: 540px) {
-  .chart-pair {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }

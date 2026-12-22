@@ -26,7 +26,7 @@ export default function CaptchaBox({ fps, submitLabel, onSubmit }: {
       setCap(await getCaptcha(fps))
     } catch (e) {
       log.warn("captcha", "Captcha could not be loaded", e)
-      setErr(L("ePoS did not respond. Try again.", "ePoS से जवाब नहीं आया। फिर कोशिश करें।", "ePoS se jawab nahi aaya. Phir try karein."))
+      setErr(L("ePoS did not respond. Try again.", "ePoS से जवाब नहीं आया। फिर कोशिश करें।"))
     }
   }, [fps]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -42,8 +42,8 @@ export default function CaptchaBox({ fps, submitLabel, onSubmit }: {
     } catch (e2) {
       const msg = e2 instanceof Error ? e2.message : String(e2)
       setErr(/captcha/i.test(msg)
-        ? L("Wrong captcha. Please type the new one.", "कैप्चा गलत है। नया कैप्चा भरें।", "Captcha galat hai. Naya captcha bharein.")
-        : `${L("Could not load", "लोड नहीं हुआ", "Load nahi hua")}: ${msg}`)
+        ? L("Wrong captcha. Please type the new one.", "कैप्चा गलत है। नया कैप्चा भरें।")
+        : `${L("Could not load", "लोड नहीं हुआ")}: ${msg}`)
       load()
     } finally {
       setBusy(false)
@@ -53,7 +53,7 @@ export default function CaptchaBox({ fps, submitLabel, onSubmit }: {
   return (
     <form onSubmit={submit} className="nm-flat" style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
       <p style={{ fontSize: "11px", color: "var(--nm-text-muted)" }}>
-        {L("ePoS asks for a captcha. Type the letters you see.", "ePoS कैप्चा मांगता है। तस्वीर में दिख रहे अक्षर भरें।", "ePoS captcha maangta hai. Tasveer mein dikh rahe akshar bharein.")}
+        {L("ePoS asks for a captcha. Type the letters you see.", "ePoS कैप्चा मांगता है। तस्वीर में दिख रहे अक्षर भरें।")}
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
         <div style={{ width: "160px", height: "50px", background: "#fff", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>

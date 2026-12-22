@@ -56,7 +56,7 @@ try {
     await page.screenshot({ path: `${STORE}/screenshot-${n}.png` })
   }
   await shot("1-dashboard", "/dashboard/?fps=DEMO", "DEMO DEALER")
-  await shot("2-baaki", "/dashboard/pending/?fps=DEMO", /Bilkul nahi aaye|Did not come|बिल्कुल नहीं आए/)
+  await shot("2-baaki", "/dashboard/pending/?fps=DEMO", /Did not come|बिल्कुल नहीं आए/)
   await shot("3-stock", "/dashboard/stock/?fps=DEMO", "DEMO DEALER")
   await shot("4-settings", "/settings/?fps=DEMO", "DEMO DEALER")
 } finally { await browser.close(); server.close() }

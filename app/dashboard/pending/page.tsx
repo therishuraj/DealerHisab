@@ -85,7 +85,7 @@ export default function PendingPage() {
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "16px 14px", display: "flex", flexDirection: "column", gap: "14px" }}>
         {pending && pending.list_available && (
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
-            {tile(pending.source === "registered" ? L("In list", "सूची में", "List mein") : L("Unique RC", "अलग RC", "Unique RC"), pending.base_total, "var(--nm-text)")}
+            {tile(pending.source === "registered" ? L("In list", "सूची में") : L("Unique RC", "अलग RC"), pending.base_total, "var(--nm-text)")}
             {tile(t.statMila, pending.distributed, "#2d6a4f")}
             {tile(t.statBaaki, pending.pending.length, "#c05621")}
           </div>
@@ -96,16 +96,16 @@ export default function PendingPage() {
           <div style={{ flex: 1 }}>
             {pending?.source === "registered" ? (
               <>
-                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L("Counted against your uploaded list", "आपकी अपलोड की गई सूची से गिना", "Aapki upload ki hui list se gina")}</p>
-                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{masterStatus?.has_master ? `${masterStatus.total} RC · ${masterStatus.uploaded_at?.slice(0, 10)}` : L("No list uploaded yet", "अभी कोई सूची नहीं", "Abhi koi list nahi")}</p>
+                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L("Counted against your uploaded list", "आपकी अपलोड की गई सूची से गिना")}</p>
+                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{masterStatus?.has_master ? `${masterStatus.total} RC · ${masterStatus.uploaded_at?.slice(0, 10)}` : L("No list uploaded yet", "अभी कोई सूची नहीं")}</p>
               </>
             ) : (
               <>
-                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L(`Counted from the last ${n} months`, `पिछले ${n} महीने से गिना`, `Pichhle ${n} mahine se gina`)}</p>
-                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{historyMonths} {L("unique RC − this month's Mila = Baaki", "के अलग RC − इस महीने के मिला = बाकी", "ke unique RC − is mahine ke Mila = Baaki")}</p>
+                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L(`Counted from the last ${n} months`, `पिछले ${n} महीने से गिना`)}</p>
+                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{historyMonths} {L("unique RC − this month's Mila = Baaki", "के अलग RC − इस महीने के मिला = बाकी")}</p>
               </>
             )}
-            <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "2px" }}>{L("Change in ⚙ Settings", "⚙ सेटिंग्स में बदलें", "⚙ Settings mein badlein")}</p>
+            <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "2px" }}>{L("Change in ⚙ Settings", "⚙ सेटिंग्स में बदलें")}</p>
           </div>
           <label className="nm-badge-green" style={{ cursor: "pointer", fontSize: "10px" }}>
             {masterStatus?.has_master ? t.updateCsv : "CSV Upload"}
@@ -113,7 +113,7 @@ export default function PendingPage() {
           </label>
         </div>
         <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "-8px", paddingLeft: "4px" }}>
-          {L("CSV columns: rc_number, name, mobile (mobile numbers stay on this phone)", "CSV कॉलम: rc_number, name, mobile (नंबर सिर्फ इस फ़ोन में रहेंगे)", "CSV columns: rc_number, name, mobile (number sirf is phone mein rahenge)")}
+          {L("CSV columns: rc_number, name, mobile (mobile numbers stay on this phone)", "CSV कॉलम: rc_number, name, mobile (नंबर सिर्फ इस फ़ोन में रहेंगे)")}
         </p>
         {uploadMsg && <p style={{ fontSize: "12px", paddingLeft: "4px" }}>{uploadMsg}</p>}
 
