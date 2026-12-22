@@ -390,6 +390,18 @@ export function hoursSince(iso: string | null | undefined, now = Date.now()): nu
 
 // ── Pending (baaki) list ─────────────────────────────────────────────────────
 
+/**
+ * In December 2026 ePoS gave every ration card a new number (12 digits instead
+ * of 20 or 24), and nothing in its replies links the old number to the new one.
+ * Two lists can only be compared if they share a number length; otherwise every
+ * old card would wrongly look like Baaki. Empty lists are fine.
+ */
+export function sameNumbering(a: string[], b: string[]): boolean {
+  if (!a.length || !b.length) return true
+  const lengths = new Set(b.map(c => c.length))
+  return a.some(c => lengths.has(c.length))
+}
+
 export function pendingFromMaster(master: MasterRow[], thisMonth: TxRow[]): PendingItem[] {
   const got = new Set(thisMonth.map(r => r.card_number))
   return master
@@ -400,11 +412,16 @@ export function pendingFromMaster(master: MasterRow[], thisMonth: TxRow[]): Pend
 
 /**
  * Baaki = unique RCs seen in the previous N months − RCs that got ration (Mila)
- * this month. `previous` must be most recent month first.
+ * this month. `previous` must be most recent month first. Months that still
+ * have the old card numbers are left out and counted in `old_months`.
  */
 export function pendingFromHistory(previous: TxRow[][], thisMonth: TxRow[]) {
+  const numbers = (rows: TxRow[]) => rows.map(r => r.card_number)
+  // Before anyone has come this month, the latest month shows which numbers are in use.
+  const current = numbers(thisMonth.length ? thisMonth : previous.find(m => m.length) ?? [])
+  const usable = previous.filter(m => sameNumbering(numbers(m), current))
   const scheme = new Map<string, string>()
-  for (const month of previous) {
+  for (const month of usable) {
     for (const r of month) {
       if (!scheme.has(r.card_number)) scheme.set(r.card_number, r.scheme)
     }
@@ -412,6 +429,7 @@ export function pendingFromHistory(previous: TxRow[][], thisMonth: TxRow[]) {
   const collected = new Set(thisMonth.map(r => r.card_number))
   const pending = [...scheme.keys()].filter(c => !collected.has(c)).sort()
   return {
+    old_months: previous.length - usable.length,
     registered: scheme.size,
     collected: collected.size,
     pending: pending.map(c => ({ rc_number: c, scheme: scheme.get(c) ?? "", member_name: "—" })),

@@ -49,4 +49,4 @@ Run typecheck, lint, tests and e2e before calling a change done.
 
 ## Planned later
 
-Login/signup, WhatsApp Business API (paid), IVR calls (paid), Play Store release (see guide).
+Login/signup (then show the "not a government app" notice once at signup with a tap, and as a plain line at login; until then once on first launch), WhatsApp Business API (paid), IVR calls (paid), Play Store release (see guide).

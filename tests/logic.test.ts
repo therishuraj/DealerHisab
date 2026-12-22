@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { neighboursFirst, parseShopCounts,
   chooseRows, cleanFpsId, extractDistCode, groupByCard, hasBalance, isValidFpsId, lastDay, mergeMaster, normalizePhone,
   paginate, parseCaptcha, parseMasterCsv, parseRc, parseRcDetails, parseStockRegister, parseSummary,
-  pendingFromHistory, pendingFromMaster, prevMonth, timeFromTxnId, txnCount,
+  pendingFromHistory, pendingFromMaster, prevMonth, sameNumbering, timeFromTxnId, txnCount,
 } from "@/lib/logic"
 import type { TxRow } from "@/lib/types"
 import { bigRcReply, rcDetailsReply, rcReply, shopListReply, stockReply } from "./fixtures/epos"
@@ -102,6 +102,21 @@ describe("pending lists", () => {
     expect(res.collected).toBe(2)
     expect(res.pending.map(p => p.rc_number)).toEqual(["2", "3", "9"])
     expect(res.pending[1].scheme).toBe("AAY")
+    expect(res.old_months).toBe(0)
+  })
+  it("ePoS changed all card numbers: months with old numbers are not counted as Baaki", () => {
+    const old = (n: number) => card(`1021000000000000000${n}`)            // 20 digits
+    const old24 = (n: number) => card(`10220000000000000000000${n}`)      // 24 digits
+    const now = (n: number) => card(`10100000000${n}`)                    // 12 digits
+    // December: every earlier month has old numbers
+    expect(pendingFromHistory([[old(1), old24(2)], [old(1)], [old24(2)]], [now(1)])).toMatchObject({ old_months: 3, registered: 0, pending: [] })
+    // January: December counts, older months don't, also before the first card comes
+    const jan = [[now(1), now(2)], [old(1)], [old24(2)]]
+    expect(pendingFromHistory(jan, [now(1)])).toMatchObject({ old_months: 2, registered: 2, pending: [{ rc_number: now(2).card_number }] })
+    expect(pendingFromHistory(jan, [])).toMatchObject({ old_months: 2, registered: 2 })
+    // November and earlier still work among themselves
+    expect(pendingFromHistory([[old(1), old24(2)]], [old(1)])).toMatchObject({ old_months: 0, registered: 2 })
+    expect(sameNumbering([], ["1"])).toBe(true)
   })
 })
 

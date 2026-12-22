@@ -150,7 +150,7 @@ export default function DashboardPage() {
         {/* Quick links */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
           <QuickLink href={dashboardUrl(fps_id, "pending", month, year)} icon="⏳" title={t.pendingList}
-            sub={`${stats?.baaki ?? "..."} ${t.cardsBaaki}`} />
+            sub={stats && !stats.list_available ? "—" : `${stats?.baaki ?? "..."} ${t.cardsBaaki}`} />
           <QuickLink href={dashboardUrl(fps_id, "stock", month, year)} icon="🌾" title={t.stockRegister}
             sub={stock
               ? `${L("Left", "बचा", "Bacha")}: ${L("Wheat", "गेहूं", "Gehu")} ${fmtKg(stock.wheat_left)} · ${L("Rice", "चावल", "Chawal")} ${fmtKg(stock.rice_left)}`
@@ -171,7 +171,7 @@ export default function DashboardPage() {
               {(["distributed", "pending"] as const).map(tab => (
                 <button key={tab} onClick={() => setActiveTab(tab)} className={tab === activeTab ? "nm-tab-active" : "nm-tab-inactive"}
                   style={{ flex: 1, padding: "8px 6px", fontSize: "12px", border: "none", background: "transparent", cursor: "pointer", fontWeight: tab === activeTab ? 700 : 500 }}>
-                  {tab === "distributed" ? `${t.tabMila} (${stats?.mila_cards ?? 0})` : `${t.tabBaaki} (${stats?.baaki ?? 0})`}
+                  {tab === "distributed" ? `${t.tabMila} (${stats?.mila_cards ?? 0})` : `${t.tabBaaki} (${stats && !stats.list_available ? "—" : stats?.baaki ?? 0})`}
                 </button>
               ))}
             </div>

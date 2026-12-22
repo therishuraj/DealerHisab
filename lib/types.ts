@@ -126,6 +126,8 @@ export interface Stats {
   own_collected: number | null  // avail_cards − avail_port_cards
   baaki_registered: number | null
   base: BaakiBase
+  list_available: boolean       // false: no list to compare with, so base_total and baaki mean nothing
+  old_numbers: number           // see PendingList
   base_total: number | null     // unique RCs in the Baaki base (N months or uploaded list)
   baaki: number | null          // the Baaki list count (not at your shop, not found elsewhere)
   elsewhere: number | null      // found taking ration at another shop
@@ -187,7 +189,8 @@ export interface PendingList {
   year: number
   source: BaakiBase
   has_master: boolean
-  list_available: boolean     // false: "registered" chosen but no list uploaded
+  list_available: boolean     // false: "registered" chosen but no list uploaded, or only old card numbers
+  old_numbers: number         // months (or 1 = uploaded list) left out because ePoS changed the card numbers
   base_total: number          // unique RCs in the base
   distributed: number         // Mila cards this month
   pending: PendingItem[]      // did not come at all

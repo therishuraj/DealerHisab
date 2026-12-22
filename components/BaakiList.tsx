@@ -11,6 +11,7 @@ import { log } from "@/lib/log"
 import { paginate } from "@/lib/logic"
 import type { PendingItem, PendingList } from "@/lib/types"
 import CardList, { Badge, shortDate } from "./CardList"
+import OldNumbers from "./OldNumbers"
 import ScanStatus from "./ScanStatus"
 import { ContactIcons, PhoneEditor } from "./Contact"
 import { PageButtons, SizePicker, usePageSize } from "./Pager"
@@ -75,6 +76,8 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
   }
 
   if (data === null) return <p style={{ textAlign: "center", padding: "28px 0", color: "var(--nm-text-faint)", fontSize: "13px" }}>{t.loading}</p>
+
+  if (!data.list_available && data.old_numbers) return <OldNumbers base={data.source} />
 
   if (!data.list_available) {
     return (

@@ -4,7 +4,7 @@
 import {
   chooseRows, extractDistCode, findFpsRow, firstDay, groupByCard, hasBalance, lastDay, mergeMaster,
   normalizePhone, parseBlocks, parseCaptcha, parseFpsList, parseMasterCsv, parseRc, parseRcDetails,
-  parseStockRegister, parseSummary, pct, pendingFromHistory, pendingFromMaster, prevMonth, splitBaaki, txnCount,
+  parseStockRegister, parseSummary, pct, pendingFromHistory, pendingFromMaster, sameNumbering, prevMonth, splitBaaki, txnCount,
   validMonth,
 } from "./logic"
 import { log } from "./log"
@@ -236,6 +236,8 @@ export async function fetchStats(fps: string, month: number, year: number, quick
     own_collected: own,
     baaki_registered: own === null ? null : Math.max(0, registered - own),
     base: baaki?.source ?? getBaakiBase(),
+    list_available: baaki?.list_available ?? true,
+    old_numbers: baaki?.old_numbers ?? 0,
     base_total: baaki?.base_total ?? null,
     baaki: baaki?.pending.length ?? null,
     elsewhere: baaki?.elsewhere.length ?? null,
@@ -331,8 +333,14 @@ async function computePending(fps: string, month: number, year: number) {
   let pending: PendingItem[]
   let baseTotal: number
   let listAvailable = true
+  let oldNumbers = 0   // months (or 1 = the uploaded list) with the old card numbers
   if (base === "registered") {
-    if (master && hasMaster) {
+    if (master && hasMaster && !sameNumbering(master.rows.map(r => r.rc_number), thisMonth.map(r => r.card_number))) {
+      pending = []
+      baseTotal = 0
+      listAvailable = false
+      oldNumbers = 1
+    } else if (master && hasMaster) {
       pending = pendingFromMaster(master.rows, thisMonth)
       baseTotal = master.rows.length
     } else {
@@ -348,6 +356,8 @@ async function computePending(fps: string, month: number, year: number) {
     const res = pendingFromHistory(previous, thisMonth)
     pending = res.pending
     baseTotal = res.registered
+    oldNumbers = res.old_months
+    if (oldNumbers && !baseTotal) listAvailable = false
   }
 
   // Names and phone numbers saved on the phone (uploaded list, RC details, typed in).
@@ -372,7 +382,7 @@ async function computePending(fps: string, month: number, year: number) {
   const split = splitBaaki(pending, fps, new Map(details.map(d => [d.rc_number, d])), hits)
 
   return {
-    source: base, has_master: hasMaster, list_available: listAvailable,
+    source: base, has_master: hasMaster, list_available: listAvailable, old_numbers: oldNumbers,
     base_total: baseTotal, distributed: thisMonth.length,
     pending: split.pending.map(enrich),
     elsewhere: split.elsewhere.map(enrich),

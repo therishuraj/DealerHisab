@@ -9,6 +9,7 @@ import { prevMonth } from "@/lib/logic"
 import { baseMonths } from "@/lib/prefs"
 import { useL } from "@/lib/tr"
 import type { Stats } from "@/lib/types"
+import OldNumbers from "./OldNumbers"
 
 function Tile({ label, value, suffix = "", sub, tone = "default", onClick }: {
   label: string; value: number | string | null; suffix?: string; sub?: string
@@ -78,16 +79,16 @@ export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null
             : `${stats.registered} − ${stats.own_collected} ${L("own cards came", "अपने कार्ड आए", "apne card aaye")} (${p.avail_cards} − ${p.avail_port_cards} ${L("other-shop", "दूसरी दुकान", "dusri dukaan")})`} />
       </Group>
 
-      <Group title={baseTitle}>
+      {!stats.list_available && stats.old_numbers > 0 ? <OldNumbers base={stats.base} /> : <Group title={baseTitle}>
         <Tile label={stats.base === "registered" ? L("Cards in list", "सूची में कार्ड", "List mein card") : L("Unique cards", "अलग-अलग कार्ड", "Alag-alag card")} value={stats.base_total ?? "…"}
-          sub={stats.base === "registered" ? undefined : L(`Came at least once in ${range}`, `${range} में कम से कम एक बार आए`, `${range} mein kam se kam ek baar aaye`)} />
+          sub={stats.base === "registered" ? undefined : stats.old_numbers ? L(`Only ${baseMonths(stats.base) - stats.old_numbers} of ${baseMonths(stats.base)} months: earlier ones have old card numbers`, `${baseMonths(stats.base)} में से ${baseMonths(stats.base) - stats.old_numbers} महीने: पहले के महीनों में पुराने कार्ड नंबर हैं`, `${baseMonths(stats.base)} mein se ${baseMonths(stats.base) - stats.old_numbers} mahine: pehle ke mahinon mein purane card number hain`) : L(`Came at least once in ${range}`, `${range} में कम से कम एक बार आए`, `${range} mein kam se kam ek baar aaye`)} />
         <Tile label={L("Baaki", "बाकी", "Baaki")} value={stats.baaki ?? "…"} tone={stats.baaki === null ? undefined : stats.baaki > 0 ? "warning" : "success"} onClick={onBaakiClick}
           sub={stats.baaki === null || stats.base_total === null
             ? L("Checking older months…", "पिछले महीने देख रहे हैं…", "Pichhle mahine dekh rahe hain…")
             : stats.elsewhere
             ? `${stats.base_total} − ${stats.base_total - stats.baaki - stats.elsewhere} ${L("came", "आए", "aaye")} − ${stats.elsewhere} ${L("other shop", "दूसरी दुकान", "dusri dukaan")} = ${stats.baaki}`
             : `${stats.base_total} − ${L("came this month", "इस महीने आए", "is mahine aaye")} = ${stats.baaki}`} />
-      </Group>
+      </Group>}
 
       <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", lineHeight: 1.5, padding: "0 2px" }}>
         {p && (matches

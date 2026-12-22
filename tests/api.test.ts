@@ -115,7 +115,7 @@ describe("on-phone api", () => {
   })
 
   it("6-month base and registered-list base", async () => {
-    const { p } = fakePortal((m, y) => (m === M && y === Y) ? [] : [tx(`${m}`, ymd(y, m, 5))])
+    const { p } = fakePortal((m, y) => (m === M && y === Y) ? [] : [tx(String(m).padStart(2, "0"), ymd(y, m, 5))])
     setPortalForTests(p)
     setBaakiBase("6")
     expect((await api.fetchPendingList(FPS, M, Y)).base_total).toBe(6)
@@ -275,6 +275,24 @@ describe("on-phone api", () => {
     expect(after.elsewhere.length).toBe(r.found)
     expect(after.pending.length).toBe(before - r.found)
   }, 20_000)
+
+  it("new card numbers on ePoS: Baaki says it can't be matched instead of a wrong count", async () => {
+    const { p } = fakePortal((m, y) => (m === M && y === Y)
+      ? [tx("101000000001", ymd(y, m, 2))]
+      : [tx("10210000000000000001", ymd(y, m, 5)), tx("10210000000000000002", ymd(y, m, 5))])
+    setPortalForTests(p)
+    expect(await api.fetchPendingList(FPS, M, Y)).toMatchObject({ list_available: false, old_numbers: 3, pending: [] })
+    expect(await api.fetchStats(FPS, M, Y)).toMatchObject({ mila_cards: 1, list_available: false, baaki: 0, baaki_registered: 9 })
+    // an uploaded list with old numbers is no use either; one with new numbers works
+    setBaakiBase("registered")
+    await api.uploadMaster(FPS, new File(["rc_number\n10210000000000000001\n"], "old.csv"))
+    expect(await api.fetchPendingList(FPS, M, Y)).toMatchObject({ list_available: false, old_numbers: 1 })
+    await api.clearShop(FPS)
+    await api.uploadMaster(FPS, new File(["rc_number\n101000000001\n101000000002\n"], "new.csv"))
+    const list = await api.fetchPendingList(FPS, M, Y)
+    expect(list).toMatchObject({ list_available: true, base_total: 2 })
+    expect(list.pending.map(x => x.rc_number)).toEqual(["101000000002"])
+  })
 
   it("DEMO shop: made-up data even inside the Android app, never the real portal", async () => {
     setPortalForTests(null)

@@ -135,6 +135,7 @@ Every transaction (receipt) of an FPS in a month.
   }]
 }
 ```
+- **Card numbers changed in December 2026**: from 20 or 24 digits to 12, for every card. No field links old and new, so months before and after can't be compared card by card (`sameNumbering` in `lib/logic.ts`).
 - One row per **transaction**, not per card. A card that came twice (e.g. wheat one day, rice another) has two rows. Seen in a capture: 311 rows = 310 cards. The app keeps one Mila row per card with all its transactions.
 - `txn_id` holds the time: the 17 digits before `PDSBR` are `yyyyMMddHHmmssSSS`.
 - `trans_status`: `F` = finger, `I` = iris.
