@@ -1,9 +1,10 @@
 "use client"
 import { useSearchParams } from "next/navigation"
+import { cleanFpsId } from "./logic"
 
 /** Shop ID from the URL (?fps=...). Pages use query strings so the app can be a static export for Android. */
 export function useFpsId(): string {
-  return (useSearchParams().get("fps") ?? "").replace(/\D/g, "")
+  return cleanFpsId(useSearchParams().get("fps") ?? "")
 }
 
 /** Month from the URL (?m=12&y=2026), this month if missing or invalid. */

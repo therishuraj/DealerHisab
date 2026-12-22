@@ -4,6 +4,7 @@ import { LanguageProvider } from "@/lib/LanguageContext"
 import { DarkModeProvider } from "@/lib/DarkModeContext"
 import { Suspense } from "react"
 import DemoBanner from "@/components/DemoBanner"
+import FirstRunNotice from "@/components/FirstRunNotice"
 import NativeShell from "@/components/NativeShell"
 
 export const metadata: Metadata = {
@@ -15,10 +16,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="hi">
       <body className="nm-surface min-h-screen">
-        <DemoBanner />
+        <Suspense fallback={null}><DemoBanner /></Suspense>
         <Suspense fallback={null}><NativeShell /></Suspense>
         <DarkModeProvider>
-          <LanguageProvider>{children}</LanguageProvider>
+          <LanguageProvider>{children}<FirstRunNotice /></LanguageProvider>
         </DarkModeProvider>
       </body>
     </html>

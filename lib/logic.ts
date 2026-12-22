@@ -30,14 +30,25 @@ export function validMonth(month: number, year: number): boolean {
 
 // ── FPS ID ────────────────────────────────────────────────────────────────────
 
+/** Typing DEMO as the FPS ID opens a made-up shop, also inside the Android app (for Google Play reviewers). */
+export const DEMO_FPS = "DEMO"
+export const isDemoFps = (fps: string) => fps === DEMO_FPS
+
+/** FPS ID as typed or from the URL: DEMO (any case), else digits only. */
+export function cleanFpsId(v: string): string {
+  const s = v.trim().toUpperCase()
+  return s === DEMO_FPS ? DEMO_FPS : v.replace(/\D/g, "")
+}
+
 /** Bihar FPS IDs: "1" + distCode(3) + rest, e.g. "122300000001" → "223". */
 export function extractDistCode(fpsId: string): string | null {
+  if (isDemoFps(fpsId)) return "000"
   if (/^1\d{3}\d+$/.test(fpsId)) return fpsId.slice(1, 4)
   return null
 }
 
 export function isValidFpsId(fpsId: string): boolean {
-  return /^\d{8,16}$/.test(fpsId) && extractDistCode(fpsId) !== null
+  return isDemoFps(fpsId) || /^\d{8,16}$/.test(fpsId) && extractDistCode(fpsId) !== null
 }
 
 // ── Portal responses → normalised rows ────────────────────────────────────────

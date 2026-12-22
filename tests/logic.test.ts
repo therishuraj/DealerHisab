@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { neighboursFirst, parseShopCounts,
-  chooseRows, extractDistCode, groupByCard, hasBalance, isValidFpsId, lastDay, mergeMaster, normalizePhone,
+  chooseRows, cleanFpsId, extractDistCode, groupByCard, hasBalance, isValidFpsId, lastDay, mergeMaster, normalizePhone,
   paginate, parseCaptcha, parseMasterCsv, parseRc, parseRcDetails, parseStockRegister, parseSummary,
   pendingFromHistory, pendingFromMaster, prevMonth, timeFromTxnId, txnCount,
 } from "@/lib/logic"
@@ -16,6 +16,10 @@ describe("months and IDs", () => {
   it("reads the district from an FPS ID", () => {
     expect(extractDistCode("122300000001")).toBe("223")
     expect(extractDistCode("922300000001")).toBeNull()
+    expect(cleanFpsId(" demo ")).toBe("DEMO")
+    expect(cleanFpsId("1223-0000 0001")).toBe("122300000001")
+    expect(cleanFpsId("DEMO1")).toBe("1")
+    expect(isValidFpsId("DEMO")).toBe(true)
     expect(isValidFpsId("12ab")).toBe(false)
   })
 })

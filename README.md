@@ -19,11 +19,11 @@ There is **no server**. Everything happens on the dealer's phone:
 
 Portal requests identify honestly as `DealerHisab/0.2` (no fake browser headers), go at most 2 at a time with a pause between them, and are only made for the shop the dealer opens and the other shops of its block (other-shop check).
 
-In a normal web browser the app runs in **demo mode** with made-up data, because browsers block requests to the portal. Use the Android app for real data.
+In a normal web browser the app runs in **demo mode** with made-up data, because browsers block requests to the portal. Use the Android app for real data. Entering `DEMO` as the FPS ID shows the same made-up data inside the Android app (for Google Play reviewers).
 
 ## Run it
 
-Requires Node.js 20+.
+Requires Node.js 22+.
 
 ```bash
 npm ci
@@ -46,17 +46,30 @@ npm run build && npm run e2e      # browser smoke test
 
 ### Build the Android app
 
-Requires Java 21 and the Android SDK (or Android Studio).
+Capacitor 8, target Android 16 (API 36), works on Android 7 and newer.
+Requires **Java 21** (`JAVA_HOME` pointing to it) and the Android SDK (`ANDROID_HOME`, or `sdk.dir` in `android/local.properties`).
 
 ```bash
-npm run cap:sync     # builds the web app into out/ and copies it into android/
-```
-
-```bash
-cd android && ./gradlew assembleDebug
+npm run android:apk      # web build + copy into android/ + debug APK
 ```
 
 The APK is at `android/app/build/outputs/apk/debug/app-debug.apk`. Every push also builds it in GitHub Actions (download it from the run's **Artifacts**).
+
+### Signed release for Google Play (.aab)
+
+1. Create your upload key once (Step 3 of `docs/PLAY_STORE_GUIDE.md`). Keep it outside this folder.
+2. Copy `android/keystore.properties.example` to `android/keystore.properties` and fill in the path and passwords. Git ignores this file; never commit it or the key.
+   Or set `DEALERHISAB_KEYSTORE`, `DEALERHISAB_KEYSTORE_PASSWORD`, `DEALERHISAB_KEY_ALIAS` and `DEALERHISAB_KEY_PASSWORD` instead.
+3. Raise `versionCode` in `android/app/build.gradle` for every upload.
+4. Build:
+
+```bash
+npm run android:aab
+```
+
+The file is `android/app/build/outputs/bundle/release/app-release.aab`. Without signing details it is built unsigned (a warning is shown) and Play rejects it.
+
+Store text and answers are in `docs/store-listing.md`, the privacy policy in `docs/privacy.html`, pictures in `docs/store/` (`npm run images` draws them and the app icon again).
 
 ## Project layout
 

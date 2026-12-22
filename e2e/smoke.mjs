@@ -1,25 +1,8 @@
 // Browser smoke test of the built app (demo mode). Run: npm run build && npm run e2e
-import { createServer } from "node:http"
-import { readFile, stat } from "node:fs/promises"
-import { extname, join } from "node:path"
-import { createRequire } from "node:module"
-import { fileURLToPath } from "node:url"
-// require() so a globally installed playwright (NODE_PATH) also works
-const { chromium } = createRequire(import.meta.url)("playwright")
+import { chromium } from "playwright"
+import { serveOut } from "./serve.mjs"
 
-const ROOT = fileURLToPath(new URL("../out/", import.meta.url))
-const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain" }
-
-const server = createServer(async (req, res) => {
-  let p = join(ROOT, decodeURIComponent(new URL(req.url, "http://x").pathname))
-  try { if ((await stat(p)).isDirectory()) p = join(p, "index.html") } catch { p = join(ROOT, "404.html") }
-  try {
-    res.writeHead(200, { "content-type": TYPES[extname(p)] ?? "application/octet-stream" })
-    res.end(await readFile(p))
-  } catch { res.writeHead(404); res.end() }
-}).listen(0)
-const base = `http://localhost:${server.address().port}`
-
+const { base, server } = await serveOut()
 const fail = (m) => { console.error("FAIL:", m); process.exitCode = 1 }
 const browser = await chromium.launch()
 try {
@@ -28,6 +11,13 @@ try {
   page.on("pageerror", e => errors.push(e.message))
 
   await page.goto(base + "/")
+  // First launch: the "not a government app" notice, shown once
+  await page.getByRole("dialog").getByText(/Not affiliated with the Government of Bihar|बिहार सरकार से संबद्ध नहीं/).waitFor()
+  await page.getByRole("dialog").getByRole("button", { name: "OK" }).click()
+  await page.reload()
+  await page.locator("input").waitFor()
+  await page.waitForTimeout(500)
+  if (await page.getByRole("dialog").count()) fail("the first-launch notice came back")
   await page.fill("input", "122300000001")
   await page.keyboard.press("Enter")
   await page.waitForURL(/dashboard\/\?fps=122300000001/, { timeout: 30_000 })
@@ -63,6 +53,15 @@ try {
   await page.goto(base + "/settings/?fps=122300000001")
   await page.getByText(/Only on this phone|Sirf is phone par/).first().waitFor()
   await page.getByText("DEMO DEALER").first().waitFor()
+
+  // Typing DEMO opens the made-up shop
+  await page.goto(base + "/")
+  await page.fill("input", "")
+  await page.locator("input").pressSequentially("demo")
+  await page.keyboard.press("Enter")
+  await page.waitForURL(/dashboard\/\?fps=DEMO/, { timeout: 30_000 })
+  await page.getByText("DEMO DEALER").first().waitFor({ timeout: 60_000 })
+  await page.getByText(/made-up shop/).waitFor()
 
   if (errors.length) fail("page errors: " + errors.join("; "))
   else console.log("smoke test passed")

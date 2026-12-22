@@ -6,9 +6,10 @@ from the public Bihar ePoS portal and keeps everything **on the phone**.
 ## Stack
 
 - Next.js 14 App Router, **static export** (`out/`), routes use query strings (`/dashboard/?fps=&m=&y=`).
-- Capacitor 6 Android shell (`android/`); portal requests go through CapacitorHttp.
+- Capacitor 8 Android shell (Node 22, Java 21, target API 36) (`android/`); portal requests go through CapacitorHttp.
 - IndexedDB via `idb` (`lib/store.ts`, DB version 3 — add a migration when changing stores).
 - In a normal browser the app uses made-up demo data (`lib/demo.ts`); real data only inside the Android app.
+  FPS ID `DEMO` shows demo data inside the app too.
 
 ## Commands
 

@@ -13,6 +13,11 @@ coverage/
 .DS_Store
 __MACOSX/
 
+# signing keys
+*.jks
+*.keystore
+keystore.properties
+
 # captures (may contain personal data)
 *.har
 

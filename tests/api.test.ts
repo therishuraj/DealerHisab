@@ -9,6 +9,13 @@ import * as plan from "@/lib/plan"
 import { _resetScan, startScan } from "@/lib/scan"
 import { rcDetailsReply } from "./fixtures/epos"
 
+// Stands in for the Android side, so a test can act as the real app without any network.
+const phone = vi.hoisted(() => ({ native: false, http: vi.fn() }))
+vi.mock("@capacitor/core", () => ({
+  Capacitor: { isNativePlatform: () => phone.native },
+  CapacitorHttp: { post: phone.http, get: phone.http },
+}))
+
 const FPS = "122300000001"
 const now = new Date()
 const M = now.getMonth() + 1, Y = now.getFullYear()
@@ -267,6 +274,22 @@ describe("on-phone api", () => {
     const after = await api.fetchPendingList(FPS, M, Y)
     expect(after.elsewhere.length).toBe(r.found)
     expect(after.pending.length).toBe(before - r.found)
+  }, 20_000)
+
+  it("DEMO shop: made-up data even inside the Android app, never the real portal", async () => {
+    setPortalForTests(null)
+    phone.native = true
+    phone.http.mockRejectedValue(new Error("real portal was called"))
+    try {
+      expect(await api.discoverDealer("DEMO")).toMatchObject({ fps_id: "DEMO", del_name: "DEMO DEALER" })
+      const list = await api.fetchPendingList("DEMO", M, Y)
+      expect(list.pending.length).toBeGreaterThan(0)
+      expect((await startScan("DEMO", M, Y)).total).toBe(12)
+      expect(phone.http).not.toHaveBeenCalled()
+      // any other shop still goes to the real portal
+      await api.discoverDealer(FPS).catch(() => null)
+      expect(phone.http).toHaveBeenCalled()
+    } finally { phone.native = false; phone.http.mockReset() }
   }, 20_000)
 
   it("saves stock and clears one shop", async () => {

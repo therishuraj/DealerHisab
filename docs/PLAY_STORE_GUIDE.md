@@ -20,17 +20,17 @@ Rough time: 1–2 days of setup, then 14 days of testing, then a few days of rev
 
 Done in the code, then you pull it from GitHub:
 
-- [ ] Upgrade Capacitor so the app targets the Android version Play currently requires
+- [x] Upgrade Capacitor so the app targets the Android version Play currently requires
       (Play rejects new apps that target Android 14 / API 34).
-- [ ] Release build setup: Play wants an **.aab** file, signed with your key (Step 3).
+- [x] Release build setup: Play wants an **.aab** file, signed with your key (Step 3).
       The key and password are read from a file that is never committed.
-- [ ] Real app icon (replaces the default Capacitor icon).
-- [ ] "Not a government app" note inside the app (Settings / About) with the ePoS website as data source.
-- [ ] A **demo FPS ID** so Google's reviewers can try the app without real dealer data (see Step 6, App access).
-- [ ] Privacy policy page, hosted free on GitHub Pages from your repo.
-- [ ] Store pictures: 512×512 icon, 1024×500 feature graphic, phone screenshots.
-- [ ] Store text in Hindi and English (Step 5).
-- [ ] Ready answers for the Data safety form and content rating (Step 6).
+- [x] Real app icon (replaces the default Capacitor icon).
+- [x] "Not a government app" note inside the app (Settings / About) with the ePoS website as data source.
+- [x] A **demo FPS ID** so Google's reviewers can try the app without real dealer data (see Step 6, App access).
+- [x] Privacy policy page (`docs/privacy.html`). You: fill in the contact email and turn on GitHub Pages.
+- [x] Store pictures: 512×512 icon, 1024×500 feature graphic, phone screenshots.
+- [x] Store text in Hindi and English (Step 5).
+- [x] Ready answers for the Data safety form and content rating (Step 6).
 
 ## Step 3 — Create your signing key (You, once, on your computer)
 
@@ -56,15 +56,11 @@ npm ci
 ```
 
 ```bash
-npm run build && npx cap sync android
-```
-
-```bash
-cd android && ./gradlew bundleRelease
+npm run android:aab
 ```
 
 The file to upload is `android/app/build/outputs/bundle/release/app-release.aab`.
-(Exact signing setup instructions will be in the README after Step 2.)
+(Needs Node 22 and Java 21. Signing setup is in the README, "Signed release for Google Play".)
 
 ## Step 5 — Create the app in Play Console (You)
 
@@ -89,7 +85,7 @@ Play Console → Policy → App content. Each section must be finished:
 | Content rating | Fill the questionnaire: utility/business app, no violence etc. → "Everyone/3+" |
 | Target audience | 18 and over |
 | News app | No |
-| Data safety | Data is fetched from the ePoS portal and stored **only on the phone**; nothing sent to our servers; phone numbers typed by the dealer stay on the phone. I'll give the exact ticks. |
+| Data safety | Exact ticks are in `docs/store-listing.md`. The FPS ID and card number are sent to the ePoS portal, so they are declared; nothing is sent to our servers. |
 | Government apps | Declare it is **not** from or affiliated with any government, and give the ePoS website as data source |
 | Financial features | None |
 

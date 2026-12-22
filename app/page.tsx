@@ -9,7 +9,8 @@ import { discoverDealer } from "@/lib/api"
 import { log } from "@/lib/log"
 import { dashboardUrl } from "@/lib/useFpsId"
 import { mName } from "@/lib/i18n"
-import { prevMonth } from "@/lib/logic"
+import { useL } from "@/lib/tr"
+import { cleanFpsId, DEMO_FPS, isDemoFps, prevMonth } from "@/lib/logic"
 
 type DiscoveryState = "idle" | "discovering" | "found" | "not_found" | "error"
 
@@ -30,8 +31,15 @@ function saveRecentFps(fps_id: string, name?: string, dist?: string) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(recent.slice(0, 5)))
 }
 
+/** While typing: digits, or the letters of DEMO. */
+function typedFpsId(v: string): string {
+  const s = v.trim().toUpperCase()
+  return s && DEMO_FPS.startsWith(s) ? s : v.replace(/\D/g, "")
+}
+
 export default function Home() {
   const { lang, t, setLang } = useLang()
+  const L = useL()
   const [fpsId, setFpsId] = useState("")
   const [state, setState] = useState<DiscoveryState>("idle")
   const [error, setError] = useState("")
@@ -69,8 +77,12 @@ export default function Home() {
 
   async function handleSearch(e: React.FormEvent) {
     e.preventDefault()
-    const id = fpsId.trim()
-    if (!id || id.length < 8) {
+    await search(fpsId)
+  }
+
+  async function search(typed: string) {
+    const id = cleanFpsId(typed)
+    if (!isDemoFps(id) && id.length < 8) {
       setError(t.validFpsError)
       return
     }
@@ -195,7 +207,7 @@ export default function Home() {
                     className="nm-input"
                     type="text"
                     value={fpsId}
-                    onChange={e => setFpsId(e.target.value.replace(/\D/g, ""))}
+                    onChange={e => setFpsId(typedFpsId(e.target.value))}
                     placeholder={t.fpsIdPlaceholder}
                     maxLength={16}
                     inputMode="numeric"
@@ -225,7 +237,7 @@ export default function Home() {
                 )}
                 <button
                   type="submit"
-                  disabled={!fpsId.trim() || fpsId.length < 8}
+                  disabled={!isDemoFps(fpsId) && fpsId.length < 8}
                   className="nm-btn-primary"
                   style={{ padding: "13px", fontSize: "15px" }}
                 >
@@ -236,6 +248,11 @@ export default function Home() {
               <p style={{ fontSize: "11px", color: "var(--nm-text-faint)", textAlign: "center", marginTop: "10px" }}>
                 {t.firstTimeFull}
               </p>
+              {/* The number keypad has no letters, so DEMO can also be opened with one tap. */}
+              <button onClick={() => { setFpsId(DEMO_FPS); void search(DEMO_FPS) }}
+                style={{ display: "block", margin: "10px auto 0", fontSize: "12px", fontWeight: 600, color: "var(--nm-green)", background: "none", border: "none", textDecoration: "underline", cursor: "pointer" }}>
+                {L("Try with demo data (DEMO)", "डेमो डेटा से देखें (DEMO)", "Demo data se dekhein (DEMO)")}
+              </button>
             </>
           ) : (
             /* Discovery progress */

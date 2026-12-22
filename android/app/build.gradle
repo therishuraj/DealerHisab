@@ -1,8 +1,22 @@
 apply plugin: 'com.android.application'
 
+// Release signing: from android/keystore.properties (never committed), or from
+// environment variables. Without them the release file is built unsigned.
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+def signingValue = { String prop, String env -> keystoreProps.getProperty(prop) ?: System.getenv(env) }
+def releaseStoreFile = signingValue('storeFile', 'DEALERHISAB_KEYSTORE')
+def releaseStorePassword = signingValue('storePassword', 'DEALERHISAB_KEYSTORE_PASSWORD')
+def releaseKeyAlias = signingValue('keyAlias', 'DEALERHISAB_KEY_ALIAS')
+def releaseKeyPassword = signingValue('keyPassword', 'DEALERHISAB_KEY_PASSWORD') ?: releaseStorePassword
+def canSign = releaseStoreFile && releaseStorePassword && releaseKeyAlias
+
 android {
-    namespace "in.dealerhisab.app"
-    compileSdk rootProject.ext.compileSdkVersion
+    namespace = "in.dealerhisab.app"
+    compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
         applicationId "in.dealerhisab.app"
         minSdkVersion rootProject.ext.minSdkVersion
@@ -13,11 +27,26 @@ android {
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
-            ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
+        }
+    }
+    signingConfigs {
+        if (canSign) {
+            release {
+                storeFile rootProject.file(releaseStoreFile)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+            }
         }
     }
     buildTypes {
         release {
+            if (canSign) {
+                signingConfig signingConfigs.release
+            } else {
+                logger.warn('No signing details (android/keystore.properties): release builds will be UNSIGNED.')
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

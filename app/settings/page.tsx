@@ -8,8 +8,10 @@ import { useDark } from "@/lib/DarkModeContext"
 import { LANG_LABELS, Lang, mName } from "@/lib/i18n"
 import { useL } from "@/lib/tr"
 import { useFpsId, dashboardUrl } from "@/lib/useFpsId"
-import { getBaakiBase, setBaakiBase, getPageSize, setPageSize } from "@/lib/prefs"
+import { getBaakiBase, setBaakiBase, getPageSize, saveLastRoute, setPageSize } from "@/lib/prefs"
 import TopBar from "@/components/TopBar"
+import { NotGovernment } from "@/components/FirstRunNotice"
+import { isDemoFps } from "@/lib/logic"
 import type { BaakiBase, Dealer } from "@/lib/types"
 import { cacheStats, checkPortal, clearAll, clearShop, fetchDealer, isNative, refreshMonth } from "@/lib/api"
 
@@ -37,9 +39,9 @@ function Settings() {
     setBase(getBaakiBase())
     setSize(getPageSize())
     setNative(isNative())
-    checkPortal().then(setPortalOnline)
     cacheStats().then(setDbStats).catch(() => setDbStats(null))
   }, [])
+  useEffect(() => { if (!isDemoFps(fps)) checkPortal().then(setPortalOnline) }, [fps])
   useEffect(() => {
     if (fps) fetchDealer(fps).then(setDealer).catch(() => setDealer(null))
   }, [fps])
@@ -72,6 +74,7 @@ function Settings() {
     try {
       await clearAll()
       localStorage.removeItem("dealerhisab_recent_fps")
+      saveLastRoute("/", "")   // the last screen holds the FPS ID
       setMsg(L("✅ All data cleared", "✅ सब हटाया गया", "✅ Sab clear ho gaya"))
       setDbStats({ shops: 0, transactions: 0 })
     } catch {
@@ -173,7 +176,9 @@ function Settings() {
 
         <div className="nm-flat" style={{ padding: "12px 14px", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <span style={{ fontSize: "12px", color: "var(--nm-text-muted)" }}>🌐 ePoS</span>
-          {!native
+          {isDemoFps(fps)
+            ? <span className="nm-badge-orange">● Demo</span>
+            : !native
             ? <span className="nm-badge-orange">● Demo (browser)</span>
             : portalOnline === null
             ? <span style={{ fontSize: "11px", color: "var(--nm-text-faint)" }}>…</span>
@@ -183,8 +188,8 @@ function Settings() {
         <div className="nm-raised" style={section}>
           <p style={label}>ℹ {L("About", "बारे में", "Baare mein")}</p>
           <Line k={L("Version", "संस्करण", "Version")} v="0.2.0" />
-          <Line k={L("Data source", "डेटा स्रोत", "Data source")} v="epos.bihar.gov.in" />
           <Line k={L("Data stored", "डेटा कहाँ है", "Data kahan hai")} v={L("Only on this phone", "सिर्फ इस फ़ोन पर", "Sirf is phone par")} />
+          <NotGovernment />
         </div>
 
         <div className="nm-flat" style={{ padding: "12px 14px", fontSize: "11px", color: "var(--nm-text-faint)", lineHeight: 1.6 }}>⚠ {t.footerDisclaimer}</div>

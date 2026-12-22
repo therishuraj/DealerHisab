@@ -6,6 +6,7 @@
 import { Capacitor, CapacitorHttp } from "@capacitor/core"
 import { makeDemoPortal } from "./demo"
 import { log } from "./log"
+import { isDemoFps } from "./logic"
 
 export const PORTAL_BASE = "https://epos.bihar.gov.in/Epos_Spring"
 export const APP_USER_AGENT = "DealerHisab/0.2 (Android app for FPS dealers)"
@@ -108,9 +109,10 @@ let override: Portal | null = null
 /** For tests. */
 export function setPortalForTests(p: Portal | null) { override = p }
 
-/** `fps` only matters for the demo portal (browser preview). */
+/** `fps` picks the demo portal for the DEMO shop, and matters in the browser preview. */
 export function portal(fps = ""): Portal {
   if (override) return override
+  if (isDemoFps(fps)) return makeDemoPortal(fps)
   if (isNative()) return nativePortal
   log.info("portal", "Browser preview: using demo data instead of the real portal")
   return makeDemoPortal(fps)

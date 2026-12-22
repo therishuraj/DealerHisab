@@ -1,8 +1,9 @@
 // Made-up portal replies for the browser preview and tests. A web browser can't
 // call the real portal (it blocks cross-site requests), so outside the Android
-// app every shop shows this demo data. All names and numbers are fake, and the
+// app every shop shows this demo data. Inside the app only the FPS ID "DEMO" does. All names and numbers are fake, and the
 // demo never returns mobile numbers (so nothing can dial a real person).
 // Reply shapes follow the real ePoS replies.
+import { isDemoFps } from "./logic"
 import type { Portal } from "./portal"
 
 function hash(s: string): number {
@@ -21,6 +22,9 @@ function rng(seed: number) {
   }
 }
 
+/** Digits used to make card and neighbour numbers; DEMO gets 000…, which no real shop has. */
+const digits = (fps: string) => (isDemoFps(fps) ? "000000000000" : fps)
+
 const p2 = (n: number) => String(n).padStart(2, "0")
 const BLOCKS = 6
 const blockOf = (fps: string) => String(hash(fps) % BLOCKS + 1).padStart(5, "0")
@@ -31,7 +35,7 @@ function cards(fps: string): DemoCard[] {
   const r = rng(hash(fps))
   const total = 120 + Math.floor(r() * 120)
   return Array.from({ length: total }, (_, i) => ({
-    rc: `9${fps.slice(1, 4)}${String(hash(fps) % 1000).padStart(3, "0")}${String(i + 1).padStart(5, "0")}`,
+    rc: `9${digits(fps).slice(1, 4)}${String(hash(fps) % 1000).padStart(3, "0")}${String(i + 1).padStart(5, "0")}`,
     scheme: r() < 0.2 ? "AAY" : "PHH",
     members: 1 + Math.floor(r() * 6),
   }))
@@ -79,13 +83,13 @@ function month(fps: string, y: number, m: number): { txns: DemoTxn[]; left: Map<
   // a few visitors from other shops (portability)
   for (let i = 0; i < 3; i++) {
     const visitor = { rc: `8${String(Math.floor(r() * 1e10)).padStart(10, "0")}`, scheme: "PHH" }
-    txns.push({ ...base(visitor, `${fps.slice(0, 7)}${String(Math.floor(r() * 99999)).padStart(5, "0")}`), date: `${y}-${p2(m)}-${p2(day())}`, time: time(), wheat: 4, rice: 6, seq: seq++ })
+    txns.push({ ...base(visitor, `${digits(fps).slice(0, 7)}${String(Math.floor(r() * 99999)).padStart(5, "0")}`), date: `${y}-${p2(m)}-${p2(day())}`, time: time(), wheat: 4, rice: 6, seq: seq++ })
   }
   return { txns, left }
 }
 
 /** Other shops in the same demo block. */
-const neighbours = (fps: string) => Array.from({ length: 12 }, (_, i) => `${fps.slice(0, 7)}${String(90001 + i)}`)
+const neighbours = (fps: string) => Array.from({ length: 12 }, (_, i) => `${digits(fps).slice(0, 7)}${String(90001 + i)}`)
 
 /**
  * A neighbour's month: its own cards, plus some of the searched shop's cards
@@ -236,7 +240,7 @@ export const makeDemoPortal = (searchedFps = ""): Portal => ({
 function demoFpsInBlock(searchedFps: string, afsoCode: string, date: string) {
   if (blockOf(searchedFps) !== afsoCode) return { data: [] }
   const row = (fps: string, name: string) => ({
-    fps_id: fps, del_name: name, dist_code: searchedFps.slice(1, 4),
+    fps_id: fps, del_name: name, dist_code: digits(searchedFps).slice(1, 4),
     dist_name: "Demo District", afso_code: afsoCode, afso_name_en: `Demo Block ${Number(afsoCode)}`,
     ...summary(fps, date, searchedFps),
   })
