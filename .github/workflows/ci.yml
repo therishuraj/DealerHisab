@@ -23,7 +23,6 @@ jobs:
           NEXT_TELEMETRY_DISABLED: 1
       - name: Browser smoke test (demo mode)
         run: |
-          npm i --no-save playwright@1.49.1
           npx playwright install --with-deps chromium
           npm run e2e
 

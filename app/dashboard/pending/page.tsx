@@ -5,11 +5,11 @@ import { useFpsId, useMonthParam, dashboardUrl } from "@/lib/useFpsId"
 import type { Dealer, MasterStatus, PendingList } from "@/lib/types"
 import BaakiList from "@/components/BaakiList"
 import MonthPicker from "@/components/MonthPicker"
+import ScanButton from "@/components/ScanButton"
 import TopBar from "@/components/TopBar"
 import { prevMonth } from "@/lib/logic"
 import { baseMonths } from "@/lib/prefs"
 import { log } from "@/lib/log"
-import { startScan } from "@/lib/scan"
 import { useLang } from "@/lib/LanguageContext"
 import { mName } from "@/lib/i18n"
 import { useL } from "@/lib/tr"
@@ -38,7 +38,7 @@ export default function PendingPage() {
   useEffect(() => {
     setPending(null)
     fetchPendingList(fps_id, month, year)
-      .then(p => { setPending(p); void startScan(fps_id, month, year) })
+      .then(setPending)
       .catch(e => log.error("pending", "Could not load Baaki summary", e))
   }, [fps_id, month, year, masterStatus?.total, masterStatus?.uploaded_at, tick])
 
@@ -118,6 +118,7 @@ export default function PendingPage() {
         {uploadMsg && <p style={{ fontSize: "12px", paddingLeft: "4px" }}>{uploadMsg}</p>}
 
         <div className="nm-raised" style={{ padding: "14px" }}>
+          <ScanButton fps={fps_id} month={month} year={year} disabled={!pending?.list_available} />
           <BaakiList fps_id={fps_id} month={month} year={year} shop={shop} onChanged={() => setTick(x => x + 1)}
             reloadKey={`${masterStatus?.total}|${masterStatus?.uploaded_at}`} />
         </div>

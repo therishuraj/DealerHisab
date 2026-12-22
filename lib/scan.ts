@@ -1,6 +1,6 @@
 // The other-shop check. A Baaki card may have taken ration at another dealer
-// (portability). This reads the transaction lists of the other shops in the
-// same block, in the background, 2 at a time, and saves only the matches:
+// (portability). When the dealer presses the button on the Baaki screen, this
+// reads the transaction lists of the other shops in the same block, 2 at a time, and saves only the matches:
 // RC, other shop, date, kg. Other dealers' data is not kept.
 //
 // Shops whose cards come to this shop are read first (portability mostly goes
@@ -12,6 +12,7 @@
 import { askDate, ensureTx, fetchDealer, fetchPendingList } from "./api"
 import { groupByCard, neighboursFirst, parseRc, parseShopCounts, prevMonth } from "./logic"
 import { log } from "./log"
+import { isPaid } from "./plan"
 import { portal } from "./portal"
 import { store, type ScanState } from "./store"
 import type { TxRow } from "./types"
@@ -32,7 +33,6 @@ const WORKERS = 2
 type Listener = (p: ScanProgress) => void
 const listeners = new Set<Listener>()
 let current: { key: string; progress: ScanProgress; cancelled: boolean; promise: Promise<ScanProgress> } | null = null
-const ranThisSession = new Set<string>()
 
 export function subscribeScan(fn: Listener): () => void {
   listeners.add(fn)
@@ -49,17 +49,17 @@ export async function lastScan(fps: string, m: number, y: number): Promise<ScanS
 }
 
 /**
- * Start the check for a shop and month (once per app session unless `force`).
+ * Start the check for a shop and month (only from the button; a paid feature).
+ * Pressing again while it runs returns the running check.
  * Starting another shop/month stops the one running.
  */
-export function startScan(fps: string, month: number, year: number, force = false): Promise<ScanProgress> {
+export function startScan(fps: string, month: number, year: number): Promise<ScanProgress> {
+  if (!isPaid()) {
+    return Promise.resolve({ fps, month, year, running: false, done: 0, total: 0, found: 0, finished_at: null })
+  }
   const key = keyOf(fps, month, year)
   if (current && current.key === key) return current.promise
   if (current) current.cancelled = true
-  if (!force && ranThisSession.has(key)) {
-    return Promise.resolve({ fps, month, year, running: false, done: 0, total: 0, found: 0, finished_at: null })
-  }
-  ranThisSession.add(key)
   const job = {
     key, cancelled: false,
     progress: { fps, month, year, running: true, done: 0, total: 0, found: 0, finished_at: null } as ScanProgress,
@@ -71,7 +71,7 @@ export function startScan(fps: string, month: number, year: number, force = fals
 }
 
 /** For tests. */
-export function _resetScan() { current = null; ranThisSession.clear(); listeners.clear() }
+export function _resetScan() { current = null; listeners.clear() }
 
 async function run(job: { key: string; progress: ScanProgress; cancelled: boolean }): Promise<ScanProgress> {
   const p = job.progress
@@ -137,7 +137,6 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
     return finish(job, st.finished_at)
   } catch (e) {
     log.warn("scan", `Other-shop check for ${fps} ${month}/${year} stopped`, e)
-    ranThisSession.delete(job.key)   // try again next time
     p.running = false
     p.error = e instanceof Error ? e.message : String(e)
     emit(p)

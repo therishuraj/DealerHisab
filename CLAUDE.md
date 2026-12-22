@@ -1,0 +1,51 @@
+# DealerHisab — notes for Claude
+
+Android app for Bihar ration-shop (FPS) dealers. It reads the dealer's ePoS data
+from the public Bihar ePoS portal and keeps everything **on the phone**.
+
+## Stack
+
+- Next.js 14 App Router, **static export** (`out/`), routes use query strings (`/dashboard/?fps=&m=&y=`).
+- Capacitor 6 Android shell (`android/`); portal requests go through CapacitorHttp.
+- IndexedDB via `idb` (`lib/store.ts`, DB version 3 — add a migration when changing stores).
+- In a normal browser the app uses made-up demo data (`lib/demo.ts`); real data only inside the Android app.
+
+## Commands
+
+```bash
+npm run dev         # browser preview with demo data, http://localhost:3001
+npm run typecheck
+npm run lint
+npm test            # vitest (fake-indexeddb)
+npm run e2e         # Playwright smoke test against out/ (run `npm run build` first)
+npm run cap:sync    # build + copy into android/
+cd android && ./gradlew assembleDebug   # needs Android SDK (ANDROID_HOME)
+```
+
+Run typecheck, lint, tests and e2e before calling a change done.
+
+## Code map
+
+- `lib/portal.ts` — request queue: 2 at a time, 300 ms between starts, backs off when the portal is slow.
+- `lib/api.ts` — everything the screens call (stats, Mila, Baaki, RC details, stock register).
+- `lib/scan.ts` — "Dusri dukaan se liya" check of the other shops in the block, started only by the Baaki button
+  (neighbour shops first; only shops whose portability count went up).
+- `lib/logic.ts` — pure parsing/calculation functions (unit-tested in `tests/logic.test.ts`).
+- `docs/portal_api.md` — the ePoS endpoints and reply formats.
+- `docs/PLAY_STORE_GUIDE.md` — publishing plan.
+
+## Rules (do not break)
+
+- **Never solve or bypass the portal captcha automatically.** The dealer types it.
+- Honest User-Agent (`DealerHisab/x.y (Android app for FPS dealers)`); no fake Origin/Referer headers.
+- Don't raise request speed beyond 2 at a time without the owner's decision; the portal is a government server.
+- Data stays on the phone. The other-shop scan saves only matches (RC, shop, date, kg), never other dealers' lists.
+- `.har` captures contain real people's data: never commit them; tests use made-up fixtures only.
+- Call / WhatsApp buttons are for **one person at a time** — no bulk sending, no loops.
+- The app is **not** a government app and must not look like one.
+- Keystores (`*.jks`, `*.keystore`) and signing passwords never go in the repo.
+- UI text comes in English / Hindi / Hinglish via `useL` (`lib/tr.ts`).
+
+## Planned later
+
+Login/signup, WhatsApp Business API (paid), IVR calls (paid), Play Store release (see guide).

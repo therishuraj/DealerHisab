@@ -14,7 +14,7 @@ import { useLang } from "@/lib/LanguageContext"
 import { mName } from "@/lib/i18n"
 import { useL } from "@/lib/tr"
 import { log } from "@/lib/log"
-import { startScan, subscribeScan } from "@/lib/scan"
+import { subscribeScan } from "@/lib/scan"
 import { useFpsId, useMonthParam, dashboardUrl } from "@/lib/useFpsId"
 import type { Dealer, Stats, SchemeSplit, StockRegister, TrendPoint } from "@/lib/types"
 import {
@@ -60,8 +60,6 @@ export default function DashboardPage() {
       setStats(await fetchStats(fps_id, month, year))
       // Older months for the trend chart come from saved copies (or are fetched once).
       fetchTrends(fps_id, 6, month, year).then(tr => setTrends(tr.trends || [])).catch(() => {})
-      // Then check the other shops of the block in the background.
-      void startScan(fps_id, month, year)
     } catch (e) {
       setError(e instanceof PortalDownError ? "down" : e instanceof Error ? e.message : "Something went wrong")
       setLoading(false)
@@ -86,7 +84,6 @@ export default function DashboardPage() {
     await load()
     setReloadKey(k => k + 1)
     setRefreshing(false)
-    void startScan(fps_id, month, year, true)
   }
 
   function changeMonth(m: number, y: number) {

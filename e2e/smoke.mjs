@@ -3,10 +3,11 @@ import { createServer } from "node:http"
 import { readFile, stat } from "node:fs/promises"
 import { extname, join } from "node:path"
 import { createRequire } from "node:module"
+import { fileURLToPath } from "node:url"
 // require() so a globally installed playwright (NODE_PATH) also works
 const { chromium } = createRequire(import.meta.url)("playwright")
 
-const ROOT = new URL("../out/", import.meta.url).pathname
+const ROOT = fileURLToPath(new URL("../out/", import.meta.url))
 const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".txt": "text/plain" }
 
 const server = createServer(async (req, res) => {
@@ -48,6 +49,16 @@ try {
 
   await page.goto(base + "/dashboard/pending/?fps=122300000001")
   await page.getByText(/Bilkul nahi aaye|Did not come/).first().waitFor({ timeout: 60_000 })
+
+  // The other-shop check must not start by itself, only from the button
+  const scanLine = page.getByText(/Checking other shops|Block ki dusri dukaan|Other shops in the block checked/)
+  const scanButton = page.getByRole("button", { name: /Dusri dukaan check karein|Check other shops/ })
+  await scanButton.waitFor()
+  await page.waitForTimeout(3000)
+  if (await scanLine.count()) fail("the other-shop check started without the button")
+  await scanButton.click()
+  await page.getByText(/Checking other shops|check ho rahi hain/).first().waitFor({ timeout: 10_000 })
+  await page.getByText(/Other shops in the block checked|check ho gayi/).first().waitFor({ timeout: 60_000 })
 
   await page.goto(base + "/settings/?fps=122300000001")
   await page.getByText(/Only on this phone|Sirf is phone par/).first().waitFor()

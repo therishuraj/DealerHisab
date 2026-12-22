@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { IDBFactory } from "fake-indexeddb"
 import * as api from "@/lib/api"
 import { makeDemoPortal, demoCaptchaAnswer } from "@/lib/demo"
 import { APP_USER_AGENT, setPortalForTests, type Portal } from "@/lib/portal"
 import { setBaakiBase } from "@/lib/prefs"
 import { _resetForTests, store } from "@/lib/store"
+import * as plan from "@/lib/plan"
 import { _resetScan, startScan } from "@/lib/scan"
 import { rcDetailsReply } from "./fixtures/epos"
 
@@ -215,11 +216,22 @@ describe("on-phone api", () => {
     calls.length = 0
     counts = { ...counts, S2: 8 }
     otherRows.S2 = [tx("Z", ymd(Y, M, 4)), tx("3", ymd(Y, M, 9))]
-    const r2 = await startScan(FPS, M, Y, true)
+    const r2 = await startScan(FPS, M, Y)
     expect(calls.filter(c => c !== FPS)).toEqual(["S2"])
     expect(r2.found).toBe(1)
     list = await api.fetchPendingList(FPS, M, Y)
     expect(list.pending.map(x => x.rc_number)).toEqual(["4"])
+  })
+
+  it("other-shop check: does nothing when the paid flag is off", async () => {
+    const { p, calls } = fakePortal(() => [tx("1", ymd(Y, M, 2))])
+    setPortalForTests(p)
+    const flag = vi.spyOn(plan, "isPaid").mockReturnValue(false)
+    try {
+      expect(await startScan(FPS, M, Y)).toMatchObject({ running: false, total: 0, found: 0, finished_at: null })
+      expect(calls).toEqual([])
+    } finally { flag.mockRestore() }
+    expect(plan.isPaid()).toBe(true)
   })
 
   it("manual mark: one card to 'other shop', undo, and RC details overrule it", async () => {

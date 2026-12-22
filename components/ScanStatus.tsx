@@ -1,5 +1,5 @@
 "use client"
-// One line showing the background other-shop check: "Checking other shops 34/120 · 5 found".
+// One line showing the other-shop check: "Checking other shops 34/120 · 5 found".
 import { useEffect, useRef, useState } from "react"
 import { lastScan, subscribeScan, type ScanProgress } from "@/lib/scan"
 import { useL } from "@/lib/tr"
@@ -37,7 +37,7 @@ export default function ScanStatus({ fps, month, year, onFound }: { fps: string;
       </div>
     )
   }
-  if (p?.error) return <p style={style}>⚠ {L("Other-shop check stopped; it will continue next time.", "दूसरी दुकान की जाँच रुकी; अगली बार आगे चलेगी।", "Dusri dukaan ki check ruki; agli baar aage chalegi.")}</p>
+  if (p?.error) return <p style={style}>⚠ {L("Other-shop check stopped; press the button to continue.", "दूसरी दुकान की जाँच रुकी; आगे चलाने के लिए बटन दबाएँ।", "Dusri dukaan ki check ruki; aage chalane ke liye button dabayein.")}</p>
   if (last) return <p style={style}>✓ {L("Other shops in the block checked", "ब्लॉक की दूसरी दुकानें जाँची गईं", "Block ki dusri dukaan check ho gayi")}: {new Date(last).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
   return null
 }
