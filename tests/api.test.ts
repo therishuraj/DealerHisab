@@ -8,6 +8,7 @@ import { _resetForTests, store } from "@/lib/store"
 import * as plan from "@/lib/plan"
 import { _resetScan, startScan } from "@/lib/scan"
 import { rcDetailsReply } from "./fixtures/epos"
+import { readRcFile } from "@/lib/rcfile"
 
 // Stands in for the Android side, so a test can act as the real app without any network.
 const phone = vi.hoisted(() => ({ native: false, http: vi.fn() }))
@@ -83,6 +84,59 @@ describe("on-phone api", () => {
     setPortalForTests(p)
     await api.ensureTx(FPS, M, Y)
     expect(dates).toEqual([ymd(Y, M, now.getDate())])
+  })
+
+  describe("ePoS's block and shop lists are some days old", () => {
+    // As seen on 25 Dec 2026: transactions are live, the lists only go up to 23 Dec.
+    const BLOCK = "00002"
+    function latePortal(ready = "2026-12-23") {
+      const asked: string[] = []
+      const p: Portal = {
+        async post(path, body) {
+          const b = body as Record<string, string>
+          asked.push(`${path.split("/").pop()} ${b.date}${b.fpsId && b.fpsId !== FPS ? " " + b.fpsId : ""}`)
+          const late = b.date > ready
+          if (path.endsWith("/office")) return late ? { message: "No data available", status: 204 } : { data: [{ afso_code: BLOCK }] }
+          if (path.endsWith("/fps")) return { data: [
+            { fps_id: FPS, del_name: "DEMO DEALER", total_cards: 10, avail_cards: late ? 0 : 2, avail_trans: late ? 0 : 2, avail_port_cards: 0, avail_port_trans: 0 },
+            { fps_id: "S1", avail_trans: late ? 0 : 4, avail_port_trans: late ? 0 : 1 },
+          ] }
+          if (b.fpsId === "S1") return { data: [tx("2", "2026-12-24")] }
+          return { data: b.date.startsWith("2026-12") ? [tx("1", "2026-12-05"), tx("5", "2026-12-06"), tx("6", "2026-12-25")] : ["1", "2", "3"].map(c => tx(c, "2026-11-05")) }
+        },
+        async get() { throw new Error("no") },
+      }
+      setPortalForTests(p)
+      return asked
+    }
+    beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 25, 12) }) })
+    afterEach(() => { vi.useRealTimers() })
+
+    it("still finds a new shop, and shows the last real numbers with their date", async () => {
+      const asked = latePortal()
+      expect(await api.discoverDealer(FPS)).toMatchObject({ fps_id: FPS, afso_code: BLOCK, total_cards: 10 })
+      expect(asked).toEqual(["office 2026-12-25", "office 2026-12-24", "office 2026-12-23", "fps 2026-12-23"])
+      const s = await api.fetchStats(FPS, 12, 2026)
+      expect(s).toMatchObject({ mila_cards: 3, own_collected: 2, baaki_registered: 8, portal: { avail_cards: 2, as_of: "2026-12-23" } })
+      // Refresh asks from today again, then uses the newest day with numbers
+      asked.length = 0
+      await api.refreshMonth(FPS, 12, 2026)
+      expect(asked.filter(a => a.startsWith("fps"))).toEqual(["fps 2026-12-25", "fps 2026-12-24", "fps 2026-12-23"])
+    })
+
+    it("the other-shop check does not skip every shop", async () => {
+      const asked = latePortal()
+      expect(await startScan(FPS, 12, 2026)).toMatchObject({ total: 1, done: 1, found: 1 })
+      expect(asked).toContain("Rc 2026-12-25 S1")   // transactions are still asked for today
+      expect((await api.fetchPendingList(FPS, 12, 2026)).elsewhere.map(x => x.rc_number)).toEqual(["2"])
+    })
+
+    it("finds a shop early in January, when the newest list is from December", async () => {
+      vi.setSystemTime(new Date(2027, 0, 1, 9))
+      const asked = latePortal("2026-12-30")
+      expect(await api.discoverDealer(FPS)).toMatchObject({ fps_id: FPS })
+      expect(asked).toEqual(["office 2027-01-01", "office 2026-12-31", "office 2026-12-30", "fps 2026-12-30"])
+    })
   })
 
   it("Mila counts cards, keeps every visit, and the Baaki count matches the list", async () => {
@@ -292,6 +346,78 @@ describe("on-phone api", () => {
     const list = await api.fetchPendingList(FPS, M, Y)
     expect(list).toMatchObject({ list_available: true, base_total: 2 })
     expect(list.pending.map(x => x.rc_number)).toEqual(["101000000002"])
+  })
+
+  it("uploaded RC list: Baaki works while older months have old numbers, and add / replace / remove", async () => {
+    const rc = (n: number) => `10190000000${n}`
+    const { p } = fakePortal((m, y) => (m === M && y === Y)
+      ? [tx(rc(1), ymd(y, m, 2)), tx(rc(9), ymd(y, m, 2))]
+      : [tx("10210000000000000001", ymd(y, m, 5))])
+    setPortalForTests(p)
+    const upload = async (n: number[], mode: "add" | "replace") => api.saveRcList(FPS, await readRcFile(new Blob([n.map(rc).join("\n")])), mode)
+    const pending = async () => (await api.fetchPendingList(FPS, M, Y)).pending.map(x => x.rc_number)
+
+    expect(await upload([1, 2, 3], "add")).toMatchObject({ added: 3, total: 3 })
+    const list = await api.fetchPendingList(FPS, M, Y)
+    expect(list).toMatchObject({ list_available: true, source: "3", old_numbers: 3, list_used: 3, base_total: 3, came: 1, distributed: 2 })
+    expect(list.pending.map(x => x.rc_number)).toEqual([rc(2), rc(3)])
+    expect(await api.fetchStats(FPS, M, Y)).toMatchObject({ list_available: true, base_total: 3, baaki: 2, list_used: 3 })
+
+    // a card that came but is missing from the list can be added; Baaki stays the same
+    expect(list.not_listed.map(x => x.rc_number)).toEqual([rc(9)])
+    await api.addToRcList(FPS, list.not_listed)
+    expect(await api.fetchPendingList(FPS, M, Y)).toMatchObject({ base_total: 4, came: 2, not_listed: [] })
+    expect(await pending()).toEqual([rc(2), rc(3)])
+
+    await upload([4], "add")
+    expect(await pending()).toEqual([rc(2), rc(3), rc(4)])
+    await upload([1, 5], "replace")
+    expect(await pending()).toEqual([rc(5)])
+    await api.removeRcList(FPS)
+    expect(await api.fetchPendingList(FPS, M, Y)).toMatchObject({ list_available: false, old_numbers: 3, not_listed: [] })
+  })
+
+  it("other-shop check with a list: also finds a regular visitor who collected at their own home shop", async () => {
+    const rc = (n: number) => `10190000000${n}`
+    const read: string[] = []
+    const p: Portal = {
+      async post(path, body) {
+        const b = body as Record<string, string>
+        if (path.endsWith("/office")) return { data: [{ afso_code: "00002" }] }
+        if (path.endsWith("/fps")) return { data: [
+          { fps_id: FPS, del_name: "DEMO DEALER", total_cards: 10, avail_trans: 1, avail_port_trans: 0 },
+          { fps_id: "HOME", avail_trans: 6, avail_port_trans: 0 },     // no portability there
+          { fps_id: "PORT", avail_trans: 6, avail_port_trans: 2 },
+          { fps_id: "SHUT", avail_trans: 0, avail_port_trans: 0 },
+        ] }
+        if (b.fpsId !== FPS) read.push(b.fpsId)
+        if (b.fpsId === "HOME") return { data: [{ ...tx(rc(3), ymd(Y, M, 3)), port_check: "Self" }, tx(rc(7), ymd(Y, M, 3))] }
+        if (b.fpsId === "PORT") return { data: [tx(rc(4), ymd(Y, M, 4))] }
+        const [y, m] = String(b.date).split("-").map(Number)
+        return { data: [1, 2].map(n => tx(rc(n), ymd(y, m, 5))) }
+      },
+      async get() { throw new Error("no") },
+    }
+    setPortalForTests(p)
+    // without a list: only shops with portability, as before
+    await store.putElsewhere(FPS, "none", M, Y, { other_fps: "", date: "", wheat: 0, rice: 0, source: "manual" })
+    await api.saveRcList(FPS, { rows: [], duplicates: 0, bad: [] }, "add")
+    await startScan(FPS, M, Y)
+    expect(read).toEqual([])                                            // nobody in Baaki: nothing to look for
+
+    await api.saveRcList(FPS, await readRcFile(new Blob([[1, 2, 3, 4, 5].map(rc).join("\n")])), "add")
+    expect(await startScan(FPS, M, Y)).toMatchObject({ total: 2, done: 2, found: 2 })
+    expect(read.sort()).toEqual(["HOME", "PORT"])
+    const list = await api.fetchPendingList(FPS, M, Y)
+    expect(list.elsewhere.map(x => [x.rc_number, x.elsewhere?.other_fps])).toEqual([[rc(3), "HOME"], [rc(4), "PORT"]])
+    expect(list.pending.map(x => x.rc_number)).toEqual([rc(5)])
+    expect(list.came + list.elsewhere.length + list.pending.length).toBe(list.base_total)
+    // other people's cards are not kept
+    expect((await store.listElsewhere(FPS, M, Y)).map(x => x.rc_number)).not.toContain(rc(7))
+    // nothing new at any shop: nothing is read again
+    read.length = 0
+    await startScan(FPS, M, Y)
+    expect(read).toEqual([])
   })
 
   it("DEMO shop: made-up data even inside the Android app, never the real portal", async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { neighboursFirst, parseShopCounts,
-  chooseRows, cleanFpsId, extractDistCode, groupByCard, hasBalance, isValidFpsId, lastDay, mergeMaster, normalizePhone,
+  chooseRows, cleanFpsId, daysBack, extractDistCode, groupByCard, hasBalance, isValidFpsId, lastDay, mergeMaster, normalizePhone,
   paginate, parseCaptcha, parseMasterCsv, parseRc, parseRcDetails, parseStockRegister, parseSummary,
   pendingFromHistory, pendingFromMaster, prevMonth, sameNumbering, timeFromTxnId, txnCount,
 } from "@/lib/logic"
@@ -12,6 +12,10 @@ const card = (rc: string, scheme = "PHH"): TxRow =>
 
 describe("months and IDs", () => {
   it("steps back across a year", () => expect(prevMonth(1, 2026)).toEqual([12, 2025]))
+  it("steps back day by day, and can stop at the 1st", () => {
+    expect(daysBack("2027-01-02", 3, false)).toEqual(["2027-01-02", "2027-01-01", "2026-12-31", "2026-12-30"])
+    expect(daysBack("2027-01-02", 3, true)).toEqual(["2027-01-02", "2027-01-01"])
+  })
   it("knows the last day of February", () => expect(lastDay(2, 2028)).toBe("2028-02-29"))
   it("reads the district from an FPS ID", () => {
     expect(extractDistCode("122300000001")).toBe("223")

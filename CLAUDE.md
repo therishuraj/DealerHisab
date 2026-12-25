@@ -30,7 +30,9 @@ Run typecheck, lint, tests and e2e before calling a change done.
 - `lib/portal.ts` — request queue: 2 at a time, 300 ms between starts, backs off when the portal is slow.
 - `lib/api.ts` — everything the screens call (stats, Mila, Baaki, RC details, stock register).
 - `lib/scan.ts` — "Dusri dukaan se liya" check of the other shops in the block, started only by the Baaki button
-  (neighbour shops first; only shops whose portability count went up).
+  (neighbour shops first; only shops whose portability count went up). With an uploaded RC list it reads every shop
+  with transactions, because regular visitors may collect at their own home shop.
+- `lib/rcfile.ts` — reads the uploaded RC list (Excel .xlsx or CSV); must never take Aadhaar or FPS ID columns for RC numbers.
 - `lib/logic.ts` — pure parsing/calculation functions (unit-tested in `tests/logic.test.ts`).
 - `docs/portal_api.md` — the ePoS endpoints and reply formats.
 - `docs/PLAY_STORE_GUIDE.md` — publishing plan.

@@ -9,6 +9,7 @@ import { prevMonth } from "@/lib/logic"
 import { baseMonths } from "@/lib/prefs"
 import { useL } from "@/lib/tr"
 import type { Stats } from "@/lib/types"
+import { shortDate } from "./CardList"
 import OldNumbers from "./OldNumbers"
 
 function Tile({ label, value, suffix = "", sub, tone = "default", onClick }: {
@@ -52,12 +53,18 @@ export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null
 
   const p = stats.portal
   const matches = p && p.avail_cards === stats.mila_cards && p.avail_trans === stats.mila_txns
+  // ePoS makes its own summary some days late; the transactions here are newer.
+  const older = p?.as_of && p.avail_trans < stats.mila_txns ? shortDate(p.as_of) : ""
   const months: string[] = []
   let [m, y] = [stats.month, stats.year]
   for (let i = 0; i < baseMonths(stats.base); i++) { [m, y] = prevMonth(m, y); months.unshift(mName(m, lang).slice(0, 3)) }
   const range = months.length > 1 ? `${months[0]}–${months[months.length - 1]}` : months[0]
-  const baseTitle = stats.base === "registered"
-    ? L("By your uploaded card list", "आपकी अपलोड की गई सूची के हिसाब से")
+  // In December 2026 the older months have old card numbers, so only the uploaded list counts.
+  const onlyList = stats.base === "registered" || (stats.list_used > 0 && stats.old_numbers >= baseMonths(stats.base))
+  const baseTitle = onlyList
+    ? L("By your uploaded RC list", "आपकी अपलोड की गई RC सूची के हिसाब से")
+    : stats.list_used
+    ? L(`By your RC list and the last ${baseMonths(stats.base)} months (${range})`, `आपकी RC सूची और पिछले ${baseMonths(stats.base)} महीने (${range}) के हिसाब से`)
     : L(`By the last ${baseMonths(stats.base)} months (${range})`, `पिछले ${baseMonths(stats.base)} महीने (${range}) के हिसाब से`)
 
   return (
@@ -80,8 +87,8 @@ export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null
       </Group>
 
       {!stats.list_available && stats.old_numbers > 0 ? <OldNumbers base={stats.base} /> : <Group title={baseTitle}>
-        <Tile label={stats.base === "registered" ? L("Cards in list", "सूची में कार्ड") : L("Unique cards", "अलग-अलग कार्ड")} value={stats.base_total ?? "…"}
-          sub={stats.base === "registered" ? undefined : stats.old_numbers ? L(`Only ${baseMonths(stats.base) - stats.old_numbers} of ${baseMonths(stats.base)} months: earlier ones have old card numbers`, `${baseMonths(stats.base)} में से ${baseMonths(stats.base) - stats.old_numbers} महीने: पहले के महीनों में पुराने कार्ड नंबर हैं`) : L(`Came at least once in ${range}`, `${range} में कम से कम एक बार आए`)} />
+        <Tile label={onlyList ? L("Cards in list", "सूची में कार्ड") : L("Unique cards", "अलग-अलग कार्ड")} value={stats.base_total ?? "…"}
+          sub={onlyList ? undefined : stats.list_used ? L(`Your list has ${stats.list_used}`, `आपकी सूची में ${stats.list_used}`) : stats.old_numbers ? L(`Only ${baseMonths(stats.base) - stats.old_numbers} of ${baseMonths(stats.base)} months: earlier ones have old card numbers`, `${baseMonths(stats.base)} में से ${baseMonths(stats.base) - stats.old_numbers} महीने: पहले के महीनों में पुराने कार्ड नंबर हैं`) : L(`Came at least once in ${range}`, `${range} में कम से कम एक बार आए`)} />
         <Tile label={L("Baaki", "बाकी")} value={stats.baaki ?? "…"} tone={stats.baaki === null ? undefined : stats.baaki > 0 ? "warning" : "success"} onClick={onBaakiClick}
           sub={stats.baaki === null || stats.base_total === null
             ? L("Checking older months…", "पिछले महीने देख रहे हैं…")
@@ -93,6 +100,7 @@ export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null
       <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", lineHeight: 1.5, padding: "0 2px" }}>
         {p && (matches
           ? `✓ ${L("Matches ePoS", "ePoS से मेल खाता है")}: ${p.avail_cards} ${L("cards", "कार्ड")} · ${p.avail_trans} ${L("transactions", "लेन-देन")}. `
+          : older ? `ℹ ${L(`ePoS's own summary is only up to ${older}`, `ePoS का अपना सारांश ${older} तक का ही है`)}: ${p.avail_cards} ${L("cards", "कार्ड")} · ${p.avail_trans} ${L("transactions", "लेन-देन")}. `
           : `⚠ ePoS: ${p.avail_cards} ${L("cards", "कार्ड")} · ${p.avail_trans} ${L("transactions", "लेन-देन")} — ${L("tap 🔄 to refresh", "🔄 दबाकर ताज़ा करें")}. `)}
         {L("A card that came twice (e.g. wheat one day, rice another) counts once in Mila.", "जो कार्ड दो बार आया (जैसे एक दिन गेहूं, दूसरे दिन चावल) वो मिला में एक ही गिना जाता है।")}
       </p>

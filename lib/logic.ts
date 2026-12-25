@@ -24,6 +24,13 @@ export function firstDay(month: number, year: number): string {
   return `${year}-${String(month).padStart(2, "0")}-01`
 }
 
+/** A date ("2026-12-25") and up to `n` days before it, newest first. `sameMonth` stops at the 1st. */
+export function daysBack(date: string, n: number, sameMonth: boolean): string[] {
+  const [y, m, d] = date.split("-").map(Number)
+  return Array.from({ length: n + 1 }, (_, i) => new Date(Date.UTC(y, m - 1, d - i)).toISOString().slice(0, 10))
+    .filter(x => !sameMonth || x.slice(0, 7) === date.slice(0, 7))
+}
+
 export function validMonth(month: number, year: number): boolean {
   return Number.isInteger(month) && Number.isInteger(year) && month >= 1 && month <= 12 && year >= 2015 && year <= 2100
 }
@@ -433,6 +440,43 @@ export function pendingFromHistory(previous: TxRow[][], thisMonth: TxRow[]) {
     registered: scheme.size,
     collected: collected.size,
     pending: pending.map(c => ({ rc_number: c, scheme: scheme.get(c) ?? "", member_name: "—" })),
+  }
+}
+
+/** New ration card numbers (December 2026 on) have 12 digits. */
+export const isNewRc = (rc: string) => /^\d{12}$/.test(rc)
+export const hasNewNumbers = (month: number, year: number) => year * 12 + month >= 2026 * 12 + 12
+
+/** The uploaded cards that can be compared with `current`: none if the numbers are of another kind. */
+export function usableList(list: MasterRow[], current: string[]): MasterRow[] {
+  if (!sameNumbering(list.map(r => r.rc_number), current)) return []
+  return current.length && current.every(isNewRc) ? list.filter(r => isNewRc(r.rc_number)) : list
+}
+
+/**
+ * Baaki from the last months together with the dealer's uploaded RC list. Each
+ * card counts once. In December 2026 the older months still have old numbers,
+ * so only the uploaded list is left; from January both count.
+ */
+export function pendingFromHistoryAndList(previous: TxRow[][], thisMonth: TxRow[], list: MasterRow[], newNumbers: boolean) {
+  const numbers = (rows: TxRow[]) => rows.map(r => r.card_number)
+  let months = previous
+  let mine: MasterRow[]
+  if (!thisMonth.length && newNumbers && list.some(r => isNewRc(r.rc_number))) {
+    // Nobody has come yet this month: only cards with new numbers can come.
+    mine = list.filter(r => isNewRc(r.rc_number))
+    months = previous.filter(m => numbers(m).some(isNewRc))
+  } else {
+    mine = usableList(list, numbers(thisMonth.length ? thisMonth : previous.find(m => m.length) ?? []))
+  }
+  const listRows: TxRow[] = mine.map(r => ({ card_number: r.rc_number, collection_date: "", scheme: r.scheme, txns: [], wheat: 0, rice: 0 }))
+  const res = pendingFromHistory([...months, listRows], thisMonth)
+  const base = new Set([...previous, listRows].flatMap(numbers))
+  return {
+    ...res,
+    old_months: res.old_months + previous.length - months.length,
+    list_used: mine.length,
+    not_listed: thisMonth.filter(r => !base.has(r.card_number)),
   }
 }
 

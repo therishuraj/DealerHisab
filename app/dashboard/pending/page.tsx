@@ -1,10 +1,11 @@
 "use client"
-import { useEffect, useState, useRef } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { useFpsId, useMonthParam, dashboardUrl } from "@/lib/useFpsId"
 import type { Dealer, MasterStatus, PendingList } from "@/lib/types"
 import BaakiList from "@/components/BaakiList"
 import MonthPicker from "@/components/MonthPicker"
+import RcListUpload from "@/components/RcListUpload"
 import ScanButton from "@/components/ScanButton"
 import TopBar from "@/components/TopBar"
 import { prevMonth } from "@/lib/logic"
@@ -13,7 +14,7 @@ import { log } from "@/lib/log"
 import { useLang } from "@/lib/LanguageContext"
 import { mName } from "@/lib/i18n"
 import { useL } from "@/lib/tr"
-import { fetchDealer, fetchPendingList, fetchMasterStatus, uploadMaster } from "@/lib/api"
+import { fetchDealer, fetchPendingList, fetchMasterStatus } from "@/lib/api"
 
 export default function PendingPage() {
   const fps_id = useFpsId()
@@ -25,10 +26,7 @@ export default function PendingPage() {
   const [dealer, setDealer] = useState<Dealer | null>(null)
   const [masterStatus, setMasterStatus] = useState<MasterStatus | null>(null)
   const [pending, setPending] = useState<PendingList | null>(null)
-  const [uploading, setUploading] = useState(false)
-  const [uploadMsg, setUploadMsg] = useState("")
   const [tick, setTick] = useState(0)
-  const fileRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     fetchDealer(fps_id).then(setDealer).catch(() => {})
@@ -50,24 +48,10 @@ export default function PendingPage() {
     return out.join("/")
   })()
 
-  async function handleUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    setUploadMsg("")
-    try {
-      const res = await uploadMaster(fps_id, file)
-      setUploadMsg(`✅ ${res.added} new, ${res.updated} updated, ${res.unchanged} unchanged` +
-        (res.duplicates_in_file ? ` (${res.duplicates_in_file} repeated rows in file skipped)` : "") +
-        ` — total ${res.total}`)
-      setMasterStatus(await fetchMasterStatus(fps_id))
-    } catch (err) {
-      setUploadMsg(`❌ Upload failed: ${err instanceof Error ? err.message : String(err)}`)
-    } finally {
-      setUploading(false)
-      if (fileRef.current) fileRef.current.value = ""
-    }
-  }
+  const listChanged = () => { fetchMasterStatus(fps_id).then(setMasterStatus).catch(() => {}) }
+  // What Baaki is counted from: the uploaded list, the last months, or both.
+  const usesList = !!pending && (pending.source === "registered" || pending.list_used > 0)
+  const onlyList = !!pending && (pending.source === "registered" || (pending.list_used > 0 && pending.old_numbers >= n))
 
   const shop = dealer?.del_name || fps_id
   const tile = (label: string, value: number | string, color: string) => (
@@ -84,21 +68,29 @@ export default function PendingPage() {
 
       <div style={{ maxWidth: "760px", margin: "0 auto", padding: "16px 14px", display: "flex", flexDirection: "column", gap: "14px" }}>
         {pending && pending.list_available && (
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "10px" }}>
-            {tile(pending.source === "registered" ? L("In list", "सूची में") : L("Unique RC", "अलग RC"), pending.base_total, "var(--nm-text)")}
-            {tile(t.statMila, pending.distributed, "#2d6a4f")}
+          <div style={{ display: "grid", gridTemplateColumns: usesList ? "1fr 1fr" : "1fr 1fr 1fr", gap: "10px" }}>
+            {tile(onlyList ? L("In list", "सूची में") : L("Unique RC", "अलग RC"), pending.base_total, "var(--nm-text)")}
+            {usesList ? tile(L("Came to you", "आपसे लिया"), pending.came, "#2d6a4f") : tile(t.statMila, pending.distributed, "#2d6a4f")}
+            {usesList && tile(L("Other shop", "दूसरी दुकान से लिया"), pending.elsewhere.length, "#1e40af")}
             {tile(t.statBaaki, pending.pending.length, "#c05621")}
           </div>
         )}
 
         <div className="nm-flat" style={{ padding: "10px 14px", display: "flex", alignItems: "center", gap: "10px" }}>
-          <span style={{ fontSize: "14px" }}>{pending?.source === "registered" ? "📂" : "🔄"}</span>
+          <span style={{ fontSize: "14px" }}>{onlyList ? "📂" : "🔄"}</span>
           <div style={{ flex: 1 }}>
-            {pending?.source === "registered" ? (
+            {onlyList ? (
               <>
-                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L("Counted against your uploaded list", "आपकी अपलोड की गई सूची से गिना")}</p>
-                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{masterStatus?.has_master ? `${masterStatus.total} RC · ${masterStatus.uploaded_at?.slice(0, 10)}` : L("No list uploaded yet", "अभी कोई सूची नहीं")}</p>
+                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L("Counted from your uploaded list", "आपकी अपलोड की गई सूची से गिना")}</p>
+                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{masterStatus?.has_master ? L("Your list − came to you − other shop = Baaki", "आपकी सूची − आपसे लिया − दूसरी दुकान = बाकी") : L("No list uploaded yet", "अभी कोई सूची नहीं")}</p>
               </>
+            ) : usesList ? (
+              <>
+                <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L(`Counted from your list and the last ${n} months`, `आपकी सूची और पिछले ${n} महीने से गिना`)}</p>
+                <p style={{ fontSize: "10px", color: "var(--nm-text-muted)" }}>{L("Each RC counts once", "हर RC एक बार गिना जाता है")}</p>
+              </>
+            ) : pending && !pending.list_available ? (
+              <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L("Baaki needs your RC list this month", "इस महीने बाकी के लिए आपकी RC सूची चाहिए")}</p>
             ) : (
               <>
                 <p style={{ fontSize: "12px", fontWeight: 600, color: "var(--nm-text)" }}>{L(`Counted from the last ${n} months`, `पिछले ${n} महीने से गिना`)}</p>
@@ -107,15 +99,9 @@ export default function PendingPage() {
             )}
             <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "2px" }}>{L("Change in ⚙ Settings", "⚙ सेटिंग्स में बदलें")}</p>
           </div>
-          <label className="nm-badge-green" style={{ cursor: "pointer", fontSize: "10px" }}>
-            {masterStatus?.has_master ? t.updateCsv : "CSV Upload"}
-            <input ref={fileRef} type="file" accept=".csv" style={{ display: "none" }} onChange={handleUpload} disabled={uploading} />
-          </label>
         </div>
-        <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "-8px", paddingLeft: "4px" }}>
-          {L("CSV columns: rc_number, name, mobile (mobile numbers stay on this phone)", "CSV कॉलम: rc_number, name, mobile (नंबर सिर्फ इस फ़ोन में रहेंगे)")}
-        </p>
-        {uploadMsg && <p style={{ fontSize: "12px", paddingLeft: "4px" }}>{uploadMsg}</p>}
+
+        <RcListUpload key={fps_id} fps={fps_id} status={masterStatus} notListed={pending?.not_listed ?? []} onChanged={listChanged} />
 
         <div className="nm-raised" style={{ padding: "14px" }}>
           <ScanButton fps={fps_id} month={month} year={year} disabled={!pending?.list_available} />

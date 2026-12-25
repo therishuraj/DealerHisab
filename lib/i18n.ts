@@ -155,7 +155,6 @@ type Strings = {
   uploadMasterDesc: string
   csvUploadBtn: string
   masterListUploaded: string
-  updateCsv: string
   rcSearch: string
   pendingCardsMeta: string
   sabhi: string
@@ -334,7 +333,6 @@ const EN: Strings = {
   uploadMasterDesc: "Upload RC numbers CSV — then individual pending cards will show.\nColumns: rc_number, scheme (optional), member_name (optional)",
   csvUploadBtn: "📂 Upload CSV",
   masterListUploaded: "Master list uploaded",
-  updateCsv: "Update CSV",
   rcSearch: "🔍 RC number search...",
   pendingCardsMeta: "pending cards · Page",
   sabhi: "🎉 All cards have received ration!",
@@ -510,7 +508,6 @@ const HI: Strings = {
   uploadMasterDesc: "RC नंबर का CSV अपलोड करें — तब व्यक्तिगत बाकी कार्ड दिखेंगे।\nColumns: rc_number, scheme (optional), member_name (optional)",
   csvUploadBtn: "📂 CSV अपलोड करें",
   masterListUploaded: "मास्टर सूची अपलोड हो गई",
-  updateCsv: "CSV अपडेट करें",
   rcSearch: "🔍 RC नंबर खोजें...",
   pendingCardsMeta: "बाकी कार्ड · पृष्ठ",
   sabhi: "🎉 सभी कार्डों को राशन मिल गया!",

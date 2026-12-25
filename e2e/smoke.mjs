@@ -1,4 +1,5 @@
 // Browser smoke test of the built app (demo mode). Run: npm run build && npm run e2e
+import { strToU8, zipSync } from "fflate"
 import { chromium } from "playwright"
 import { serveOut } from "./serve.mjs"
 
@@ -49,6 +50,23 @@ try {
   await scanButton.click()
   await page.getByText(/Checking other shops|जाँच रहे हैं/).first().waitFor({ timeout: 10_000 })
   await page.getByText(/Other shops in the block checked|जाँची गईं/).first().waitFor({ timeout: 60_000 })
+
+  // Upload an RC list: first a CSV (made-up numbers, one repeated, one shortened by Excel) …
+  const upload = page.locator("input[type=file]")
+  await upload.setInputFiles({ name: "list.csv", mimeType: "text/csv", buffer: Buffer.from("RC Number\n101900000001\n101900000002\n101900000002\n1.019E+11\n") })
+  await page.getByText(/2 (RC numbers read|RC नंबर पढ़े)/).waitFor({ timeout: 10_000 })
+  await page.getByText(/1\.019E\+11/).waitFor()
+  await page.getByText("101900000001", { exact: true }).waitFor({ timeout: 10_000 })
+  // … then an Excel file that replaces it
+  const sheet = '<worksheet><sheetData><row r="1"><c r="A1"><v>101900000003</v></c></row></sheetData></worksheet>'
+  await upload.setInputFiles({ name: "list.xlsx", mimeType: "application/octet-stream", buffer: Buffer.from(zipSync({ "xl/worksheets/sheet1.xml": strToU8(sheet) })) })
+  await page.getByRole("dialog").getByRole("button", { name: /Replace my list|पुरानी सूची हटाकर/ }).click()
+  await page.getByText("101900000003", { exact: true }).waitFor({ timeout: 10_000 })
+  if (await page.getByText("101900000001", { exact: true }).count()) fail("replacing the RC list kept an old card")
+  page.once("dialog", d => d.accept())
+  await page.getByRole("button", { name: /^(Remove|हटाएं)$/ }).click()
+  await page.getByText(/Upload RC list|RC सूची अपलोड करें/).waitFor({ timeout: 10_000 })
+  await page.getByText("101900000003", { exact: true }).waitFor({ state: "detached", timeout: 10_000 })
 
   await page.goto(base + "/settings/?fps=122300000001")
   await page.getByText(/Only on this phone|सिर्फ इस फ़ोन पर/).first().waitFor()

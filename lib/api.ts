@@ -2,17 +2,18 @@
 // (requested by the dealer's own phone) and is saved on the phone, so each
 // dealer's data stays on their own device.
 import {
-  chooseRows, extractDistCode, findFpsRow, firstDay, groupByCard, hasBalance, lastDay, mergeMaster,
-  normalizePhone, parseBlocks, parseCaptcha, parseFpsList, parseMasterCsv, parseRc, parseRcDetails,
-  parseStockRegister, parseSummary, pct, pendingFromHistory, pendingFromMaster, sameNumbering, prevMonth, splitBaaki, txnCount,
-  validMonth,
+  chooseRows, daysBack, extractDistCode, findFpsRow, firstDay, groupByCard, hasBalance, lastDay, mergeMaster,
+  normalizePhone, parseBlocks, parseCaptcha, parseFpsList, parseMasterCsv, parseRc, parseRcDetails, parseShopCounts,
+  parseStockRegister, parseSummary, pct, hasNewNumbers, pendingFromHistoryAndList, pendingFromMaster, sameNumbering, prevMonth, splitBaaki, txnCount,
+  usableList, validMonth,
 } from "./logic"
 import { log } from "./log"
-import { isNative, portal } from "./portal"
+import { isNative, portal, type RequestOpts } from "./portal"
 import { baseMonths, getBaakiBase } from "./prefs"
+import type { RcFile } from "./rcfile"
 import { store } from "./store"
 import type {
-  Captcha, DayWise, Dealer, Freshness, MasterStatus, MergeResult, MonthSummary, PendingItem,
+  Captcha, DayWise, Dealer, Freshness, MasterRow, MasterStatus, MergeResult, MonthSummary, PendingItem,
   PendingList, RcDetails, SchemeSplit, Stats, Stock, StockInput, StockRegister, Trends, TxRow,
 } from "./types"
 
@@ -39,7 +40,7 @@ function once<T>(key: string, fn: () => Promise<T>): Promise<T> {
 // taps Refresh, so moving between screens doesn't hit the portal again.
 const session = new Map<string, Freshness>()
 /** For tests. */
-export function _resetSession() { session.clear(); inflight.clear() }
+export function _resetSession() { session.clear(); inflight.clear(); listDates.clear() }
 
 function checkMonth(month: number, year: number) {
   if (!validMonth(month, year)) throw new Error(`Invalid month ${month}/${year}`)
@@ -55,6 +56,38 @@ export function askDate(m: number, y: number) {
   return `${y}-${String(m).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
 }
 
+// ── ePoS's own lists can be some days old ────────────────────────────────────
+// Transactions are always up to date, but the block and shop lists are made
+// later. For a date that isn't ready ePoS answers "no data", or a list where
+// every shop has 0 (seen 25 Dec 2026: ready only up to 23 Dec). So ask for the
+// newest date, then step back a day at a time until there is data.
+const DAYS_BACK = 7
+const listDates = new Map<string, string>()   // shop list → the date that worked, for this app session
+
+/** The shops of a block with their counts for the month, from the newest date ePoS has. */
+export async function fetchShopList(fps: string, month: number, year: number, block: { dist_code: string; afso_code: string }, opts?: RequestOpts & { fresh?: boolean }): Promise<{ data: unknown; date: string }> {
+  const newest = askDate(month, year)
+  const key = `${newest}|${block.dist_code}|${block.afso_code}`
+  if (opts?.fresh) listDates.delete(key)
+  const ask = (date: string) => portal(fps).post("/api/DetailedTrans/fps",
+    { date, month, year, distCode: block.dist_code, afsoCode: block.afso_code }, opts?.background ? { background: true } : undefined)
+  const known = listDates.get(key)
+  if (known) return { data: await ask(known), date: known }
+
+  let first: unknown
+  for (const date of daysBack(newest, DAYS_BACK, true)) {
+    const data = await ask(date)
+    if (parseShopCounts(data).some(s => s.avail_trans > 0)) {
+      listDates.set(key, date)
+      return { data, date }
+    }
+    first ??= data
+  }
+  // No shop has given ration yet this month.
+  listDates.set(key, newest)
+  return { data: first, date: newest }
+}
+
 // ── Shop lookup ───────────────────────────────────────────────────────────────
 
 /** Find a shop on the portal and save it on the phone. Returns null if not found. */
@@ -68,10 +101,16 @@ export function discoverDealer(fps: string): Promise<Dealer | null> {
 
     const p = portal(fps)
     const now = new Date()
-    const month = now.getMonth() + 1, year = now.getFullYear()
+    const today = askDate(now.getMonth() + 1, now.getFullYear())
 
-    const blocks = parseBlocks(await p.post("/api/DetailedTrans/office",
-      { date: askDate(month, year), month, year, distCode: dist }))
+    // The newest date for which ePoS has the block list (early in a month that can be last month).
+    let date = today, blocks: ReturnType<typeof parseBlocks> = []
+    for (const d of daysBack(today, DAYS_BACK, false)) {
+      blocks = parseBlocks(await p.post("/api/DetailedTrans/office",
+        { date: d, month: Number(d.slice(5, 7)), year: Number(d.slice(0, 4)), distCode: dist }))
+      if (blocks.length) { date = d; break }
+    }
+    const month = Number(date.slice(5, 7)), year = Number(date.slice(0, 4))
 
     // Two blocks at a time; stops as soon as the shop is found.
     let found: Dealer | null = null
@@ -81,7 +120,7 @@ export function discoverDealer(fps: string): Promise<Dealer | null> {
         const b = blocks[next++]
         let data: unknown
         try {
-          data = await p.post("/api/DetailedTrans/fps", { date: askDate(month, year), month, year, distCode: dist, afsoCode: b.afso_code })
+          data = await p.post("/api/DetailedTrans/fps", { date, month, year, distCode: dist, afsoCode: b.afso_code })
         } catch (e) {
           log.warn("discover", `Block ${b.afso_code} could not be read`, e)
           continue
@@ -91,7 +130,7 @@ export function discoverDealer(fps: string): Promise<Dealer | null> {
 
         const summary = parseSummary(findFpsRow(data, fps))
         if (summary) {
-          await store.putSummary(fps, month, year, summary)
+          await store.putSummary(fps, month, year, { ...summary, as_of: date })
           session.set(`sum|${fps}|${year}|${month}`, { status: "fresh", fetched_at: new Date().toISOString() })
         }
         found = {
@@ -188,10 +227,12 @@ export function loadSummary(fps: string, month: number, year: number, mode: Load
     if (isFutureMonth(month, year)) return null
     try {
       const d = await fetchDealer(fps)
-      const data = await portal(fps).post("/api/DetailedTrans/fps", { date: askDate(month, year), month, year, distCode: d.dist_code, afsoCode: d.afso_code })
-      const s = parseSummary(findFpsRow(data, fps))
+      const { data, date } = await fetchShopList(fps, month, year, d, { fresh: mode === "force" })
+      const row = parseSummary(findFpsRow(data, fps))
+      const s = row && { ...row, as_of: date }
       session.set(key, { status: "fresh", fetched_at: new Date().toISOString() })
-      if (!s) return saved ?? null
+      // Zeros after real numbers mean ePoS's list is not ready: keep the saved numbers.
+      if (!s || (saved && saved.avail_trans > 0 && s.avail_trans === 0)) return saved ?? null
       await store.putSummary(fps, month, year, s)
       if (isCurrentMonth(month, year) && s.total_cards && s.total_cards !== d.total_cards) {
         await store.putDealer({ ...d, total_cards: s.total_cards })
@@ -238,6 +279,7 @@ export async function fetchStats(fps: string, month: number, year: number, quick
     base: baaki?.source ?? getBaakiBase(),
     list_available: baaki?.list_available ?? true,
     old_numbers: baaki?.old_numbers ?? 0,
+    list_used: baaki?.list_used ?? 0,
     base_total: baaki?.base_total ?? null,
     baaki: baaki?.pending.length ?? null,
     elsewhere: baaki?.elsewhere.length ?? null,
@@ -321,8 +363,9 @@ export async function fetchIssuedHistory(fps: string, month: number, year: numbe
 
 /**
  * The one Baaki calculation, used by the dashboard and the Baaki list.
- * Settings choose the base: unique RCs of the last 3 or 6 months, or the
- * registered list the dealer uploaded. Baaki = base − this month's Mila.
+ * Settings choose the base: unique RCs of the last 3 or 6 months (plus the RC
+ * list the dealer uploaded, if any), or only the uploaded list.
+ * Baaki = base − this month's Mila.
  */
 async function computePending(fps: string, month: number, year: number) {
   const base = getBaakiBase()
@@ -334,6 +377,8 @@ async function computePending(fps: string, month: number, year: number) {
   let baseTotal: number
   let listAvailable = true
   let oldNumbers = 0   // months (or 1 = the uploaded list) with the old card numbers
+  let listUsed = 0
+  let notListed: TxRow[] = []
   if (base === "registered") {
     if (master && hasMaster && !sameNumbering(master.rows.map(r => r.rc_number), thisMonth.map(r => r.card_number))) {
       pending = []
@@ -341,8 +386,11 @@ async function computePending(fps: string, month: number, year: number) {
       listAvailable = false
       oldNumbers = 1
     } else if (master && hasMaster) {
-      pending = pendingFromMaster(master.rows, thisMonth)
-      baseTotal = master.rows.length
+      const list = usableList(master.rows, thisMonth.map(r => r.card_number))
+      const inList = new Set(list.map(r => r.rc_number))
+      pending = pendingFromMaster(list, thisMonth)
+      baseTotal = listUsed = list.length
+      notListed = thisMonth.filter(r => !inList.has(r.card_number))
     } else {
       pending = []
       baseTotal = 0
@@ -353,7 +401,9 @@ async function computePending(fps: string, month: number, year: number) {
     const months = monthsBefore(month, year, baseMonths(base))
     const previous: TxRow[][] = await Promise.all(months.map(([m, y]) =>
       ensureTx(fps, m, y, "history").catch(e => { log.warn("pending", `Month ${m}/${y} not available`, e); return [] as TxRow[] })))
-    const res = pendingFromHistory(previous, thisMonth)
+    const res = pendingFromHistoryAndList(previous, thisMonth, master?.rows ?? [], hasNewNumbers(month, year))
+    listUsed = res.list_used
+    if (listUsed) notListed = res.not_listed
     pending = res.pending
     baseTotal = res.registered
     oldNumbers = res.old_months
@@ -383,6 +433,8 @@ async function computePending(fps: string, month: number, year: number) {
 
   return {
     source: base, has_master: hasMaster, list_available: listAvailable, old_numbers: oldNumbers,
+    list_used: listUsed, came: baseTotal - pending.length,
+    not_listed: notListed.map(r => enrich({ rc_number: r.card_number, scheme: r.scheme, member_name: "—" })),
     base_total: baseTotal, distributed: thisMonth.length,
     pending: split.pending.map(enrich),
     elsewhere: split.elsewhere.map(enrich),
@@ -462,6 +514,7 @@ export async function fetchMasterStatus(fps: string): Promise<MasterStatus> {
   return { fps_id: fps, has_master: !!m?.rows.length, total: m?.rows.length ?? 0, uploaded_at: m?.uploaded_at ?? null }
 }
 
+/** The older CSV-only upload. The Baaki screen now uses saveRcList with lib/rcfile.ts. */
 export async function uploadMaster(fps: string, file: File): Promise<MergeResult> {
   if (!file.name.toLowerCase().endsWith(".csv")) throw new Error("Only CSV files are accepted")
   if (file.size > 5 * 1024 * 1024) throw new Error("File is larger than 5 MB")
@@ -472,6 +525,25 @@ export async function uploadMaster(fps: string, file: File): Promise<MergeResult
   await store.putMaster({ fps_id: fps, rows: merged.rows, uploaded_at: new Date().toISOString() })
   return merged.result
 }
+
+/** Save the RCs read from an Excel or CSV file: add them to the saved list, or replace it. */
+export async function saveRcList(fps: string, file: RcFile, mode: "add" | "replace"): Promise<MergeResult> {
+  const saved = (await store.getMaster(fps))?.rows ?? []
+  // Replacing keeps the names and numbers already saved for cards that are in the new file.
+  const inFile = new Set(file.rows.map(r => r.rc_number))
+  const merged = mergeMaster(mode === "add" ? saved : saved.filter(r => inFile.has(r.rc_number)), file.rows, file.duplicates)
+  await store.putMaster({ fps_id: fps, rows: merged.rows, uploaded_at: new Date().toISOString() })
+  return merged.result
+}
+
+/** Cards that came to the shop but are missing from the uploaded list. */
+export async function addToRcList(fps: string, items: PendingItem[]): Promise<MergeResult> {
+  const rows: MasterRow[] = items.map(x => ({ rc_number: x.rc_number, scheme: x.scheme, member_name: x.member_name === "—" ? "" : x.member_name }))
+  return saveRcList(fps, { rows, duplicates: 0, bad: [] }, "add")
+}
+
+/** Forget the uploaded list. Baaki goes back to the last months only. */
+export const removeRcList = (fps: string) => store.deleteMaster(fps)
 
 // ── Manual stock entry (fallback when the register can't be fetched) ────────
 

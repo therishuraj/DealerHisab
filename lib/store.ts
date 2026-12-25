@@ -15,7 +15,8 @@ export interface ElsewhereRow extends Elsewhere { key: string; fps_id: string; m
 /** Progress of the other-shop check for one shop and month (so it can resume). */
 export interface ScanState {
   key: string; fps_id: string; month: number; year: number
-  dealers: Record<string, number>  // other shop → its portability count when last read
+  all?: boolean                     // also reads shops without portability (uploaded list in use)
+  dealers: Record<string, number>  // other shop → its portability (or, with `all`, transaction) count when last read
   checked: string[]                 // Baaki cards this pass looks for
   total: number                     // shops to read in this pass
   finished_at: string | null
@@ -101,6 +102,7 @@ export const store = {
 
   getMaster: async (fps: string) => (await db()).get("master", fps),
   putMaster: async (m: Master) => { await (await db()).put("master", m) },
+  deleteMaster: async (fps: string) => { await (await db()).delete("master", fps) },
 
   getStock: async (fps: string, m: number, y: number) => (await db()).get("stock", monthKey(fps, m, y)),
   putStock: async (s: StockInput) => {

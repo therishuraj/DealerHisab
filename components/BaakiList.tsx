@@ -66,7 +66,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
 
   /** Share the list (not messages to people) in one chat the dealer chooses. */
   function shareList() {
-    const rows = items.slice(0, 20).map((r, i) => `${i + 1}. ${r.rc_number} (${r.scheme})`).join("\n")
+    const rows = items.slice(0, 20).map((r, i) => `${i + 1}. ${r.rc_number}${r.scheme ? ` (${r.scheme})` : ""}`).join("\n")
     const msg = [
       `📋 *${t.waPendingList} ${mName(month, lang)} ${year}*`, `🏪 ${shop}`, ``, `${t.waBaaki}: ${items.length}`,
       rows ? `\n*${t.waBaakiCards20}*\n${rows}` : "",
@@ -82,8 +82,8 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
   if (!data.list_available) {
     return (
       <div className="nm-flat" style={{ padding: "14px", fontSize: "12px", color: "var(--nm-text-muted)", lineHeight: 1.6 }}>
-        {L("Baaki is set to count against the registered card list, but no list is saved on this phone. Upload the list (CSV) on the Baaki screen, or choose 3 or 6 months in Settings.",
-           "बाकी को रजिस्टर्ड कार्ड सूची से गिनना चुना है, पर इस फ़ोन में कोई सूची नहीं है। बाकी स्क्रीन पर सूची (CSV) अपलोड करें, या सेटिंग्स में 3 या 6 महीने चुनें।")}
+        {L("Baaki is set to count against the registered card list, but no list is saved on this phone. Upload the list (Excel or CSV) on the Baaki screen, or choose 3 or 6 months in Settings.",
+           "बाकी को रजिस्टर्ड कार्ड सूची से गिनना चुना है, पर इस फ़ोन में कोई सूची नहीं है। बाकी स्क्रीन पर सूची (Excel या CSV) अपलोड करें, या सेटिंग्स में 3 या 6 महीने चुनें।")}
       </div>
     )
   }

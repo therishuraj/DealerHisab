@@ -9,7 +9,11 @@
 // there would count as portability. Next time only shops whose portability
 // count went up are read again, and only the cards still in Baaki are looked for. Progress is saved after each
 // shop, so a stopped check carries on where it left off.
-import { askDate, ensureTx, fetchDealer, fetchPendingList } from "./api"
+//
+// An uploaded RC list also has regular visitors whose home is another shop. If
+// they collect there, it is not portability, so with a list every shop that
+// has transactions is read.
+import { askDate, ensureTx, fetchDealer, fetchPendingList, fetchShopList } from "./api"
 import { groupByCard, neighboursFirst, parseRc, parseShopCounts, prevMonth } from "./logic"
 import { log } from "./log"
 import { isPaid } from "./plan"
@@ -79,25 +83,27 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
   emit(p)
   try {
     const dealer = await fetchDealer(fps)
-    const targets = new Set((await fetchPendingList(fps, month, year)).pending.map(x => x.rc_number))
+    const baaki = await fetchPendingList(fps, month, year)
+    const targets = new Set(baaki.pending.map(x => x.rc_number))
+    const all = baaki.list_used > 0
+    const count = (s: { avail_trans: number; avail_port_trans: number }) => (all ? s.avail_trans : s.avail_port_trans)
     if (!targets.size) return finish(job)
 
     const date = askDate(month, year)
-    const shops = parseShopCounts(await portal(fps).post("/api/DetailedTrans/fps",
-      { date, month, year, distCode: dealer.dist_code, afsoCode: dealer.afso_code }, { background: true }))
+    const shops = parseShopCounts((await fetchShopList(fps, month, year, dealer, { background: true, fresh: true })).data)
 
     let state = await store.getScan(fps, month, year)
     const newCards = !state || [...targets].some(rc => !state!.checked.includes(rc))
-    if (!state || newCards) {
+    if (!state || newCards || !!state.all !== all) {
       // Cards not looked for before: every shop has to be read again.
-      state = { key: "", fps_id: fps, month, year, dealers: {}, checked: [...targets], total: 0, finished_at: null, updated_at: "" }
+      state = { key: "", fps_id: fps, month, year, all, dealers: {}, checked: [...targets], total: 0, finished_at: null, updated_at: "" }
     }
     const st = state
     const own: TxRow[][] = [await ensureTx(fps, month, year).catch(() => [])]
     let [pm, py] = [month, year]
     for (let i = 0; i < 3; i++) { [pm, py] = prevMonth(pm, py); own.push((await store.getTx(fps, pm, py))?.rows ?? []) }
     const todo = neighboursFirst(
-      shops.filter(s => s.fps_id !== fps && s.avail_port_trans > 0 && st.dealers[s.fps_id] !== s.avail_port_trans), own)
+      shops.filter(s => s.fps_id !== fps && count(s) > 0 && st.dealers[s.fps_id] !== count(s)), own)
     p.total = todo.length
     st.total = todo.length
     st.finished_at = null
@@ -121,7 +127,7 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
             })
             p.found++
           }
-          st.dealers[shop.fps_id] = shop.avail_port_trans
+          st.dealers[shop.fps_id] = count(shop)
           await store.putScan(st)
         } catch (e) {
           log.warn("scan", `Shop ${shop.fps_id} could not be read`, e)
