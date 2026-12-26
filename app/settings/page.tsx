@@ -147,16 +147,16 @@ function Settings() {
 
         {/* Baaki base */}
         <div className="nm-raised" style={section}>
-          {head("clock", L("Count Baaki against", "बाकी किससे गिनें"))}
+          {head("clock", L("Count Pending against", "बाकी किससे गिनें"))}
           {([
             ["3", L("Unique cards of the last 3 months", "पिछले 3 महीने के अलग-अलग कार्ड")],
             ["6", L("Unique cards of the last 6 months", "पिछले 6 महीने के अलग-अलग कार्ड")],
-            ["registered", L("Only my uploaded RC list (upload it in the Baaki tab)", "सिर्फ मेरी अपलोड की गई RC सूची (बाकी टैब में अपलोड करें)")],
+            ["registered", L("Only my uploaded RC list (upload it in the Pending tab)", "सिर्फ मेरी अपलोड की गई RC सूची (बाकी टैब में अपलोड करें)")],
           ] as [BaakiBase, string][]).map(([v, text]) => (
             <Choice key={v} on={base === v} onClick={() => { setBaakiBase(v); setBase(v) }}>{text}</Choice>
           ))}
           <p style={{ fontSize: "14px", color: "var(--nm-text-faint)" }}>
-            {L("Baaki = these cards − cards that came this month. An RC list you upload is added to the 3 or 6 months.",
+            {L("Pending = these cards − cards that came this month. An RC list you upload is added to the 3 or 6 months.",
                "बाकी = ये कार्ड − इस महीने आए कार्ड। आपकी अपलोड की गई RC सूची 3 या 6 महीने में जुड़ती है।")}
           </p>
         </div>

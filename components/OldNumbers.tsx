@@ -13,7 +13,7 @@ export default function OldNumbers({ base }: { base: BaakiBase }) {
             "ePoS ने राशन कार्ड नंबर बदल दिए हैं। आपकी अपलोड की गई सूची में पुराने नंबर हैं, इसलिए इस महीने के कार्ड से मिलान नहीं हो सकता।")
         : L("ePoS has changed the ration card numbers. Earlier months have the old numbers, so they can't be matched with this month's cards.",
             "ePoS ने राशन कार्ड नंबर बदल दिए हैं। पिछले महीनों में पुराने नंबर हैं, इसलिए इस महीने के कार्ड से मिलान नहीं हो सकता।")}{" "}
-      <b>{L("To see Baaki this month, upload your list of new RC numbers here.",
+      <b>{L("To see the pending cards this month, upload your list of new RC numbers here.",
             "इस महीने का बाकी देखने के लिए नए RC नंबर की सूची यहीं अपलोड करें।")}</b>
     </div>
   )

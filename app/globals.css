@@ -4,13 +4,13 @@
 
 /* ── Colours (day, then night). Every text/background pair is at least 4.5 : 1. ── */
 :root {
-  --nm-bg:           #faf6ee;       /* the page */
+  --nm-bg:           #f3f8fc;       /* the page */
   --nm-box:          #ffffff;       /* boxes on the page */
-  --nm-edge:         #ebe6da;       /* thin line around boxes */
+  --nm-edge:         #dfe8f0;       /* thin line around boxes */
   --nm-lift-box:     0 1px 3px rgba(16, 28, 48, 0.09);    /* boxes: a very soft shadow */
   --nm-lift-btn:     0 3px 7px rgba(16, 28, 48, 0.20);    /* buttons: clearly raised */
-  --nm-btn-edge:     #cfcabd;       /* lower edge of light buttons and of tiles you can tap */
-  --nm-line:         #d7d7d7;
+  --nm-btn-edge:     #c3ced9;       /* lower edge of light buttons and of tiles you can tap */
+  --nm-line:         #d3dce4;
   --nm-field:        #6c8da0;       /* line around boxes you type in */
   --nm-text:         #101c30;
   --nm-text-muted:   #465469;
@@ -20,7 +20,7 @@
   --nm-btn:          #137537;       /* main button */
   --nm-red:          #b91c1c;
   --nm-error-bg:     #fdeceb;
-  --nm-tab-bg:       #eae8e4;
+  --nm-tab-bg:       #e4ecf3;
   --nm-note-bg:      #dbe9ed;
   --nm-note-fg:      #0a5163;
   --nm-tint-label:   #36435a;

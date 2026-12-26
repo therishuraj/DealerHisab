@@ -55,7 +55,7 @@ export default function DistributedList({ fps_id, month, year, shop, reloadKey }
     <>
       <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
         <SearchBox placeholder={t.cardSearch} value={filter} onChange={setFilter} numeric />
-        <CsvButton name={`mila_${fps_id}_${month}_${year}.csv`} lines={csvLines} disabled={!rows.length} />
+        <CsvButton name={`${L("received", "mila")}_${fps_id}_${month}_${year}.csv`} lines={csvLines} disabled={!rows.length} />
       </div>
 
       <ListScroll label={t.tabMila}>

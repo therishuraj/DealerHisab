@@ -51,7 +51,7 @@ try {
   if (await page.getByText("→").count()) fail("an arrow is still on the dashboard")
 
   // Information about the Mila number is behind its ⓘ, not on the screen
-  const twice = page.getByText(/counts once in Mila|मिला में एक ही गिना जाता है/)
+  const twice = page.getByText(/counts once in Received|मिला में एक ही गिना जाता है/)
   if (await twice.count()) fail("the ePoS information should be behind the ⓘ")
   await page.getByRole("button", { name: /इस नंबर की जानकारी|About this number/ }).click()
   await page.getByRole("dialog").getByText(/ePoS/).waitFor({ timeout: 5000 })
@@ -64,7 +64,7 @@ try {
 
   // Only the cards scroll: the tabs and the search stay where they are
   const list = page.locator(".nm-listscroll")
-  const milaTab = page.getByRole("button", { name: /^(Mila|मिला) \(\d+\)$/ })
+  const milaTab = page.getByRole("button", { name: /^(Received|मिला) \(\d+\)$/ })
   await milaTab.scrollIntoViewIfNeeded()
   const before = await milaTab.boundingBox()
   await list.evaluate(e => { e.scrollTop = 2000 })
@@ -77,10 +77,10 @@ try {
   if (!await list.isVisible()) fail("the Mila list is gone after the update")
 
   // Baaki is a tab on the same screen; the numbers at the top open their list
-  const baakiTab = page.getByRole("button", { name: /^(Baaki|बाकी) \(\d+\)$/ })
+  const baakiTab = page.getByRole("button", { name: /^(Pending|बाकी) \(\d+\)$/ })
   await baakiTab.click()
   await page.getByRole("button", { name: /आपसे नहीं लिया|Not from you/ }).waitFor({ timeout: 60_000 })
-  await page.getByRole("button", { name: /^(Mila \(cards\)|मिला \(कार्ड\))/ }).click()
+  await page.getByRole("button", { name: /^(Received \(cards\)|मिला \(कार्ड\))/ }).click()
   if (await milaTab.getAttribute("aria-pressed") !== "true") fail("the Mila number does not open the Mila list")
   await baakiTab.click()
 

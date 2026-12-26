@@ -76,7 +76,7 @@ public class PhonePlugin extends Plugin {
     @SuppressWarnings("deprecation") // setStatusBarColor: still needed before Android 15
     private void colourStrips() {
         int top = look().getInt("top", Color.parseColor("#0a5163"));
-        int page = look().getInt("page", Color.parseColor("#faf6ee"));
+        int page = look().getInt("page", Color.parseColor("#f3f8fc"));
         boolean night = look().getBoolean("night", false);
         Window window = getActivity().getWindow();
         View decor = window.getDecorView();

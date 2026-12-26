@@ -87,7 +87,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
   if (data === null) {
     return (
       <p style={{ textAlign: "center", padding: "28px 0", color: "var(--nm-text-faint)", fontSize: "16px" }}>
-        {failed ? L("Could not load the Baaki list. Please try again after a while.", "बाकी सूची लोड नहीं हुई। थोड़ी देर बाद कोशिश करें।") : t.loading}
+        {failed ? L("Could not load the Pending list. Please try again after a while.", "बाकी सूची लोड नहीं हुई। थोड़ी देर बाद कोशिश करें।") : t.loading}
       </p>
     )
   }
@@ -102,7 +102,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
         <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
           {data.old_numbers ? <OldNumbers base={data.source} /> : (
             <div className="nm-note">
-              {L("Baaki is set to count from your RC list, but no list is saved on this phone. Upload it here, or choose 3 or 6 months in Settings.",
+              {L("Pending is set to count from your RC list, but no list is saved on this phone. Upload it here, or choose 3 or 6 months in Settings.",
                  "बाकी को आपकी RC सूची से गिनना चुना है, पर इस फ़ोन में कोई सूची नहीं है। यहीं सूची अपलोड करें, या सेटिंग्स में 3 या 6 महीने चुनें।")}
             </div>
           )}
@@ -138,7 +138,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
 
       <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
         <SearchBox placeholder={t.rcSearch} value={filter} onChange={setFilter} />
-        <CsvButton name={`${tab === "none" ? "baaki" : "dusri_dukaan"}_${fps_id}_${month}_${year}.csv`} lines={csvLines} disabled={!items.length} />
+        <CsvButton name={`${tab === "none" ? L("pending", "baaki") : "dusri_dukaan"}_${fps_id}_${month}_${year}.csv`} lines={csvLines} disabled={!items.length} />
         <button onClick={shareList} disabled={!items.length} className="nm-btn-whatsapp" aria-label={L("Share this list on WhatsApp", "यह सूची WhatsApp पर भेजें")}
           style={{ width: "46px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><WaIcon size={23} /></button>
       </div>

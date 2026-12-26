@@ -70,13 +70,13 @@ export default function StatCards({ stats, onMilaClick, onBaakiClick }: { stats:
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
       <div style={grid}>
-        <Tile tone="mila" label={L("Mila (cards)", "मिला (कार्ड)")} value={stats.mila_cards} onClick={onMilaClick} onInfo={() => setInfo(true)}
+        <Tile tone="mila" label={L("Received (cards)", "मिला (कार्ड)")} value={stats.mila_cards} onClick={onMilaClick} onInfo={() => setInfo(true)}
           sub={`${stats.mila_txns} ${L("transactions", "लेन-देन")}${stats.repeat_cards ? ` · ${L(`${stats.repeat_cards} came more than once`, `${stats.repeat_cards} कार्ड एक से ज़्यादा बार आए`)}` : ""}`} />
         {!stats.list_available
-          ? <Tile tone="baaki" label={L("Baaki", "बाकी")} onClick={onBaakiClick}
+          ? <Tile tone="baaki" label={L("Pending", "बाकी")} onClick={onBaakiClick}
               value={L("Upload RC list", "RC सूची अपलोड करें")}
-              sub={L("Then the right Baaki shows here", "फिर सही बाकी यहां दिखेगा")} />
-          : <Tile tone="baaki" label={L("Baaki", "बाकी")} value={stats.baaki ?? "…"} onClick={onBaakiClick}
+              sub={L("Then the right number shows here", "फिर सही बाकी यहां दिखेगा")} />
+          : <Tile tone="baaki" label={L("Pending", "बाकी")} value={stats.baaki ?? "…"} onClick={onBaakiClick}
               sub={loading ? L("Checking older months…", "पिछले महीने देख रहे हैं…")
                 : `${stats.base_total} − ${came} ${L("came", "आए")}${stats.elsewhere ? ` − ${stats.elsewhere} ${L("other shop", "दूसरी दुकान")}` : ""}`} />}
         {stats.list_available && !loading && <>
@@ -86,7 +86,7 @@ export default function StatCards({ stats, onMilaClick, onBaakiClick }: { stats:
               n && stats.list_used ? L(`with your RC list (${stats.list_used})`, `आपकी RC सूची (${stats.list_used}) के साथ`) : "",
             ].filter(Boolean).join(", ") || L("The RC list you uploaded", "आपकी अपलोड की गई RC सूची")} />
           {stats.checked || stats.elsewhere
-            ? <Tile tone="shop" label={L("Taken at other shop", "दूसरी दुकान से लिया")} value={stats.elsewhere} sub={L("Not counted in Baaki", "बाकी में नहीं गिने")} />
+            ? <Tile tone="shop" label={L("Taken at other shop", "दूसरी दुकान से लिया")} value={stats.elsewhere} sub={L("Not counted in Pending", "बाकी में नहीं गिने")} />
             : <Tile tone="shop" label={L("Taken at other shop", "दूसरी दुकान से लिया")} onClick={onBaakiClick}
                 value={L("Check", "जाँच करें")}
                 sub={L("Not checked yet", "अभी जाँच नहीं हुई")} />}
@@ -100,14 +100,14 @@ export default function StatCards({ stats, onMilaClick, onBaakiClick }: { stats:
         </p>
       )}
       {info && (
-        <Sheet title={L("Mila (cards)", "मिला (कार्ड)")} onClose={closeInfo}>
+        <Sheet title={L("Received (cards)", "मिला (कार्ड)")} onClose={closeInfo}>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "16px", lineHeight: 1.5, color: "var(--nm-text)" }}>
             {p && (matches || older) && (
               <p>{matches && <Icon name="check" color="var(--nm-mila-fg)" />} {matches
                 ? `${L("Matches ePoS", "ePoS से मेल खाता है")}: ${epos}.`
                 : `${L(`ePoS's own summary is only up to ${older}`, `ePoS का अपना सारांश ${older} तक का ही है`)}: ${epos}.`}</p>
             )}
-            <p>{L("A card that came twice (e.g. wheat one day, rice another) counts once in Mila.", "जो कार्ड दो बार आया (जैसे एक दिन गेहूं, दूसरे दिन चावल) वो मिला में एक ही गिना जाता है।")}</p>
+            <p>{L("A card that came twice (e.g. wheat one day, rice another) counts once in Received.", "जो कार्ड दो बार आया (जैसे एक दिन गेहूं, दूसरे दिन चावल) वो मिला में एक ही गिना जाता है।")}</p>
           </div>
         </Sheet>
       )}
