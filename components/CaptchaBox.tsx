@@ -52,26 +52,27 @@ export default function CaptchaBox({ fps, submitLabel, onSubmit }: {
 
   return (
     <form onSubmit={submit} className="nm-flat" style={{ padding: "12px", display: "flex", flexDirection: "column", gap: "8px" }}>
-      <p style={{ fontSize: "11px", color: "var(--nm-text-muted)" }}>
-        {L("ePoS asks for a captcha. Type the letters you see.", "ePoS कैप्चा मांगता है। तस्वीर में दिख रहे अक्षर भरें।")}
-      </p>
-      <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        <div style={{ width: "160px", height: "50px", background: "#fff", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden", flexShrink: 0 }}>
-          {cap
-            ? <img src={cap.image} alt="captcha" style={{ maxWidth: "100%", maxHeight: "100%" }} /> // eslint-disable-line @next/next/no-img-element
-            : <span style={{ fontSize: "11px", color: "#888" }}>…</span>}
-        </div>
-        <button type="button" onClick={load} className="nm-btn-secondary" style={{ padding: "8px 10px", fontSize: "13px" }} aria-label="New captcha">🔄</button>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+        <p style={{ flex: 1, fontSize: "15px", color: "var(--nm-text-muted)" }}>
+          {L("ePoS asks for a captcha. Type the letters you see.", "ePoS कैप्चा मांगता है। तस्वीर में दिख रहे अक्षर भरें।")}
+        </p>
+        <button type="button" onClick={load} className="nm-btn-secondary" style={{ width: "50px", height: "46px", padding: 0, fontSize: "20px", flexShrink: 0 }} aria-label="New captcha">🔄</button>
+      </div>
+      {/* ePoS's picture is very wide and thin (250 × 30), so it gets the whole width of the box and only the height it needs. */}
+      <div style={{ minHeight: "46px", margin: "0 -6px", background: "#fff", borderRadius: "8px", display: "flex", alignItems: "center", justifyContent: "center", overflow: "hidden" }}>
+        {cap
+          ? <img src={cap.image} alt="captcha" style={{ display: "block", width: "100%", height: "auto", maxHeight: "130px", objectFit: "contain" }} /> // eslint-disable-line @next/next/no-img-element
+          : <span style={{ fontSize: "15px", color: "#666" }}>…</span>}
       </div>
       <div style={{ display: "flex", gap: "8px" }}>
         <input className="nm-input" value={answer} onChange={e => setAnswer(e.target.value)} placeholder="Captcha"
           autoCapitalize="off" autoCorrect="off" spellCheck={false} autoComplete="off"
-          style={{ flex: 1, minWidth: 0, fontSize: "16px", padding: "9px 12px", fontFamily: "monospace" }} />
-        <button type="submit" disabled={!cap || !answer.trim() || busy} className="nm-btn-primary" style={{ padding: "9px 14px", fontSize: "13px", opacity: !cap || !answer.trim() || busy ? 0.6 : 1 }}>
+          style={{ flex: 1, minWidth: 0, fontSize: "22px", padding: "11px 14px", fontFamily: "monospace" }} />
+        <button type="submit" disabled={!cap || !answer.trim() || busy} className="nm-btn-primary" style={{ padding: "11px 20px", fontSize: "17px", opacity: !cap || !answer.trim() || busy ? 0.6 : 1 }}>
           {busy ? "…" : submitLabel}
         </button>
       </div>
-      {err && <p style={{ fontSize: "12px", color: "var(--nm-red)" }}>{err}</p>}
+      {err && <p style={{ fontSize: "14px", color: "var(--nm-red)" }}>{err}</p>}
     </form>
   )
 }

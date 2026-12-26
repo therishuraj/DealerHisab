@@ -57,18 +57,18 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
     <Sheet onClose={onClose} title={
       <span>
         <span style={{ fontFamily: "monospace" }}>{rc}</span>
-        {(scheme || details?.scheme) && <span className={(scheme || details?.scheme) === "AAY" ? "nm-badge-orange" : "nm-badge-green"} style={{ marginLeft: "8px", fontSize: "10px" }}>{scheme || details?.scheme}</span>}
-        {headName && <span style={{ display: "block", fontSize: "12px", fontWeight: 600, color: "var(--nm-text-muted)" }}>{headName}</span>}
+        {(scheme || details?.scheme) && <span className={(scheme || details?.scheme) === "AAY" ? "nm-badge-orange" : "nm-badge-green"} style={{ marginLeft: "8px", fontSize: "12px" }}>{scheme || details?.scheme}</span>}
+        {headName && <span style={{ display: "block", fontSize: "14px", fontWeight: 600, color: "var(--nm-text-muted)" }}>{headName}</span>}
       </span>
     }>
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         {/* Phone */}
         <div className="nm-flat" style={{ padding: "10px 12px", display: "flex", alignItems: "center", gap: "10px" }}>
-          <span style={{ flex: 1, fontSize: "13px", color: "var(--nm-text)" }}>
+          <span style={{ flex: 1, fontSize: "15px", color: "var(--nm-text)" }}>
             📱 {phone ? <b style={{ fontFamily: "monospace" }}>{phone}</b> : <span style={{ color: "var(--nm-text-faint)" }}>{L("No number saved", "कोई नंबर नहीं")}</span>}
           </span>
           {phone && <ContactIcons phone={phone} rc={rc} name={headName} month={month} year={year} shop={shop} onAdd={() => setEditPhone(true)} />}
-          <button onClick={() => setEditPhone(v => !v)} className="nm-btn-secondary" style={{ padding: "4px 8px", fontSize: "11px" }}>
+          <button onClick={() => setEditPhone(v => !v)} className="nm-btn-secondary" style={{ padding: "4px 8px", fontSize: "13px" }}>
             {phone ? L("Change", "बदलें") : `+ ${L("Number", "नंबर")}`}
           </button>
         </div>
@@ -80,20 +80,20 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
         {/* Took ration at another shop? */}
         {looked && !row && (
           el ? (
-            <div className="nm-flat" style={{ padding: "10px 12px", fontSize: "12px", color: "var(--nm-text)", display: "flex", alignItems: "center", gap: "8px" }}>
+            <div className="nm-flat" style={{ padding: "10px 12px", fontSize: "14px", color: "var(--nm-text)", display: "flex", alignItems: "center", gap: "8px" }}>
               <span style={{ flex: 1 }}>
                 🏪 <b>{L("Taken at another shop", "दूसरी दुकान से लिया")}</b>
                 {el.other_fps && <> · FPS <span style={{ fontFamily: "monospace" }}>{el.other_fps}</span></>}
                 {el.date && <> · {shortDate(el.date)}</>}
                 {(el.wheat > 0 || el.rice > 0) && <> · 🌾 {el.wheat} kg · 🍚 {el.rice} kg</>}
-                <span style={{ display: "block", fontSize: "10px", color: "var(--nm-text-faint)" }}>
+                <span style={{ display: "block", fontSize: "12px", color: "var(--nm-text-faint)" }}>
                   {el.source === "details" ? L("From card details on ePoS", "ePoS कार्ड विवरण से")
                     : el.source === "scan" ? L("Found in a nearby shop's ePoS list", "पास की दुकान की ePoS सूची में मिला")
                     : L("Marked by you", "आपने चुना")}
                 </span>
               </span>
               {el.source === "manual" && (
-                <button className="nm-btn-secondary" style={{ padding: "5px 9px", fontSize: "11px" }}
+                <button className="nm-btn-secondary" style={{ padding: "5px 9px", fontSize: "13px" }}
                   onClick={async () => { await unmarkElsewhere(fps, rc, month, year); setEl(undefined); onChanged?.() }}>
                   {L("Undo", "वापस")}
                 </button>
@@ -106,7 +106,7 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
                   ⚠ {L("You marked this card as taken at another shop, but ePoS card details show nothing taken yet.", "आपने इसे दूसरी दुकान से लिया चुना था, पर ePoS विवरण में अभी तक कुछ नहीं लिया।")}
                 </p>
               )}
-              <button className="nm-btn-secondary" style={{ padding: "10px", fontSize: "13px" }}
+              <button className="nm-btn-secondary" style={{ padding: "10px", fontSize: "15px" }}
                 onClick={async () => {
                   if (!confirm(L(`Move RC ${rc} to "Taken at another shop"?`, `RC ${rc} को "दूसरी दुकान से लिया" में डालें?`))) return
                   await markElsewhere(fps, rc, month, year)
@@ -120,11 +120,11 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
         )}
 
         {/* This month's visits */}
-        <Section title={`${mName(month, lang)} ${year} — ${row ? `${row.txns.length} ${L(row.txns.length === 1 ? "visit" : "visits", "बार आए")}` : L("did not come yet", "अभी नहीं आए")}`}>
+        <Section title={`${mName(month, lang)} ${year} — ${row ? `${row.txns.length} ${L(row.txns.length === 1 ? "visit" : "visits", "बार आए")}` : L("not at your shop yet", "आपके यहां नहीं आए")}`}>
           {row ? (
             <>
               {row.txns.map((t, i) => (
-                <div key={t.txn_id || i} className="nm-flat" style={{ padding: "9px 11px", fontSize: "12px", display: "grid", gridTemplateColumns: "1fr auto", rowGap: "3px", columnGap: "8px" }}>
+                <div key={t.txn_id || i} className="nm-flat" style={{ padding: "9px 11px", fontSize: "14px", display: "grid", gridTemplateColumns: "1fr auto", rowGap: "3px", columnGap: "8px" }}>
                   <b style={{ color: "var(--nm-text)" }}>{shortDate(t.date)} {t.time && `· ${t.time}`}</b>
                   <span style={{ textAlign: "right", color: "var(--nm-text)" }}>🌾 {t.wheat} kg · 🍚 {t.rice} kg</span>
                   <span style={{ color: "var(--nm-text-muted)" }}>{L("Receipt", "रसीद")}: {t.receipt_id || "—"}</span>
@@ -137,13 +137,13 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
                 </div>
               ))}
               {row.txns.length > 1 && (
-                <p style={{ fontSize: "12px", fontWeight: 700, color: "var(--nm-text)" }}>
+                <p style={{ fontSize: "14px", fontWeight: 700, color: "var(--nm-text)" }}>
                   {L("Total", "कुल")}: 🌾 {row.wheat} kg · 🍚 {row.rice} kg
                 </p>
               )}
             </>
           ) : (
-            <p style={{ fontSize: "12px", color: "var(--nm-text-muted)" }}>{L("No collection this month.", "इस महीने राशन नहीं लिया।")}</p>
+            <p style={{ fontSize: "14px", color: "var(--nm-text-muted)" }}>{L("No ration taken from your shop this month.", "इस महीने आपकी दुकान से राशन नहीं लिया।")}</p>
           )}
         </Section>
 
@@ -152,7 +152,7 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
           <>
             <Section title={L("Ration this month", "इस महीने का राशन")}>
               {left.length > 0 && <span className="nm-badge-orange" style={{ alignSelf: "flex-start" }}>⚠ {L("Partly collected — ration still left", "अधूरा — राशन बाकी है")}</span>}
-              <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "4px 12px", fontSize: "12px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: "4px 12px", fontSize: "14px" }}>
                 <b>{L("Item", "सामान")}</b><b style={{ textAlign: "right" }}>{L("Entitled", "हक़")}</b><b style={{ textAlign: "right" }}>{L("Left", "बाकी")}</b>
                 {details.entitlement.map(e => (
                   <Row3 key={e.item} a={e.item} b={`${e.allocated} ${e.unit}`} c={`${e.left} ${e.unit}`} warn={e.left > 0} />
@@ -162,13 +162,13 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
 
             <Section title={`${L("Members", "सदस्य")} (${details.members.length})`}>
               {details.members.map((m, i) => (
-                <div key={i} className="nm-flat" style={{ padding: "8px 11px", fontSize: "12px", display: "flex", flexWrap: "wrap", gap: "4px 10px", alignItems: "center" }}>
+                <div key={i} className="nm-flat" style={{ padding: "8px 11px", fontSize: "14px", display: "flex", flexWrap: "wrap", gap: "4px 10px", alignItems: "center" }}>
                   <b style={{ color: "var(--nm-text)" }}>{m.name || "—"}</b>
                   <span style={{ color: "var(--nm-text-muted)" }}>{[m.age && `${m.age} ${L("yrs", "वर्ष")}`, m.gender].filter(Boolean).join(" · ")}</span>
                   {m.mobile && <span style={{ fontFamily: "monospace", color: "var(--nm-text-muted)" }}>📱 {m.mobile}</span>}
-                  <span className={m.seeded ? "nm-badge-green" : "nm-badge-orange"} style={{ fontSize: "9px" }}>{m.seeded ? "Aadhaar ✓" : L("Aadhaar not seeded", "आधार नहीं जुड़ा")}</span>
-                  {m.ekyc && <span className="nm-badge-green" style={{ fontSize: "9px" }}>eKYC ✓</span>}
-                  {!m.active && <span className="nm-badge-orange" style={{ fontSize: "9px" }}>{L("Inactive", "निष्क्रिय")}</span>}
+                  <span className={m.seeded ? "nm-badge-green" : "nm-badge-orange"} style={{ fontSize: "11px" }}>{m.seeded ? "Aadhaar ✓" : L("Aadhaar not seeded", "आधार नहीं जुड़ा")}</span>
+                  {m.ekyc && <span className="nm-badge-green" style={{ fontSize: "11px" }}>eKYC ✓</span>}
+                  {!m.active && <span className="nm-badge-orange" style={{ fontSize: "11px" }}>{L("Inactive", "निष्क्रिय")}</span>}
                 </div>
               ))}
             </Section>
@@ -176,19 +176,19 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
             {details.auths.length > 0 && (
               <Section title={L("Authentication attempts", "प्रमाणीकरण")}>
                 {details.auths.map((a, i) => (
-                  <div key={i} style={{ fontSize: "12px", color: "var(--nm-text-muted)" }}>
+                  <div key={i} style={{ fontSize: "14px", color: "var(--nm-text-muted)" }}>
                     {a.ok ? "✅" : "❌"} {a.date} · {a.type} · {a.member}{a.message ? ` · ${a.message}` : ""}
                   </div>
                 ))}
               </Section>
             )}
-            <p style={{ fontSize: "10px", color: "var(--nm-text-faint)" }}>
+            <p style={{ fontSize: "12px", color: "var(--nm-text-faint)" }}>
               {L("Details from ePoS, saved", "ePoS से विवरण, सेव किया")}: {new Date(details.fetched_at).toLocaleString()}
-              {" · "}<button onClick={() => setAskCaptcha(true)} style={{ background: "none", border: "none", color: "var(--nm-green)", textDecoration: "underline", fontSize: "10px", cursor: "pointer", padding: 0 }}>{L("Load again", "फिर से लोड करें")}</button>
+              {" · "}<button onClick={() => setAskCaptcha(true)} style={{ background: "none", border: "none", color: "var(--nm-accent)", textDecoration: "underline", fontSize: "12px", cursor: "pointer", padding: 0 }}>{L("Load again", "फिर से लोड करें")}</button>
             </p>
           </>
         ) : !askCaptcha && (
-          <button onClick={() => setAskCaptcha(true)} className="nm-btn-primary" style={{ padding: "11px", fontSize: "13px" }}>
+          <button onClick={() => setAskCaptcha(true)} className="nm-btn-primary" style={{ padding: "11px", fontSize: "15px" }}>
             {L("Load full details (members, mobile, ration left)", "पूरा विवरण लोड करें (सदस्य, मोबाइल, बाकी राशन)")}
           </button>
         )}
@@ -209,7 +209,7 @@ export default function RcSheet({ fps, rc, scheme, month, year, row: givenRow, n
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
-      <p style={{ fontSize: "10px", fontWeight: 700, color: "var(--nm-text-faint)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{title}</p>
+      <p style={{ fontSize: "12px", fontWeight: 700, color: "var(--nm-text-faint)", textTransform: "uppercase", letterSpacing: "0.06em" }}>{title}</p>
       {children}
     </div>
   )
@@ -220,7 +220,7 @@ function Row3({ a, b, c, warn }: { a: string; b: string; c: string; warn?: boole
     <>
       <span style={{ color: "var(--nm-text)" }}>{a}</span>
       <span style={{ textAlign: "right", color: "var(--nm-text-muted)" }}>{b}</span>
-      <span style={{ textAlign: "right", fontWeight: 700, color: warn ? "#c05621" : "var(--nm-green)" }}>{c}</span>
+      <span style={{ textAlign: "right", fontWeight: 700, color: warn ? "var(--nm-badge-orange-fg)" : "var(--nm-mila-fg)" }}>{c}</span>
     </>
   )
 }

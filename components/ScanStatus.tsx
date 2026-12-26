@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from "react"
 import { lastScan, subscribeScan, type ScanProgress } from "@/lib/scan"
 import { useL } from "@/lib/tr"
 
-export default function ScanStatus({ fps, month, year, onFound }: { fps: string; month: number; year: number; onFound?: () => void }) {
+export default function ScanStatus({ fps, month, year, checked, onFound }: {
+  fps: string; month: number; year: number
+  checked: boolean         // the last check covered every card now in Baaki
+  onFound?: () => void     // new finds, or the check ended
+}) {
   const L = useL()
   const [p, setP] = useState<ScanProgress | null>(null)
   const [last, setLast] = useState<string | null>(null)
@@ -20,24 +24,31 @@ export default function ScanStatus({ fps, month, year, onFound }: { fps: string;
       setP(x)
       if (x.finished_at) setLast(x.finished_at)
       // refresh the lists every few finds, and at the end
-      if (x.found !== seen.current && (x.found - seen.current >= 3 || !x.running)) { seen.current = x.found; cb.current?.() }
-      else if (!x.running && x.found) cb.current?.()
+      if (!x.running || x.found - seen.current >= 3) { seen.current = x.found; cb.current?.() }
     })
   }, [fps, month, year])
 
-  const style: React.CSSProperties = { fontSize: "11px", color: "var(--nm-text-muted)", padding: "6px 10px", borderRadius: "8px", background: "var(--nm-bg)" }
+  const style: React.CSSProperties = { fontSize: "13px", color: "var(--nm-text-muted)", padding: "6px 10px", borderRadius: "8px", background: "var(--nm-bg)" }
   if (p?.running) {
     const pct = p.total ? Math.round((p.done / p.total) * 100) : 0
     return (
       <div className="nm-flat" style={style}>
         🔍 {L("Checking other shops in the block", "ब्लॉक की दूसरी दुकानें जाँच रहे हैं")}: {p.done}/{p.total || "…"} · {p.found} {L("found", "मिले")}
-        <div style={{ height: "4px", background: "var(--nm-shadow-dark)", borderRadius: "2px", marginTop: "5px", overflow: "hidden" }}>
-          <div style={{ width: `${pct}%`, height: "100%", background: "var(--nm-green)", transition: "width 0.3s" }} />
+        <div style={{ height: "6px", background: "var(--nm-line)", borderRadius: "3px", marginTop: "6px", overflow: "hidden" }}>
+          <div style={{ width: `${pct}%`, height: "100%", background: "var(--nm-accent)", transition: "width 0.3s" }} />
         </div>
       </div>
     )
   }
   if (p?.error) return <p style={style}>⚠ {L("Other-shop check stopped; press the button to continue.", "दूसरी दुकान की जाँच रुकी; आगे चलाने के लिए बटन दबाएँ।")}</p>
-  if (last) return <p style={style}>✓ {L("Other shops in the block checked", "ब्लॉक की दूसरी दुकानें जाँची गईं")}: {new Date(last).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
+  if (p?.failed) {
+    return (
+      <p className="nm-stale" style={{ borderRadius: "10px" }}>
+        ⚠ {L(`ePoS did not give the list of ${p.failed} shops. Press the button again to check only those.`,
+             `${p.failed} दुकानों की सूची ePoS से नहीं आई। सिर्फ उन्हें जाँचने के लिए बटन फिर दबाएं।`)}
+      </p>
+    )
+  }
+  if (last && checked) return <p style={style}>✓ {L("Other shops in the block checked", "ब्लॉक की दूसरी दुकानें जाँची गईं")}: {new Date(last).toLocaleString(undefined, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}</p>
   return null
 }

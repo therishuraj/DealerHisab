@@ -1,11 +1,13 @@
 "use client"
-// Starts the other-shop check. It never starts by itself: the dealer presses this.
+// "Remove cards taken at other shops": looks for the Baaki cards in the other
+// shops' lists and moves the ones found to the second tab. It never starts by
+// itself: the dealer presses this.
 import { useEffect, useState } from "react"
 import { isPaid } from "@/lib/plan"
 import { startScan, subscribeScan } from "@/lib/scan"
 import { useL } from "@/lib/tr"
 
-export default function ScanButton({ fps, month, year, disabled }: { fps: string; month: number; year: number; disabled?: boolean }) {
+export default function ScanButton({ fps, month, year, again }: { fps: string; month: number; year: number; again?: boolean }) {
   const L = useL()
   const [running, setRunning] = useState(false)
 
@@ -18,15 +20,17 @@ export default function ScanButton({ fps, month, year, disabled }: { fps: string
 
   if (!isPaid()) return null
   return (
-    <div style={{ marginBottom: "12px" }}>
-      <button onClick={() => { void startScan(fps, month, year) }} disabled={disabled || running} className="nm-btn-primary"
-        style={{ width: "100%", padding: "11px", fontSize: "13px", opacity: disabled || running ? 0.6 : 1 }}>
-        🔍 {L("Check other shops", "दूसरी दुकान चेक करें")}
+    <div>
+      <button onClick={() => { void startScan(fps, month, year) }} disabled={running} className={again ? "nm-btn-secondary" : "nm-btn-primary"}
+        style={{ width: "100%", padding: "13px 10px", fontSize: "16px", opacity: running ? 0.6 : 1 }}>
+        🏪 {again ? L("Check other shops again", "दूसरी दुकानें फिर से जाँचें") : L("Remove cards taken at other shops", "दूसरी दुकान से लिया हटाएं")}
       </button>
-      <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "6px", lineHeight: 1.5 }}>
-        {L("Reads the ration lists of other shops in your block from ePoS. Saves only matches on this phone: RC, shop, date, kg.",
-           "ePoS से आपके ब्लॉक की दूसरी दुकानों की राशन सूची पढ़ता है। इस फ़ोन में सिर्फ़ मिले हुए कार्ड सेव होते हैं: RC, दुकान, तारीख, किलो।")}
-      </p>
+      {!again && !running && (
+        <p style={{ fontSize: "13px", color: "var(--nm-text-faint)", marginTop: "6px", lineHeight: 1.5 }}>
+          {L("Looks for these cards in the ePoS lists of the other shops in your block. Cards found move to the second tab. Only matches are saved on this phone.",
+             "आपके ब्लॉक की दूसरी दुकानों की ePoS सूची में ये कार्ड खोजता है। मिले हुए कार्ड दूसरे टैब में चले जाते हैं। इस फ़ोन में सिर्फ मिले हुए कार्ड सेव होते हैं।")}
+        </p>
+      )}
     </div>
   )
 }

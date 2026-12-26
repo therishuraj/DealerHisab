@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation"
 import { useFpsId, useMonthParam, dashboardUrl } from "@/lib/useFpsId"
 import type { Dealer, SchemeSplit, Stock, StockRegister } from "@/lib/types"
 import { useLang } from "@/lib/LanguageContext"
-import { mName } from "@/lib/i18n"
+import { mName, mShort } from "@/lib/i18n"
 import { useL } from "@/lib/tr"
 import TopBar from "@/components/TopBar"
 import MonthPicker from "@/components/MonthPicker"
@@ -87,7 +87,7 @@ export default function StockPage() {
     rice: Math.round(history.reduce((a, h) => a + h.rice, 0) / history.length),
   } : null
   const card: React.CSSProperties = { padding: "14px" }
-  const h: React.CSSProperties = { fontSize: "13px", fontWeight: 700, color: "var(--nm-text)", marginBottom: "10px" }
+  const h: React.CSSProperties = { fontSize: "15px", fontWeight: 700, color: "var(--nm-text)", marginBottom: "10px" }
 
   return (
     <div className="nm-surface min-h-screen">
@@ -101,40 +101,28 @@ export default function StockPage() {
           {reg ? (
             <>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px", marginBottom: "10px" }}>
-                <Big label={`🌾 ${L("Wheat left", "गेहूं बचा")}`} value={kg(reg.wheat_left)} neg={reg.wheat_left < 0} />
-                <Big label={`🍚 ${L("Rice left", "चावल बचा")}`} value={kg(reg.rice_left)} neg={reg.rice_left < 0} />
+                <Big label={`🌾 ${L("Wheat left", "गेहूं बचा")}`} value={kg(reg.wheat_left)} neg={reg.wheat_left < 0} color="var(--nm-wheat)" />
+                <Big label={`🍚 ${L("Rice left", "चावल बचा")}`} value={kg(reg.rice_left)} neg={reg.rice_left < 0} color="var(--nm-rice)" />
               </div>
-              <div style={{ overflowX: "auto" }}>
-                <table style={{ width: "100%", borderCollapse: "collapse", fontSize: "11px", color: "var(--nm-text)" }}>
-                  <thead>
-                    <tr style={{ color: "var(--nm-text-faint)", textAlign: "right" }}>
-                      <th style={{ textAlign: "left", padding: "4px" }}>{L("Item", "सामान")}</th>
-                      <th style={{ padding: "4px" }}>{L("Opening", "शुरुआती")}</th>
-                      <th style={{ padding: "4px" }}>{L("Received", "मिला")}</th>
-                      <th style={{ padding: "4px" }}>{L("Issued", "बांटा")}</th>
-                      <th style={{ padding: "4px" }}>{L("Left", "बचा")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {reg.lines.map(l => (
-                      <tr key={l.item} style={{ borderTop: "1px solid var(--nm-shadow-dark)", textAlign: "right" }}>
-                        <td style={{ textAlign: "left", padding: "5px 4px" }}>{l.item}</td>
-                        <td style={{ padding: "5px 4px" }}>{l.opening}</td>
-                        <td style={{ padding: "5px 4px" }}>{l.received}</td>
-                        <td style={{ padding: "5px 4px" }}>{l.issued}</td>
-                        <td style={{ padding: "5px 4px", fontWeight: 700, color: l.closing < 0 ? "var(--nm-red)" : undefined }}>{l.closing}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "8px" }}>
+              {/* One block per item: its name on a full line, then the numbers in equal columns */}
+              {reg.lines.filter(l => l.opening || l.received || l.issued || l.closing).map(l => (
+                <div key={l.item} style={{ borderTop: "1px solid var(--nm-line)", padding: "10px 0" }}>
+                  <p style={{ fontSize: "15px", fontWeight: 700, color: "var(--nm-text)", marginBottom: "6px" }}>{l.item} <span style={{ fontWeight: 500, color: "var(--nm-text-faint)" }}>(kg)</span></p>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "6px" }}>
+                    <Cell4 label={L("Opening", "शुरुआती")} value={l.opening} />
+                    <Cell4 label={L("Received", "मिला")} value={l.received} />
+                    <Cell4 label={L("Issued", "बांटा")} value={l.issued} />
+                    <Cell4 label={L("Left", "बचा")} value={l.closing} bold />
+                  </div>
+                </div>
+              ))}
+              <p style={{ fontSize: "12px", color: "var(--nm-text-faint)", marginTop: "8px" }}>
                 {L("All rice types are added together for “rice left”. ePoS updated", "“चावल बचा” में सभी तरह के चावल जोड़े गए हैं। ePoS अपडेट")}: {reg.refreshed || "—"} · {L("saved", "सेव")}: {new Date(reg.fetched_at).toLocaleString()}
-                {!askCaptcha && <> · <button onClick={() => setAskCaptcha(true)} style={{ background: "none", border: "none", color: "var(--nm-green)", textDecoration: "underline", fontSize: "10px", cursor: "pointer", padding: 0 }}>{L("Update", "अपडेट करें")}</button></>}
+                {!askCaptcha && <> · <button onClick={() => setAskCaptcha(true)} style={{ background: "none", border: "none", color: "var(--nm-accent)", textDecoration: "underline", fontSize: "12px", cursor: "pointer", padding: 0 }}>{L("Update", "अपडेट करें")}</button></>}
               </p>
             </>
           ) : (
-            <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", marginBottom: "8px" }}>
+            <p style={{ fontSize: "14px", color: "var(--nm-text-muted)", marginBottom: "8px" }}>
               {L("Not loaded yet for this month.", "इस महीने का अभी लोड नहीं हुआ।")}
             </p>
           )}
@@ -152,7 +140,7 @@ export default function StockPage() {
         {split && (
           <div className="nm-raised-sm" style={card}>
             <p style={h}>{L("Given out this month (from transactions)", "इस महीने बांटा (लेन-देन से)")}</p>
-            <div style={{ display: "grid", gridTemplateColumns: "auto 1fr 1fr 1fr", gap: "6px 12px", fontSize: "12px", color: "var(--nm-text)" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "auto 1fr 1fr 1fr", gap: "6px 12px", fontSize: "14px", color: "var(--nm-text)" }}>
               <b />
               <b style={{ textAlign: "right" }}>{L("Cards", "कार्ड")}</b>
               <b style={{ textAlign: "right" }}>🌾 {L("Wheat", "गेहूं")}</b>
@@ -162,7 +150,7 @@ export default function StockPage() {
               ))}
               <Row4 a={L("Total", "कुल")} b={String(split.PHH.cards + split.AAY.cards)} c={kg(split.PHH.wheat + split.AAY.wheat)} d={kg(split.PHH.rice + split.AAY.rice)} bold />
             </div>
-            <p style={{ fontSize: "10px", color: "var(--nm-text-faint)", marginTop: "8px" }}>
+            <p style={{ fontSize: "12px", color: "var(--nm-text-faint)", marginTop: "8px" }}>
               {L("The ePoS stock register does not split stock left by PHH/AAY, so only what was given out is shown per scheme.", "ePoS स्टॉक रजिस्टर में बचा स्टॉक PHH/AAY अलग नहीं दिखता, इसलिए योजना के हिसाब से सिर्फ बांटा हुआ दिखा रहे हैं।")}
             </p>
           </div>
@@ -171,25 +159,25 @@ export default function StockPage() {
         {/* Estimate */}
         {avg && (
           <div className="nm-raised-sm" style={card}>
-            <p style={{ ...h, color: "var(--nm-green)", marginBottom: "4px" }}>{t.predictionTitle}</p>
-            <p style={{ fontSize: "11px", color: "var(--nm-text-muted)", marginBottom: "10px" }}>
-              {L(`Average given out in the last ${history.length} months`, `पिछले ${history.length} महीने में औसत बांटा`)}: {history.map(x => mName(x.month, lang).slice(0, 3)).join(", ")}
+            <p style={{ ...h, color: "var(--nm-accent)", marginBottom: "4px" }}>{t.predictionTitle}</p>
+            <p style={{ fontSize: "13px", color: "var(--nm-text-muted)", marginBottom: "10px" }}>
+              {L(`Average given out in the last ${history.length} months`, `पिछले ${history.length} महीने में औसत बांटा`)}: {history.map(x => mShort(x.month, lang)).join(", ")}
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
-              <Big label={`🌾 ${L("Wheat", "गेहूं")}`} value={kg(avg.wheat)} />
-              <Big label={`🍚 ${L("Rice", "चावल")}`} value={kg(avg.rice)} />
+              <Big label={`🌾 ${L("Wheat", "गेहूं")}`} value={kg(avg.wheat)} color="var(--nm-wheat)" />
+              <Big label={`🍚 ${L("Rice", "चावल")}`} value={kg(avg.rice)} color="var(--nm-rice)" />
             </div>
           </div>
         )}
 
         {/* Manual entry (fallback) */}
         <details className="nm-raised" style={{ padding: "14px 16px" }} open={!!stock?.has_data}>
-          <summary style={{ fontSize: "13px", fontWeight: 700, color: "var(--nm-text)", cursor: "pointer" }}>
+          <summary style={{ fontSize: "15px", fontWeight: 700, color: "var(--nm-text)", cursor: "pointer" }}>
             ✍ {L("Manual entry (if ePoS doesn't load)", "हाथ से भरें (अगर ePoS न चले)")}
           </summary>
           <div style={{ marginTop: "14px" }}>
           <div>
-          <p style={{ fontWeight: 700, fontSize: "15px", color: "var(--nm-text)", marginBottom: "14px" }}>
+          <p style={{ fontWeight: 700, fontSize: "17px", color: "var(--nm-text)", marginBottom: "14px" }}>
             {mName(month, lang)} {year} {t.stockEntry}
           </p>
 
@@ -210,23 +198,23 @@ export default function StockPage() {
             )}
 
             <div>
-              <label style={{ fontSize: "11px", fontWeight: 600, color: "var(--nm-text-muted)", display: "block", marginBottom: "5px" }}>{t.notesOptional}</label>
+              <label style={{ fontSize: "13px", fontWeight: 600, color: "var(--nm-text-muted)", display: "block", marginBottom: "5px" }}>{t.notesOptional}</label>
               <textarea
                 className="nm-input"
                 value={notes}
                 onChange={e => setNotes(e.target.value)}
                 placeholder={t.notesPlaceholder}
                 rows={2}
-                style={{ resize: "none", fontSize: "13px" }}
+                style={{ resize: "none", fontSize: "15px" }}
               />
             </div>
 
-            <button type="submit" disabled={saving} className="nm-btn-primary" style={{ padding: "13px", fontSize: "15px" }}>
+            <button type="submit" disabled={saving} className="nm-btn-primary" style={{ padding: "13px", fontSize: "17px" }}>
               {saving ? t.savingBtn : t.saveBtn}
             </button>
 
             {saveMsg && (
-              <p style={{ textAlign: "center", fontSize: "13px" }}>{saveMsg}</p>
+              <p style={{ textAlign: "center", fontSize: "15px" }}>{saveMsg}</p>
             )}
           </form>
           </div>
@@ -237,11 +225,22 @@ export default function StockPage() {
   )
 }
 
-function Big({ label, value, neg }: { label: string; value: string; neg?: boolean }) {
+function Cell4({ label, value, bold }: { label: string; value: number; bold?: boolean }) {
   return (
-    <div className="nm-flat" style={{ padding: "10px", textAlign: "center" }}>
-      <p style={{ fontSize: "11px", color: "var(--nm-text-muted)", marginBottom: "3px" }}>{label}</p>
-      <p style={{ fontSize: "20px", fontWeight: 800, color: neg ? "var(--nm-red)" : "var(--nm-green)" }}>{value}</p>
+    <div style={{ minWidth: 0 }}>
+      <p style={{ fontSize: "13px", color: "var(--nm-text-muted)" }}>{label}</p>
+      <p style={{ fontSize: "15px", fontWeight: bold ? 800 : 600, fontVariantNumeric: "tabular-nums", color: value < 0 ? "var(--nm-red)" : "var(--nm-text)" }}>
+        {value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}
+      </p>
+    </div>
+  )
+}
+
+function Big({ label, value, neg, color }: { label: string; value: string; neg?: boolean; color: string }) {
+  return (
+    <div className="nm-flat" style={{ padding: "12px 8px", textAlign: "center" }}>
+      <p style={{ fontSize: "13px", color: "var(--nm-text-muted)", marginBottom: "3px" }}>{label}</p>
+      <p style={{ fontSize: "22px", fontWeight: 800, whiteSpace: "nowrap", color: neg ? "var(--nm-red)" : color }}>{value}</p>
     </div>
   )
 }
@@ -256,14 +255,14 @@ function Row4({ a, b, c, d, bold }: { a: string; b: string; c: string; d: string
 function FormField({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
     <div>
-      <label style={{ fontSize: "11px", fontWeight: 600, color: "var(--nm-text-muted)", display: "block", marginBottom: "5px" }}>{label}</label>
+      <label style={{ fontSize: "13px", fontWeight: 600, color: "var(--nm-text-muted)", display: "block", marginBottom: "5px" }}>{label}</label>
       <input
         className="nm-input"
         type="number" step="0.01" min="0"
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder="0.00"
-        style={{ textAlign: "right", fontSize: "17px", fontWeight: 700, padding: "10px 12px" }}
+        style={{ textAlign: "right", fontSize: "18px", fontWeight: 700, padding: "10px 12px" }}
       />
     </div>
   )
@@ -271,8 +270,8 @@ function FormField({ label, value, onChange }: { label: string; value: string; o
 
 function BalanceRow({ label, val }: { label: string; val: number }) {
   return (
-    <span style={{ fontSize: "12px", color: "var(--nm-text)" }}>
-      {label}: <strong style={{ color: val < 0 ? "var(--nm-red)" : "var(--nm-green)" }}>{val.toFixed(1)} kg</strong>
+    <span style={{ fontSize: "14px", color: "var(--nm-text)" }}>
+      {label}: <strong style={{ color: val < 0 ? "var(--nm-red)" : "var(--nm-mila-fg)" }}>{val.toFixed(1)} kg</strong>
     </span>
   )
 }

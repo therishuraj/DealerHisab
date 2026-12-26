@@ -13,15 +13,20 @@ import Sheet from "./Sheet"
 
 const MAX_BAD = 5
 
-export default function RcListUpload({ fps, status, notListed, onChanged }: {
-  fps: string; status: MasterStatus | null; notListed: PendingItem[]; onChanged: () => void
+export interface UploadResult { file: RcFile; total: number }
+
+export default function RcListUpload({ fps, status, needed, notListed, done, onDone, onChanged }: {
+  fps: string; status: MasterStatus | null; notListed: PendingItem[]
+  needed: boolean   // there is no Baaki without a list: ask for it in full
+  done: UploadResult | null; onDone: (r: UploadResult | null) => void   // kept by the list, which is redrawn after an upload
+  onChanged: () => void
 }) {
   const L = useL()
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState("")
   const [asking, setAsking] = useState<RcFile | null>(null)   // a list is already saved: add or replace?
-  const [done, setDone] = useState<{ file: RcFile; total: number } | null>(null)
+
   const closeAsk = useCallback(() => setAsking(null), [])
 
   const problem: Record<RcFileProblem, string> = {
@@ -56,14 +61,14 @@ export default function RcListUpload({ fps, status, notListed, onChanged }: {
   const save = (file: RcFile, mode: "add" | "replace") => run(async () => {
     setAsking(null)
     const res = await saveRcList(fps, file, mode)
-    setDone({ file, total: res.total })
+    onDone({ file, total: res.total })
     onChanged()
   })
 
   function choose(e: React.ChangeEvent<HTMLInputElement>) {
     const picked = e.target.files?.[0]
     if (!picked) return
-    setDone(null)
+    onDone(null)
     void run(async () => {
       const file = await readRcFile(picked)
       if (status?.has_master) setAsking(file)
@@ -73,42 +78,47 @@ export default function RcListUpload({ fps, status, notListed, onChanged }: {
 
   function remove() {
     if (!confirm(L("Remove the uploaded RC list from this phone?", "अपलोड की गई RC सूची इस फ़ोन से हटाएं?"))) return
-    setDone(null)
+    onDone(null)
     void run(async () => { await removeRcList(fps); onChanged() })
   }
 
-  const small: React.CSSProperties = { fontSize: "11px", color: "var(--nm-text-muted)", lineHeight: 1.5 }
-  const btn: React.CSSProperties = { padding: "10px", fontSize: "13px", opacity: busy ? 0.6 : 1 }
+  const small: React.CSSProperties = { fontSize: "13px", color: "var(--nm-text-muted)", lineHeight: 1.5 }
+  const btn: React.CSSProperties = { padding: "10px", fontSize: "15px", opacity: busy ? 0.6 : 1 }
   const has = !!status?.has_master
 
   return (
-    <div className="nm-raised" style={{ padding: "14px", display: "flex", flexDirection: "column", gap: "10px" }}>
-      <div>
-        <p style={{ fontSize: "13px", fontWeight: 700, color: "var(--nm-text)" }}>
-          📂 {has
-            ? `${L("Your RC list", "आपकी RC सूची")}: ${status?.total} ${L("cards", "कार्ड")}`
-            : L("Upload RC list (Excel or CSV)", "RC सूची अपलोड करें (Excel या CSV)")}
-        </p>
-        <p style={{ ...small, marginTop: "3px" }}>
-          {has
-            ? `${L("Saved", "सेव किया")}: ${shortDate(status?.uploaded_at ?? "")} · ${L("only on this phone", "सिर्फ इस फ़ोन में")}`
-            : L("One new 12-digit RC number per row: your own cards and your regular customers from other shops. The list stays on this phone.",
-                "हर लाइन में एक नया 12 अंकों वाला RC नंबर: आपके अपने कार्ड और दूसरी दुकान के नियमित ग्राहक। सूची सिर्फ इस फ़ोन में रहेगी।")}
-        </p>
-      </div>
-
-      <div style={{ display: "flex", gap: "8px" }}>
-        <button onClick={() => input.current?.click()} disabled={busy} className={has ? "nm-btn-secondary" : "nm-btn-primary"} style={{ ...btn, flex: 1 }}>
-          {busy ? L("Reading…", "पढ़ रहे हैं…") : has ? L("Upload another file", "दूसरी फ़ाइल अपलोड करें") : L("Choose file", "फ़ाइल चुनें")}
-        </button>
-        {has && (
-          <button onClick={remove} disabled={busy} className="nm-btn-secondary" style={{ ...btn, color: "var(--nm-red)" }}>
+    <div className={has || needed ? "nm-flat" : undefined} style={{ padding: has || needed ? "12px 14px" : 0, display: "flex", flexDirection: "column", gap: "10px" }}>
+      {/* No file-type filter: Android greys out many CSV files because of a wrong type. */}
+      <input ref={input} type="file" aria-label={L("RC list file", "RC सूची फ़ाइल")} style={{ display: "none" }} onChange={choose} />
+      {has ? (
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <div style={{ flex: 1, minWidth: 0 }}>
+            <p style={{ fontSize: "15px", fontWeight: 700, color: "var(--nm-text)", lineHeight: 1.35 }}>
+              📂 {L("RC list", "RC सूची")}: {status?.total}
+            </p>
+            <p style={small}>{shortDate(status?.uploaded_at ?? "")} · {L("only on this phone", "सिर्फ इस फ़ोन में")}</p>
+          </div>
+          <button onClick={() => input.current?.click()} disabled={busy} className="nm-btn-secondary" style={{ ...btn, padding: "9px 11px" }}>
+            {busy ? L("Reading…", "पढ़ रहे हैं…") : L("New file", "नई फ़ाइल")}
+          </button>
+          <button onClick={remove} disabled={busy} className="nm-btn-secondary" style={{ ...btn, padding: "9px 11px", color: "var(--nm-red)" }}>
             {L("Remove", "हटाएं")}
           </button>
-        )}
-        {/* No file-type filter: Android greys out many CSV files because of a wrong type. */}
-        <input ref={input} type="file" aria-label={L("RC list file", "RC सूची फ़ाइल")} style={{ display: "none" }} onChange={choose} />
-      </div>
+        </div>
+      ) : (
+        <>
+          <button onClick={() => input.current?.click()} disabled={busy} className={needed ? "nm-btn-primary" : "nm-btn-secondary"}
+            style={{ ...btn, padding: "12px 8px", fontSize: needed ? "16px" : "15px" }}>
+            📂 {busy ? L("Reading…", "पढ़ रहे हैं…") : L("Upload RC list (Excel/CSV)", "RC सूची अपलोड करें (Excel/CSV)")}
+          </button>
+          {needed && (
+            <p style={small}>
+              {L("One new 12-digit RC number per row: your own cards and your regular customers from other shops. The list stays on this phone.",
+                 "हर लाइन में एक नया 12 अंकों वाला RC नंबर: आपके अपने कार्ड और दूसरी दुकान के नियमित ग्राहक। सूची सिर्फ इस फ़ोन में रहेगी।")}
+            </p>
+          )}
+        </>
+      )}
 
       {error && <p role="alert" style={{ ...small, color: "var(--nm-red)" }}>❌ {error}</p>}
 
@@ -129,8 +139,8 @@ export default function RcListUpload({ fps, status, notListed, onChanged }: {
             {L(`${notListed.length} cards collected from you this month but are not in your list.`,
                `${notListed.length} कार्ड इस महीने आपसे राशन ले गए, पर आपकी सूची में नहीं हैं।`)}
           </p>
-          <button disabled={busy} className="nm-btn-secondary" style={{ padding: "7px 10px", fontSize: "12px", flexShrink: 0 }}
-            onClick={() => { setDone(null); void run(async () => { await addToRcList(fps, notListed); onChanged() }) }}>
+          <button disabled={busy} className="nm-btn-secondary" style={{ padding: "7px 10px", fontSize: "14px", flexShrink: 0 }}
+            onClick={() => { onDone(null); void run(async () => { await addToRcList(fps, notListed); onChanged() }) }}>
             {L("Add to list", "सूची में जोड़ें")}
           </button>
         </div>
@@ -139,7 +149,7 @@ export default function RcListUpload({ fps, status, notListed, onChanged }: {
       {asking && (
         <Sheet title={L("Save this RC list", "यह RC सूची सेव करें")} onClose={closeAsk}>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <p style={{ ...small, fontSize: "13px" }}>
+            <p style={{ ...small, fontSize: "15px" }}>
               {L(`The file has ${asking.rows.length} RC numbers. Your saved list has ${status?.total}.`,
                  `फ़ाइल में ${asking.rows.length} RC नंबर हैं। आपकी सेव सूची में ${status?.total} हैं।`)}
             </p>

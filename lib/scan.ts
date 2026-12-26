@@ -1,18 +1,15 @@
 // The other-shop check. A Baaki card may have taken ration at another dealer
-// (portability). When the dealer presses the button on the Baaki screen, this
+// (portability). When the dealer presses the button in the Baaki tab, this
 // reads the transaction lists of the other shops in the same block, 2 at a time, and saves only the matches:
 // RC, other shop, date, kg. Other dealers' data is not kept.
 //
 // Shops whose cards come to this shop are read first (portability mostly goes
-// between neighbours), so most finds show up in the first few seconds. Shops
-// with no portability are skipped: one of this shop's cards taking ration
-// there would count as portability. Next time only shops whose portability
-// count went up are read again, and only the cards still in Baaki are looked for. Progress is saved after each
+// between neighbours), so most finds show up in the first few seconds. Every
+// shop that gave ration is read, also those without portability: Baaki has
+// regular visitors whose home is another shop, and collecting at home is not
+// portability. Next time only shops with new transactions are read again, and
+// only the cards still in Baaki are looked for. Progress is saved after each
 // shop, so a stopped check carries on where it left off.
-//
-// An uploaded RC list also has regular visitors whose home is another shop. If
-// they collect there, it is not portability, so with a list every shop that
-// has transactions is read.
 import { askDate, ensureTx, fetchDealer, fetchPendingList, fetchShopList } from "./api"
 import { groupByCard, neighboursFirst, parseRc, parseShopCounts, prevMonth } from "./logic"
 import { log } from "./log"
@@ -29,6 +26,7 @@ export interface ScanProgress {
   done: number      // shops read in this run
   total: number     // shops to read in this run
   found: number     // cards found at other shops in this run
+  failed: number    // shops ePoS did not give in this run; the next press reads them
   finished_at: string | null
   error?: string
 }
@@ -59,14 +57,14 @@ export async function lastScan(fps: string, m: number, y: number): Promise<ScanS
  */
 export function startScan(fps: string, month: number, year: number): Promise<ScanProgress> {
   if (!isPaid()) {
-    return Promise.resolve({ fps, month, year, running: false, done: 0, total: 0, found: 0, finished_at: null })
+    return Promise.resolve({ fps, month, year, running: false, done: 0, total: 0, found: 0, failed: 0, finished_at: null })
   }
   const key = keyOf(fps, month, year)
   if (current && current.key === key) return current.promise
   if (current) current.cancelled = true
   const job = {
     key, cancelled: false,
-    progress: { fps, month, year, running: true, done: 0, total: 0, found: 0, finished_at: null } as ScanProgress,
+    progress: { fps, month, year, running: true, done: 0, total: 0, found: 0, failed: 0, finished_at: null } as ScanProgress,
     promise: null as unknown as Promise<ScanProgress>,
   }
   current = job
@@ -85,8 +83,7 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
     const dealer = await fetchDealer(fps)
     const baaki = await fetchPendingList(fps, month, year)
     const targets = new Set(baaki.pending.map(x => x.rc_number))
-    const all = baaki.list_used > 0
-    const count = (s: { avail_trans: number; avail_port_trans: number }) => (all ? s.avail_trans : s.avail_port_trans)
+
     if (!targets.size) return finish(job)
 
     const date = askDate(month, year)
@@ -94,16 +91,16 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
 
     let state = await store.getScan(fps, month, year)
     const newCards = !state || [...targets].some(rc => !state!.checked.includes(rc))
-    if (!state || newCards || !!state.all !== all) {
-      // Cards not looked for before: every shop has to be read again.
-      state = { key: "", fps_id: fps, month, year, all, dealers: {}, checked: [...targets], total: 0, finished_at: null, updated_at: "" }
+    if (!state?.all || newCards) {
+      // Cards not looked for before (or an old check that skipped shops): every shop has to be read again.
+      state = { key: "", fps_id: fps, month, year, all: true, dealers: {}, checked: [...targets], total: 0, finished_at: null, updated_at: "" }
     }
     const st = state
     const own: TxRow[][] = [await ensureTx(fps, month, year).catch(() => [])]
     let [pm, py] = [month, year]
     for (let i = 0; i < 3; i++) { [pm, py] = prevMonth(pm, py); own.push((await store.getTx(fps, pm, py))?.rows ?? []) }
     const todo = neighboursFirst(
-      shops.filter(s => s.fps_id !== fps && count(s) > 0 && st.dealers[s.fps_id] !== count(s)), own)
+      shops.filter(s => s.fps_id !== fps && s.avail_trans > 0 && st.dealers[s.fps_id] !== s.avail_trans), own)
     p.total = todo.length
     st.total = todo.length
     st.finished_at = null
@@ -127,10 +124,11 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
             })
             p.found++
           }
-          st.dealers[shop.fps_id] = count(shop)
+          st.dealers[shop.fps_id] = shop.avail_trans
           await store.putScan(st)
         } catch (e) {
           log.warn("scan", `Shop ${shop.fps_id} could not be read`, e)
+          p.failed++
         }
         p.done++
         emit(p)
@@ -138,6 +136,7 @@ async function run(job: { key: string; progress: ScanProgress; cancelled: boolea
     }
     await Promise.all(Array.from({ length: WORKERS }, worker))
     if (job.cancelled) { p.running = false; emit(p); return p }
+    if (p.failed) { p.running = false; emit(p); return p }   // not finished: some shops are still unread
     st.finished_at = new Date().toISOString()
     await store.putScan(st)
     return finish(job, st.finished_at)

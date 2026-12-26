@@ -49,14 +49,18 @@ try {
   const ctx = await browser.newContext({ viewport: { width: 360, height: 640 }, deviceScaleFactor: 3 })
   await ctx.addInitScript(() => { localStorage.setItem("dealerhisab_notice_seen", "1"); sessionStorage.setItem("dealerhisab_started", "1") })
   const page = await ctx.newPage()
-  const shot = async (n, url, ready) => {
+  const shot = async (n, url, ready, open) => {
     await page.goto(base + url)
     await page.getByText(ready).first().waitFor({ timeout: 60_000 })
+    await open?.()
     await page.waitForTimeout(2500)
     await page.screenshot({ path: `${STORE}/screenshot-${n}.png` })
   }
   await shot("1-dashboard", "/dashboard/?fps=DEMO", "DEMO DEALER")
-  await shot("2-baaki", "/dashboard/pending/?fps=DEMO", /Did not come|बिल्कुल नहीं आए/)
+  await shot("2-baaki", "/dashboard/?fps=DEMO", /^⏳/, async () => {
+    await page.getByRole("button", { name: /^⏳/ }).click()
+    await page.locator(".nm-listbox").evaluate(e => e.scrollIntoView())
+  })
   await shot("3-stock", "/dashboard/stock/?fps=DEMO", "DEMO DEALER")
   await shot("4-settings", "/settings/?fps=DEMO", "DEMO DEALER")
 } finally { await browser.close(); server.close() }

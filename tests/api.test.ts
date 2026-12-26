@@ -3,7 +3,7 @@ import { IDBFactory } from "fake-indexeddb"
 import * as api from "@/lib/api"
 import { makeDemoPortal, demoCaptchaAnswer } from "@/lib/demo"
 import { APP_USER_AGENT, setPortalForTests, type Portal } from "@/lib/portal"
-import { setBaakiBase } from "@/lib/prefs"
+import { forgetShop, getHomeRoute, getLastRoute, saveLastRoute, setBaakiBase } from "@/lib/prefs"
 import { _resetForTests, store } from "@/lib/store"
 import * as plan from "@/lib/plan"
 import { _resetScan, startScan } from "@/lib/scan"
@@ -271,7 +271,7 @@ describe("on-phone api", () => {
     let list = await api.fetchPendingList(FPS, M, Y)
     expect(list.pending.map(x => x.rc_number)).toEqual(["3", "4"])
     expect(list.elsewhere).toEqual([expect.objectContaining({ rc_number: "2", elsewhere: expect.objectContaining({ other_fps: "S1", source: "scan", wheat: 5 }) })])
-    expect((await api.fetchStats(FPS, M, Y))).toMatchObject({ baaki: 2, elsewhere: 1 })
+    expect((await api.fetchStats(FPS, M, Y))).toMatchObject({ baaki: 2, elsewhere: 1, checked: true })
 
     // next time: only S2 has new transactions, and card 3 is there now
     calls.length = 0
@@ -282,6 +282,67 @@ describe("on-phone api", () => {
     expect(r2.found).toBe(1)
     list = await api.fetchPendingList(FPS, M, Y)
     expect(list.pending.map(x => x.rc_number)).toEqual(["4"])
+  })
+
+  it("other-shop check: 'taken nowhere' only when every shop was read; the next press reads the ones that failed", async () => {
+    let broken = true
+    const read: string[] = []
+    const p: Portal = {
+      async post(path, body) {
+        const b = body as Record<string, string>
+        if (path.endsWith("/office")) return { data: [{ afso_code: "00002" }] }
+        if (path.endsWith("/fps")) return { data: [
+          { fps_id: FPS, del_name: "DEMO DEALER", total_cards: 10, avail_trans: 1 },
+          { fps_id: "S1", avail_trans: 5, avail_port_trans: 5 }, { fps_id: "S2", avail_trans: 7, avail_port_trans: 7 },
+        ] }
+        if (b.fpsId === FPS) {
+          const [y, m] = String(b.date).split("-").map(Number)
+          return { data: m === M && y === Y ? [tx("1", ymd(y, m, 2))] : ["1", "2", "3"].map(c => tx(c, ymd(y, m, 5))) }
+        }
+        read.push(b.fpsId)
+        if (b.fpsId === "S2" && broken) throw new Error("ePoS is slow")
+        return { data: b.fpsId === "S2" ? [tx("3", ymd(Y, M, 9))] : [] }
+      },
+      async get() { throw new Error("no") },
+    }
+    setPortalForTests(p)
+    expect((await api.fetchPendingList(FPS, M, Y)).checked).toBe(false)
+    expect(await startScan(FPS, M, Y)).toMatchObject({ done: 2, failed: 1, found: 0, finished_at: null })
+    expect(await api.fetchPendingList(FPS, M, Y)).toMatchObject({ checked: false, elsewhere: [] })
+
+    broken = false
+    read.length = 0
+    expect(await startScan(FPS, M, Y)).toMatchObject({ failed: 0, found: 1, finished_at: expect.any(String) })
+    expect(read).toEqual(["S2"])
+    const list = await api.fetchPendingList(FPS, M, Y)
+    expect(list.checked).toBe(true)
+    expect([list.pending, list.elsewhere].map(l => l.map(x => x.rc_number))).toEqual([["2"], ["3"]])
+  })
+
+  it("charts: cards (not receipts) per day, and a month ePoS did not give is not shown as 0", async () => {
+    const { p } = fakePortal((m, y) => {
+      if (m === M && y === Y) return [tx("1", ymd(y, m, 1), 5, 0, 1), tx("1", ymd(y, m, 1), 0, 5, 2), tx("2", ymd(y, m, 1)), tx("1", ymd(y, m, 2), 0, 1, 3)]
+      if (m === (M + 9) % 12 + 1) throw new Error("ePoS is slow")   // 2 months ago
+      return [tx("1", ymd(y, m, 5)), tx("2", ymd(y, m, 5))]
+    })
+    setPortalForTests(p)
+    expect((await api.fetchDayWise(FPS, M, Y)).data).toEqual([{ date: ymd(Y, M, 1), count: 2 }, { date: ymd(Y, M, 2), count: 1 }])
+    expect((await api.fetchTrends(FPS, 4, M, Y)).trends.map(t => t.distributed)).toEqual([2, null, 2, 2])
+  })
+
+  it("Settings: different cards of the last 3 or 6 months, never the same card under two numbers", async () => {
+    const old = (n: number) => `102300000000000000${String(n).padStart(2, "0")}`, neu = (n: number) => `1019000000${String(n).padStart(2, "0")}`
+    const { p } = fakePortal((m, y) => {
+      if (m === 12) return [tx(neu(1), ymd(y, m, 5)), tx(neu(2), ymd(y, m, 5))]
+      if (m >= 9) return [tx(old(1), ymd(y, m, 5)), tx(old(m), ymd(y, m, 5))]
+      return [tx(old(50 + m), ymd(y, m, 5))]
+    })
+    setPortalForTests(p)
+    await api.discoverDealer(FPS)
+    expect(await api.fetchUniqueCards(FPS, 12, 2025, 3)).toEqual({ cards: 4, months: [9, 10, 11].map(month => ({ month, year: 2025 })) })
+    expect((await api.fetchUniqueCards(FPS, 12, 2025, 6)).cards).toBe(7)
+    // December has new numbers: October and November would count the same cards again
+    expect(await api.fetchUniqueCards(FPS, 1, 2026, 3)).toEqual({ cards: 2, months: [{ month: 12, year: 2025 }] })
   })
 
   it("other-shop check: does nothing when the paid flag is off", async () => {
@@ -310,7 +371,7 @@ describe("on-phone api", () => {
       auths: [], txns: [{ date: "05-12-2026", member: "", type: "Bio", fps: "122300000055", items: [{ name: "Wheat", qty: 5 }] }],
       fetched_at: "" })
     list = await api.fetchPendingList(FPS, M, Y)
-    expect(list.partial).toEqual([expect.objectContaining({ rc_number: "100000000002", elsewhere: expect.objectContaining({ other_fps: "122300000055", source: "details", wheat: 5 }) })])
+    expect(list.elsewhere).toEqual([expect.objectContaining({ rc_number: "100000000002", partial: true, elsewhere: expect.objectContaining({ other_fps: "122300000055", source: "details", wheat: 5 }) })])
 
     // marked by hand, but RC details show nothing taken anywhere → back in Baaki with a warning
     await api.markElsewhere(FPS, "7", M, Y)
@@ -377,7 +438,7 @@ describe("on-phone api", () => {
     expect(await api.fetchPendingList(FPS, M, Y)).toMatchObject({ list_available: false, old_numbers: 3, not_listed: [] })
   })
 
-  it("other-shop check with a list: also finds a regular visitor who collected at their own home shop", async () => {
+  it("other-shop check: also finds a regular visitor who collected at their own home shop", async () => {
     const rc = (n: number) => `10190000000${n}`
     const read: string[] = []
     const p: Portal = {
@@ -399,7 +460,6 @@ describe("on-phone api", () => {
       async get() { throw new Error("no") },
     }
     setPortalForTests(p)
-    // without a list: only shops with portability, as before
     await store.putElsewhere(FPS, "none", M, Y, { other_fps: "", date: "", wheat: 0, rice: 0, source: "manual" })
     await api.saveRcList(FPS, { rows: [], duplicates: 0, bad: [] }, "add")
     await startScan(FPS, M, Y)
@@ -418,6 +478,33 @@ describe("on-phone api", () => {
     read.length = 0
     await startScan(FPS, M, Y)
     expect(read).toEqual([])
+
+    // An older version's check skipped shops without portability: not "taken nowhere" yet, and read again
+    const st = (await store.getScan(FPS, M, Y))!
+    await store.putScan({ ...st, all: undefined, finished_at: "2026-12-20T10:00:00Z" })
+    expect((await api.fetchPendingList(FPS, M, Y)).checked).toBe(false)
+    await startScan(FPS, M, Y)
+    expect(read.sort()).toEqual(["HOME", "PORT"])
+    expect((await api.fetchPendingList(FPS, M, Y)).checked).toBe(true)
+  })
+
+  it("reopens on the dashboard when an older version last showed the separate Baaki screen", () => {
+    localStorage.setItem("dealerhisab_last_route", "/dashboard/pending/?fps=122300000001&m=11&y=2026")
+    expect(getLastRoute()).toBe("/dashboard/?fps=122300000001&m=11&y=2026")
+    expect(getHomeRoute()).toBe("/dashboard/?fps=122300000001")
+  })
+
+  it("opened fresh: the shop's dashboard, never Settings; the FPS ID page only without a shop", () => {
+    localStorage.clear()
+    expect(getHomeRoute()).toBeNull()
+    saveLastRoute("/dashboard/", "?fps=122300000001&m=11&y=2026")
+    saveLastRoute("/settings/", "?fps=122300000001")
+    expect(getLastRoute()).toBe("/settings/?fps=122300000001")      // back from recent apps
+    expect(getHomeRoute()).toBe("/dashboard/?fps=122300000001")     // opened fresh
+    saveLastRoute("/", "")                                          // left the app on the FPS ID page
+    expect(getHomeRoute()).toBe("/dashboard/?fps=122300000001")
+    forgetShop()                                                    // deleted the shop's data
+    expect(getHomeRoute()).toBeNull()
   })
 
   it("DEMO shop: made-up data even inside the Android app, never the real portal", async () => {

@@ -1,7 +1,7 @@
 "use client"
 import { useState } from "react"
 import { useLang } from "@/lib/LanguageContext"
-import { mName } from "@/lib/i18n"
+import { mName, mShort } from "@/lib/i18n"
 
 interface Props {
   month: number
@@ -25,7 +25,7 @@ export default function MonthPicker({ month, year, onChange }: Props) {
       <button
         onClick={() => setOpen(o => !o)}
         style={{
-          fontSize: "12px",
+          fontSize: "14px",
           background: "rgba(255,255,255,0.12)",
           color: "white",
           border: "none",
@@ -35,7 +35,7 @@ export default function MonthPicker({ month, year, onChange }: Props) {
           outline: "none",
         }}
       >
-        {mName(month, lang).slice(0, 3)} {year} ▾
+        {mShort(month, lang)} {year} ▾
       </button>
 
       {open && (
@@ -58,7 +58,7 @@ export default function MonthPicker({ month, year, onChange }: Props) {
             }}
           >
             {/* Year row */}
-            <p style={{ fontSize: "10px", fontWeight: 700, color: "var(--nm-text-faint)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "6px" }}>{t.yearLabel}</p>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "var(--nm-text-faint)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "6px" }}>{t.yearLabel}</p>
             <div style={{ display: "flex", gap: "5px", flexWrap: "wrap", marginBottom: "12px" }}>
               {years.map(y => (
                 <button
@@ -66,12 +66,12 @@ export default function MonthPicker({ month, year, onChange }: Props) {
                   onClick={() => { onChange(month, y); setOpen(false) }}
                   className={year === y ? "nm-pressed" : "nm-flat"}
                   style={{
-                    fontSize: "12px",
+                    fontSize: "14px",
                     padding: "4px 10px",
                     border: "none",
                     borderRadius: "7px",
                     cursor: "pointer",
-                    color: year === y ? "var(--nm-green)" : "var(--nm-text-muted)",
+                    color: year === y ? "var(--nm-accent)" : "var(--nm-text-muted)",
                     fontWeight: year === y ? 800 : 500,
                     outline: "none",
                     background: "transparent",
@@ -83,7 +83,7 @@ export default function MonthPicker({ month, year, onChange }: Props) {
             </div>
 
             {/* Month grid */}
-            <p style={{ fontSize: "10px", fontWeight: 700, color: "var(--nm-text-faint)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "6px" }}>{t.monthLabel}</p>
+            <p style={{ fontSize: "12px", fontWeight: 700, color: "var(--nm-text-faint)", textTransform: "uppercase", letterSpacing: "0.06em", marginBottom: "6px" }}>{t.monthLabel}</p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: "4px" }}>
               {months.map(m => (
                 <button
@@ -91,18 +91,18 @@ export default function MonthPicker({ month, year, onChange }: Props) {
                   onClick={() => { onChange(m, year); setOpen(false) }}
                   className={month === m ? "nm-pressed" : "nm-flat"}
                   style={{
-                    fontSize: "11px",
+                    fontSize: "13px",
                     padding: "5px 2px",
                     border: "none",
                     borderRadius: "7px",
                     cursor: "pointer",
-                    color: month === m ? "var(--nm-green)" : "var(--nm-text-muted)",
+                    color: month === m ? "var(--nm-accent)" : "var(--nm-text-muted)",
                     fontWeight: month === m ? 800 : 500,
                     outline: "none",
                     background: "transparent",
                   }}
                 >
-                  {mName(m, lang).slice(0, 3)}
+                  {mShort(m, lang)}
                 </button>
               ))}
             </div>

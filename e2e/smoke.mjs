@@ -7,7 +7,8 @@ const { base, server } = await serveOut()
 const fail = (m) => { console.error("FAIL:", m); process.exitCode = 1 }
 const browser = await chromium.launch()
 try {
-  const page = await browser.newPage({ viewport: { width: 400, height: 860 } })
+  const phone = await browser.newContext({ viewport: { width: 400, height: 860 } })
+  const page = await phone.newPage()
   const errors = []
   page.on("pageerror", e => errors.push(e.message))
 
@@ -38,18 +39,55 @@ try {
   await page.keyboard.press("Escape")
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click()
 
-  await page.goto(base + "/dashboard/pending/?fps=122300000001")
-  await page.getByText(/बिल्कुल नहीं आए|Did not come/).first().waitFor({ timeout: 60_000 })
+  // The charts: the last 3 months and this month; a number on every day
+  const months = page.locator(".recharts-wrapper").nth(1)
+  if (await months.locator(".recharts-line-dot").count() !== 4 || await months.locator(".recharts-label-list text").count() !== 4) fail("the month chart should be a line with 4 points and 4 numbers")
+  const days = page.locator(".recharts-wrapper").first()
+  if (await days.locator(".recharts-label-list text").count() !== await days.locator(".recharts-bar-rectangle").count()) fail("a day has no number on its bar")
+
+  const dayCard = page.locator(".nm-raised-sm").filter({ has: page.getByRole("heading", { name: /हर दिन कितने कार्ड आए|Cards each day/ }) })
+  if (await months.locator(".recharts-cartesian-grid-horizontal line").count() < 4 || await months.locator(".recharts-cartesian-grid-vertical line").count() < 4) fail("the month chart has no lines behind it")
+  if (await dayCard.getByText(/^(तारीख|Date)$/).count() !== 1 || await dayCard.getByText(/^(कार्ड|Cards)$/).count() !== 1) fail("the day chart should say once which numbers are cards and which are dates")
+  if (await page.getByText("→").count()) fail("an arrow is still on the dashboard")
+
+  // Information about the Mila number is behind its ⓘ, not on the screen
+  const twice = page.getByText(/counts once in Mila|मिला में एक ही गिना जाता है/)
+  if (await twice.count()) fail("the ePoS information should be behind the ⓘ")
+  await page.getByRole("button", { name: /इस नंबर की जानकारी|About this number/ }).click()
+  await page.getByRole("dialog").getByText(/ePoS/).waitFor({ timeout: 5000 })
+  await twice.waitFor()
+  await page.getByRole("dialog").getByRole("button", { name: "Close" }).click()
+
+  // CSV: the file has every Mila card
+  const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()])
+  if (!/^mila_122300000001_\d+_\d+\.csv$/.test(csv.suggestedFilename())) fail("wrong CSV name: " + csv.suggestedFilename())
+
+  // Only the cards scroll: the tabs and the search stay where they are
+  const list = page.locator(".nm-listscroll")
+  const milaTab = page.getByRole("button", { name: /^✅/ })
+  await milaTab.scrollIntoViewIfNeeded()
+  const before = await milaTab.boundingBox()
+  await list.evaluate(e => { e.scrollTop = 2000 })
+  if (!await list.evaluate(e => e.scrollTop > 1000)) fail("the Mila list does not scroll inside its box")
+  if ((await milaTab.boundingBox()).y !== before.y || !await page.getByPlaceholder(/Card number|कार्ड नंबर/).isVisible()) fail("the tabs moved with the list")
+
+  // Baaki is a tab on the same screen
+  await page.getByRole("button", { name: /^⏳/ }).click()
+  await page.getByRole("button", { name: /आपसे नहीं लिया|Not from you/ }).waitFor({ timeout: 60_000 })
 
   // The other-shop check must not start by itself, only from the button
   const scanLine = page.getByText(/Checking other shops|ब्लॉक की दूसरी दुकानें|Other shops in the block checked/)
-  const scanButton = page.getByRole("button", { name: /दूसरी दुकान चेक करें|Check other shops/ })
+  const scanButton = page.getByRole("button", { name: /दूसरी दुकान से लिया हटाएं|Remove cards taken at other shops/ })
   await scanButton.waitFor()
   await page.waitForTimeout(3000)
   if (await scanLine.count()) fail("the other-shop check started without the button")
   await scanButton.click()
   await page.getByText(/Checking other shops|जाँच रहे हैं/).first().waitFor({ timeout: 10_000 })
   await page.getByText(/Other shops in the block checked|जाँची गईं/).first().waitFor({ timeout: 60_000 })
+  await page.getByRole("button", { name: /कहीं नहीं लिया|Taken nowhere/ }).waitFor({ timeout: 10_000 })
+  await page.getByRole("button", { name: /दूसरी दुकान से लिया \([1-9]|Taken at other shop \([1-9]/ }).click()
+  await page.locator(".nm-listscroll").getByText(/^(दुकान|Shop) …\d{5} · \d+ [A-Z][a-z]{2}$/).first().waitFor({ timeout: 10_000 })
+  await page.getByRole("button", { name: /कहीं नहीं लिया|Taken nowhere/ }).click()
 
   // Upload an RC list: first a CSV (made-up numbers, one repeated, one shortened by Excel) …
   const upload = page.locator("input[type=file]")
@@ -71,6 +109,9 @@ try {
   await page.goto(base + "/settings/?fps=122300000001")
   await page.getByText(/Only on this phone|सिर्फ इस फ़ोन पर/).first().waitFor()
   await page.getByText("DEMO DEALER").first().waitFor()
+  await page.getByText(/(Different cards in the last 3 months|पिछले 3 महीने के अलग-अलग कार्ड) \(/).waitFor({ timeout: 10_000 })
+  await page.getByText(/Unique cards of the last 6 months|पिछले 6 महीने के अलग-अलग कार्ड/).click()
+  await page.getByText(/(Different cards in the last 6 months|पिछले 6 महीने के अलग-अलग कार्ड) \(/).waitFor({ timeout: 10_000 })
 
   // Typing DEMO opens the made-up shop
   await page.goto(base + "/")
@@ -80,6 +121,13 @@ try {
   await page.waitForURL(/dashboard\/\?fps=DEMO/, { timeout: 30_000 })
   await page.getByText("DEMO DEALER").first().waitFor({ timeout: 60_000 })
   await page.getByText(/made-up shop/).waitFor()
+
+  // Closed on Settings and opened again: the dashboard of the last shop, not Settings
+  await page.goto(base + "/settings/?fps=122300000001")
+  await page.getByText("DEMO DEALER").first().waitFor()
+  const again = await phone.newPage()
+  await again.goto(base + "/")
+  await again.waitForURL(/dashboard\/\?fps=122300000001$/, { timeout: 10_000 })
 
   if (errors.length) fail("page errors: " + errors.join("; "))
   else console.log("smoke test passed")

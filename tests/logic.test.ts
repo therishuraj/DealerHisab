@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { neighboursFirst, parseShopCounts,
   chooseRows, cleanFpsId, daysBack, extractDistCode, groupByCard, hasBalance, isValidFpsId, lastDay, mergeMaster, normalizePhone,
-  paginate, parseCaptcha, parseMasterCsv, parseRc, parseRcDetails, parseStockRegister, parseSummary,
+  parseCaptcha, parseMasterCsv, parseRc, parseRcDetails, parseStockRegister, parseSummary,
   pendingFromHistory, pendingFromMaster, prevMonth, sameNumbering, timeFromTxnId, txnCount,
 } from "@/lib/logic"
 import type { TxRow } from "@/lib/types"
@@ -177,15 +177,6 @@ describe("beneficiary upload (review #3)", () => {
     expect(result).toMatchObject({ added: 1, updated: 1, unchanged: 1, total: 3 })
     expect(rows.find(r => r.rc_number === "1")).toEqual({ rc_number: "1", scheme: "PHH", member_name: "Ram" })
     expect(rows.find(r => r.rc_number === "5")?.scheme).toBe("PHH")
-  })
-})
-
-describe("paginate", () => {
-  it("pages, clamps bad pages, and 0 means all", () => {
-    const items = Array.from({ length: 500 }, (_, i) => i)
-    expect(paginate(items, 2, 100)[0]).toBe(100)
-    expect(paginate(items, -3, 10)[0]).toBe(0)
-    expect(paginate(items, 1, 0)).toHaveLength(500)
   })
 })
 

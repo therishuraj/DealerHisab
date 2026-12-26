@@ -30,8 +30,15 @@ Run typecheck, lint, tests and e2e before calling a change done.
 - `lib/portal.ts` — request queue: 2 at a time, 300 ms between starts, backs off when the portal is slow.
 - `lib/api.ts` — everything the screens call (stats, Mila, Baaki, RC details, stock register).
 - `lib/scan.ts` — "Dusri dukaan se liya" check of the other shops in the block, started only by the Baaki button
-  (neighbour shops first; only shops whose portability count went up). With an uploaded RC list it reads every shop
-  with transactions, because regular visitors may collect at their own home shop.
+  (neighbour shops first; next time only shops with new transactions). It reads every shop that gave ration,
+  because regular visitors may collect at their own home shop. "कहीं नहीं लिया" shows only after every shop was read.
+- `app/dashboard/page.tsx` — the main screen; Mila and Baaki are tabs in one box (`components/DistributedList.tsx`,
+  `components/BaakiList.tsx`) where only the cards scroll. There is no separate Baaki screen and no page size.
+- `components/NativeShell.tsx` + `lib/prefs.ts` — first screen: opened fresh → the shop's dashboard; back from recent
+  apps → the screen last used. The FPS ID page shows first only when no shop was opened yet.
+- `lib/phone.ts` + `android/.../PhonePlugin.java` — our own small Android plugin: how the app was started, and saving a
+  CSV in the phone's Download folder (a normal web download does nothing inside the app).
+- `app/globals.css` — all colours, day and night, as `--nm-*` variables (4.5 : 1 contrast or better); use these, not new hex colours.
 - `lib/rcfile.ts` — reads the uploaded RC list (Excel .xlsx or CSV); must never take Aadhaar or FPS ID columns for RC numbers.
 - `lib/logic.ts` — pure parsing/calculation functions (unit-tested in `tests/logic.test.ts`).
 - `docs/portal_api.md` — the ePoS endpoints and reply formats.

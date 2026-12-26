@@ -2,49 +2,77 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ── Theme CSS custom properties ───────────────────── */
+/* ── Colours (day, then night). Every text/background pair is at least 4.5 : 1. ── */
 :root {
-  --nm-bg:           #e8ecf1;
-  --nm-shadow-dark:  #c5cad3;
+  --nm-bg:           #faf6ee;
+  --nm-shadow-dark:  #c2c5c9;
   --nm-shadow-light: #ffffff;
-  --nm-text:         #2d3748;
-  --nm-text-muted:   #718096;
-  --nm-text-faint:   #a0aec0;
-  --nm-green:        #4a7c59;
-  --nm-green-dark:   #2f5940;
-  --nm-green-light:  #6b9e7c;
-  --nm-orange:       #e8942a;
+  --nm-edge:         transparent;   /* thin line around boxes; only needed at night */
+  --nm-line:         #d7d7d7;
+  --nm-field:        #6c8da0;       /* line around boxes you type in */
+  --nm-text:         #101c30;
+  --nm-text-muted:   #465469;
+  --nm-text-faint:   #56637a;
+  --nm-accent:       #0e6f86;       /* links, chosen options, the open tab */
+  --nm-top:          #0a5163;       /* top bar */
+  --nm-btn:          #137537;       /* main button */
   --nm-red:          #b91c1c;
-  --nm-blue:         #2563a8;
-  --nm-blue-bg:      #e3f0fb;
+  --nm-error-bg:     #fdeceb;
+  --nm-tab-bg:       #eae8e4;
+  --nm-note-bg:      #dbe9ed;
+  --nm-note-fg:      #0a5163;
+  --nm-tint-label:   #36435a;
+  --nm-mila-bg:      #e0ede5;
+  --nm-mila-fg:      #10632f;
+  --nm-baaki-bg:     #f7e1ea;
+  --nm-baaki-fg:     #a2144f;
+  --nm-shop-bg:      #ece3fa;
+  --nm-shop-fg:      #5d22b8;
+  --nm-wheat:        #7c4a1e;
+  --nm-rice:         #0f766e;
+  --nm-bar:          #87b7c3;       /* chart bars; the newest one is darker */
+  --nm-bar-now:      #0a5163;
+  --nm-wa-bg:        #d8f3e0;
+  --nm-wa-fg:        #0b5c2a;
   --nm-badge-green-bg:  #d4edda;
-  --nm-badge-green-fg:  #2d6a4f;
+  --nm-badge-green-fg:  #1f5c40;
   --nm-badge-orange-bg: #fde8cc;
-  --nm-badge-orange-fg: #9c4221;
-  --nm-badge-blue-bg:   #e3f0fb;
-  --nm-badge-blue-fg:   #2563a8;
+  --nm-badge-orange-fg: #8a3412;
 }
 
 html.dark {
-  --nm-bg:           #252c37;
-  --nm-shadow-dark:  #1b2029;
-  --nm-shadow-light: #2f3847;
-  --nm-text:         #e2e8f0;
-  --nm-text-muted:   #94a3b8;
-  --nm-text-faint:   #64748b;
-  --nm-green:        #68b98a;
-  --nm-green-dark:   #4a9068;
-  --nm-green-light:  #86cca0;
-  --nm-orange:       #f0a742;
-  --nm-red:          #f87171;
-  --nm-blue:         #60a5fa;
-  --nm-blue-bg:      #1e3a52;
-  --nm-badge-green-bg:  #1a3d2b;
-  --nm-badge-green-fg:  #68b98a;
-  --nm-badge-orange-bg: #3d2606;
-  --nm-badge-orange-fg: #f0a742;
-  --nm-badge-blue-bg:   #1e3a52;
-  --nm-badge-blue-fg:   #60a5fa;
+  --nm-bg:           #191612;
+  --nm-shadow-dark:  rgba(0, 0, 0, 0.6);
+  --nm-shadow-light: rgba(255, 255, 255, 0.05);
+  --nm-edge:         #302d2a;
+  --nm-line:         #3e3b38;
+  --nm-field:        #7a7876;
+  --nm-text:         #f2f0ea;
+  --nm-text-muted:   #b9bfca;
+  --nm-text-faint:   #a5acb8;
+  --nm-accent:       #a3c8d1;
+  --nm-red:          #f3a3a3;
+  --nm-error-bg:     #3d1716;
+  --nm-tab-bg:       #2b2925;
+  --nm-note-bg:      #163135;
+  --nm-note-fg:      #a3c8d1;
+  --nm-tint-label:   #d3d8e0;
+  --nm-mila-bg:      #17331d;
+  --nm-mila-fg:      #a5cbb3;
+  --nm-baaki-bg:     #4b1729;
+  --nm-baaki-fg:     #e6a7c1;
+  --nm-shop-bg:      #321b4e;
+  --nm-shop-fg:      #c8adf1;
+  --nm-wheat:        #cdbaaa;
+  --nm-rice:         #a4cbc8;
+  --nm-bar:          #5e6f72;
+  --nm-bar-now:      #a3c8d1;
+  --nm-wa-bg:        #153e21;
+  --nm-wa-fg:        #a6eabd;
+  --nm-badge-green-bg:  #17381f;
+  --nm-badge-green-fg:  #a9e3bd;
+  --nm-badge-orange-bg: #4f2410;
+  --nm-badge-orange-fg: #ffcfb3;
 }
 
 @layer base {
@@ -56,142 +84,143 @@ html.dark {
 }
 
 @layer components {
-  /* ── Neumorphism surfaces ─────────────────────────── */
+  /* ── Boxes ────────────────────────────────────────── */
   .nm-surface {
     background: var(--nm-bg);
   }
-  .nm-raised {
+  .nm-raised, .nm-raised-lg, .nm-raised-sm, .nm-flat {
     background: var(--nm-bg);
-    box-shadow: 8px 8px 16px var(--nm-shadow-dark), -8px -8px 16px var(--nm-shadow-light);
+    border: 1px solid var(--nm-edge);
+  }
+  .nm-raised {
+    box-shadow: 5px 5px 11px var(--nm-shadow-dark), -5px -5px 11px var(--nm-shadow-light);
     border-radius: 16px;
   }
   .nm-raised-lg {
-    background: var(--nm-bg);
-    box-shadow: 14px 14px 28px var(--nm-shadow-dark), -14px -14px 28px var(--nm-shadow-light);
+    box-shadow: 8px 8px 20px var(--nm-shadow-dark), -8px -8px 20px var(--nm-shadow-light);
     border-radius: 24px;
   }
   .nm-raised-sm {
-    background: var(--nm-bg);
-    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 12px;
+    box-shadow: 4px 4px 9px var(--nm-shadow-dark), -4px -4px 9px var(--nm-shadow-light);
+    border-radius: 14px;
   }
   .nm-pressed {
     background: var(--nm-bg);
-    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
+    box-shadow: inset 3px 3px 7px var(--nm-shadow-dark), inset -3px -3px 7px var(--nm-shadow-light);
     border-radius: 12px;
   }
   .nm-flat {
-    background: var(--nm-bg);
-    box-shadow: 3px 3px 6px var(--nm-shadow-dark), -3px -3px 6px var(--nm-shadow-light);
-    border-radius: 10px;
+    box-shadow: 2px 2px 5px var(--nm-shadow-dark), -2px -2px 5px var(--nm-shadow-light);
+    border-radius: 11px;
   }
 
-  /* ── Neumorphism buttons ──────────────────────────── */
-  .nm-btn-primary {
-    background: linear-gradient(145deg, #5a8e6b, #3a6448);
-    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 13px;
-    color: white;
+  /* ── Number boxes: a light tint, the number in the same colour ── */
+  .nm-tile {
+    display: flex;
+    flex-direction: column;   /* the text starts at the top, also in the boxes that are buttons */
+    border-radius: 14px;
+    padding: 14px;
+    text-align: left;
+    background: var(--nm-tab-bg);
+    color: var(--nm-text);
+  }
+  .nm-tile-mila  { background: var(--nm-mila-bg);  color: var(--nm-mila-fg); }
+  .nm-tile-baaki { background: var(--nm-baaki-bg); color: var(--nm-baaki-fg); }
+  .nm-tile-shop  { background: var(--nm-shop-bg);  color: var(--nm-shop-fg); }
+
+  /* ── Buttons ──────────────────────────────────────── */
+  .nm-btn-primary, .nm-btn-secondary, .nm-btn-whatsapp, .nm-btn-danger {
+    border-radius: 12px;
     font-weight: 700;
-    transition: all 0.15s;
+    transition: transform 0.1s, opacity 0.15s;
   }
-  .nm-btn-primary:hover:not(:disabled) {
-    box-shadow: 5px 5px 10px var(--nm-shadow-dark), -5px -5px 10px var(--nm-shadow-light);
+  .nm-btn-primary:active:not(:disabled), .nm-btn-secondary:active:not(:disabled),
+  .nm-btn-whatsapp:active:not(:disabled), .nm-btn-danger:active:not(:disabled) {
+    transform: scale(0.98);
   }
-  .nm-btn-primary:active:not(:disabled) {
-    box-shadow: inset 3px 3px 6px #2f5940, inset -3px -3px 6px #5a9e6b;
+  .nm-btn-primary {
+    background: var(--nm-btn);
+    color: white;
   }
-  .nm-btn-primary:disabled {
-    opacity: 0.4;
+  .nm-btn-primary:disabled, .nm-btn-danger:disabled {
+    opacity: 0.5;
     cursor: not-allowed;
   }
   .nm-btn-secondary {
     background: var(--nm-bg);
-    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 11px;
+    border: 1px solid var(--nm-edge);
+    box-shadow: 3px 3px 7px var(--nm-shadow-dark), -3px -3px 7px var(--nm-shadow-light);
     color: var(--nm-text);
     font-weight: 600;
-    transition: all 0.15s;
-  }
-  .nm-btn-secondary:hover {
-    box-shadow: 5px 5px 10px var(--nm-shadow-dark), -5px -5px 10px var(--nm-shadow-light);
   }
   .nm-btn-whatsapp {
-    background: linear-gradient(145deg, #25d366, #128c3f);
-    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 13px;
-    color: white;
-    font-weight: 700;
-    transition: all 0.15s;
+    background: var(--nm-wa-bg);
+    color: var(--nm-wa-fg);
   }
-  .nm-btn-whatsapp:hover {
-    box-shadow: 5px 5px 10px var(--nm-shadow-dark), -5px -5px 10px var(--nm-shadow-light);
+  .nm-btn-danger {
+    background: #b91c1c;
+    color: white;
   }
 
-  /* ── Neumorphism input ────────────────────────────── */
+  /* ── Box to type in ───────────────────────────────── */
   .nm-input {
     background: var(--nm-bg);
-    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
+    border: 1.5px solid var(--nm-field);
     border-radius: 12px;
-    border: none;
     outline: none;
     color: var(--nm-text);
     padding: 11px 14px;
-    font-size: 14px;
+    font-size: 16px;
     width: 100%;
-    transition: box-shadow 0.15s;
   }
-  .nm-input::placeholder { color: var(--nm-text-faint); }
+  .nm-input::placeholder { color: var(--nm-text-faint); opacity: 1; }
   .nm-input:focus {
-    box-shadow: inset 5px 5px 10px var(--nm-shadow-dark), inset -5px -5px 10px var(--nm-shadow-light);
+    border-color: var(--nm-accent);
+    box-shadow: 0 0 0 2px var(--nm-accent);
   }
 
-  /* ── Progress bar ─────────────────────────────────── */
-  .nm-progress-track {
-    background: var(--nm-bg);
-    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 100px;
-    height: 10px;
-    overflow: hidden;
-  }
-  .nm-progress-fill {
-    height: 100%;
-    border-radius: 100px;
-    background: linear-gradient(90deg, #2f5940, #6b9e7c);
-    transition: width 0.6s ease-out;
-  }
-
-  /* ── Nav ──────────────────────────────────────────── */
+  /* ── Top bar: stays at the top while the screen scrolls ── */
   .nm-nav {
-    background: linear-gradient(145deg, #2f5940, #4a7c59);
-    padding: 11px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--nm-top);
+    padding: 7px 12px;
+    min-height: 58px;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 4px;
   }
-  .nm-nav-back {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background: rgba(255,255,255,0.12);
+  .nm-nav-icon {
+    width: 42px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: none;
+    border: none;
+    border-radius: 12px;
     color: white;
-    font-size: 14px;
     flex-shrink: 0;
     cursor: pointer;
-    transition: background 0.15s;
   }
-  .nm-nav-back:hover { background: rgba(255,255,255,0.2); }
+  .nm-nav-icon:active { background: rgba(255,255,255,0.18); }
 
-  /* ── Stale data banner ────────────────────────────── */
+  /* ── Messages ─────────────────────────────────────── */
+  .nm-note {
+    background: var(--nm-note-bg);
+    color: var(--nm-note-fg);
+    border-radius: 12px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
   .nm-stale {
     background: #fff3cd;
     border-bottom: 1px solid #ffe69c;
-    padding: 7px 16px;
-    font-size: 12px;
-    color: #856404;
+    padding: 9px 16px;
+    font-size: 14px;
+    color: #6d5200;
     display: flex;
     align-items: center;
     gap: 6px;
@@ -202,87 +231,57 @@ html.dark {
     color: #f0d060;
   }
 
-  /* ── Portability explanation panel ───────────────── */
-  .nm-portab {
-    background: #fff9f0;
-    border-left: 3px solid #e8942a;
-    border-radius: 0 12px 12px 0;
-    padding: 11px 13px;
-    font-size: 12px;
-    color: #7a4f1a;
-  }
-  html.dark .nm-portab {
-    background: #2d1f06;
-    color: #f0a742;
-  }
-
-  /* ── Tab bar ──────────────────────────────────────── */
+  /* ── Tabs ─────────────────────────────────────────── */
   .nm-tab-bar {
-    background: var(--nm-bg);
-    box-shadow: inset 4px 4px 8px var(--nm-shadow-dark), inset -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 10px;
-    padding: 3px;
+    background: var(--nm-tab-bg);
+    border-radius: 12px;
+    padding: 4px;
     display: flex;
-    gap: 3px;
+    gap: 4px;
   }
   .nm-tab-active {
-    background: var(--nm-bg);
-    box-shadow: 4px 4px 8px var(--nm-shadow-dark), -4px -4px 8px var(--nm-shadow-light);
-    border-radius: 8px;
+    background: #0e6f86;
+    border-radius: 9px;
     font-weight: 700;
-    color: var(--nm-green);
+    color: white;
   }
   .nm-tab-inactive {
-    color: var(--nm-text-muted);
-    border-radius: 8px;
+    color: var(--nm-tint-label);
+    border-radius: 9px;
   }
-  .nm-tab-inactive:hover { color: var(--nm-green); }
 
-  /* ── List row ─────────────────────────────────────── */
-  .nm-row {
-    background: var(--nm-bg);
-    box-shadow: 3px 3px 6px var(--nm-shadow-dark), -3px -3px 6px var(--nm-shadow-light);
-    border-radius: 10px;
-    padding: 9px 12px;
+  /* ── The Mila / Baaki box: tabs and search stay, only the cards scroll ── */
+  .nm-listbox {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    flex-direction: column;
+    max-height: 80vh;
+    max-height: 80dvh;
+    padding: 12px;
+    scroll-margin-top: 68px;
   }
+  .nm-listscroll {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 4px 8px 6px 4px;
+    margin: 0 -8px 0 -4px;
+  }
+  .nm-listscroll::-webkit-scrollbar { width: 7px; }
+  .nm-listscroll::-webkit-scrollbar-track { background: var(--nm-tab-bg); border-radius: 4px; }
+  .nm-listscroll::-webkit-scrollbar-thumb { background: var(--nm-accent); border-radius: 4px; }
 
-  /* ── Badge ────────────────────────────────────────── */
-  .nm-badge-green {
-    background: var(--nm-badge-green-bg);
-    color: var(--nm-badge-green-fg);
-    font-size: 10px;
+  /* ── Labels ───────────────────────────────────────── */
+  .nm-badge-green, .nm-badge-orange {
+    font-size: 12px;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 8px;
     border-radius: 20px;
     display: inline-flex;
     align-items: center;
     gap: 3px;
   }
-  .nm-badge-orange {
-    background: var(--nm-badge-orange-bg);
-    color: var(--nm-badge-orange-fg);
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-  }
-  .nm-badge-blue {
-    background: var(--nm-badge-blue-bg);
-    color: var(--nm-badge-blue-fg);
-    font-size: 10px;
-    font-weight: 700;
-    padding: 2px 7px;
-    border-radius: 20px;
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-  }
+  .nm-badge-green  { background: var(--nm-badge-green-bg);  color: var(--nm-badge-green-fg); }
+  .nm-badge-orange { background: var(--nm-badge-orange-bg); color: var(--nm-badge-orange-fg); }
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }

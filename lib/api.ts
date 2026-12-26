@@ -5,7 +5,7 @@ import {
   chooseRows, daysBack, extractDistCode, findFpsRow, firstDay, groupByCard, hasBalance, lastDay, mergeMaster,
   normalizePhone, parseBlocks, parseCaptcha, parseFpsList, parseMasterCsv, parseRc, parseRcDetails, parseShopCounts,
   parseStockRegister, parseSummary, pct, hasNewNumbers, pendingFromHistoryAndList, pendingFromMaster, sameNumbering, prevMonth, splitBaaki, txnCount,
-  usableList, validMonth,
+  uniqueCards, usableList, validMonth,
 } from "./logic"
 import { log } from "./log"
 import { isNative, portal, type RequestOpts } from "./portal"
@@ -14,7 +14,7 @@ import type { RcFile } from "./rcfile"
 import { store } from "./store"
 import type {
   Captcha, DayWise, Dealer, Freshness, MasterRow, MasterStatus, MergeResult, MonthSummary, PendingItem,
-  PendingList, RcDetails, SchemeSplit, Stats, Stock, StockInput, StockRegister, Trends, TxRow,
+  PendingList, RcDetails, SchemeSplit, Stats, Stock, StockInput, StockRegister, Trends, TxRow, UniqueCards,
 } from "./types"
 
 export { isNative }
@@ -283,6 +283,7 @@ export async function fetchStats(fps: string, month: number, year: number, quick
     base_total: baaki?.base_total ?? null,
     baaki: baaki?.pending.length ?? null,
     elsewhere: baaki?.elsewhere.length ?? null,
+    checked: baaki?.checked ?? false,
     freshness,
   }
 }
@@ -293,11 +294,11 @@ export async function fetchDistributed(fps: string, month: number, year: number)
   return [...rows].sort((a, b) => b.collection_date.localeCompare(a.collection_date))
 }
 
-/** Transactions per day. */
+/** Cards that came on each day. A card with two receipts on one day counts once that day. */
 export async function fetchDayWise(fps: string, month: number, year: number): Promise<DayWise> {
   const counts = new Map<string, number>()
   for (const r of await ensureTx(fps, month, year)) {
-    for (const t of r.txns) counts.set(t.date, (counts.get(t.date) ?? 0) + 1)
+    for (const date of new Set(r.txns.map(t => t.date))) counts.set(date, (counts.get(date) ?? 0) + 1)
   }
   return {
     fps_id: fps, month, year,
@@ -306,24 +307,39 @@ export async function fetchDayWise(fps: string, month: number, year: number): Pr
 }
 
 /** Mila per month for the trend chart, ending at the given month. Older months use saved copies. */
-export async function fetchTrends(fps: string, months = 6, endMonth?: number, endYear?: number): Promise<Trends> {
-  const n = Math.min(12, Math.max(1, Math.floor(months) || 6))
-  const dealer = await fetchDealer(fps)
+export async function fetchTrends(fps: string, months = 4, endMonth?: number, endYear?: number): Promise<Trends> {
+  const n = Math.min(12, Math.max(1, Math.floor(months) || 4))
   const now = new Date()
   const end: [number, number] = [endMonth ?? now.getMonth() + 1, endYear ?? now.getFullYear()]
   const list: [number, number][] = [end, ...monthsBefore(end[0], end[1], n - 1)]
   const out = await Promise.all(list.map(async ([m, y], i) => {
-    let distributed = 0
+    let distributed: number | null = null
     try {
       distributed = (await ensureTx(fps, m, y, i === 0 ? "view" : "history")).length
     } catch (e) {
       log.warn("trends", `Skipping ${m}/${y}`, e)
     }
-    const s = await store.getSummary(fps, m, y)
-    const total = s?.total_cards || dealer.total_cards || 0
-    return { month: m, year: y, distributed, total_cards: total, pct: pct(distributed, total) }
+    return { month: m, year: y, distributed }
   }))
   return { fps_id: fps, trends: out.reverse() }
+}
+
+/**
+ * Different cards that came in the n months before the given one. A month that
+ * ePoS did not give is left out, and so are months with the old card numbers
+ * when newer ones have the new numbers (the same card would count twice).
+ */
+export async function fetchUniqueCards(fps: string, month: number, year: number, n: number): Promise<UniqueCards> {
+  const list = monthsBefore(month, year, n)
+  const rows = await Promise.all(list.map(([m, y]) =>
+    ensureTx(fps, m, y, "history").catch(e => { log.warn("unique", `Month ${m}/${y} not available`, e); return [] as TxRow[] })))
+  const { cards, used } = uniqueCards(rows.map(r => r.map(x => x.card_number)))
+  return { cards, months: list.filter((_, i) => used[i]).map(([m, y]) => ({ month: m, year: y })).reverse() }
+}
+
+/** Mila cards of the month whose saved RC details still show ration left. */
+export async function fetchPartial(fps: string, month: number, year: number): Promise<Set<string>> {
+  return new Set((await store.listRc(fps)).filter(d => d.month === month && d.year === year && hasBalance(d)).map(d => d.rc_number))
 }
 
 export async function fetchSchemeSplit(fps: string, month: number, year: number): Promise<SchemeSplit> {
@@ -421,15 +437,13 @@ async function computePending(fps: string, month: number, year: number) {
     return { ...p, member_name: name, ...(phone ? { phone } : {}) }
   }
 
-  // Adhura: came this month, but saved RC details still show ration left.
-  const mila = new Map(thisMonth.map(r => [r.card_number, r]))
-  const partialHere = details
-    .filter(d => mila.has(d.rc_number) && hasBalance(d))
-    .map(d => enrich({ rc_number: d.rc_number, scheme: mila.get(d.rc_number)?.scheme || d.scheme, member_name: "—", partial: true }))
-
   // Cards that took ration at another shop: RC details, the block scan, or marked by hand.
   const hits = new Map((await store.listElsewhere(fps, month, year)).map(h => [h.rc_number, h]))
   const split = splitBaaki(pending, fps, new Map(details.map(d => [d.rc_number, d])), hits)
+  // "Took it nowhere" is only true once every other shop was read for each of these cards.
+  const scan = await store.getScan(fps, month, year)
+  const scanned = !!scan?.all && !!scan.finished_at
+  const looked = new Set(scanned ? scan.checked : [])
 
   return {
     source: base, has_master: hasMaster, list_available: listAvailable, old_numbers: oldNumbers,
@@ -437,8 +451,8 @@ async function computePending(fps: string, month: number, year: number) {
     not_listed: notListed.map(r => enrich({ rc_number: r.card_number, scheme: r.scheme, member_name: "—" })),
     base_total: baseTotal, distributed: thisMonth.length,
     pending: split.pending.map(enrich),
-    elsewhere: split.elsewhere.map(enrich),
-    partial: [...partialHere, ...split.partial.map(enrich)],
+    elsewhere: [...split.elsewhere, ...split.partial].map(enrich),
+    checked: scanned && split.pending.every(p => looked.has(p.rc_number)),
   }
 }
 
@@ -514,7 +528,7 @@ export async function fetchMasterStatus(fps: string): Promise<MasterStatus> {
   return { fps_id: fps, has_master: !!m?.rows.length, total: m?.rows.length ?? 0, uploaded_at: m?.uploaded_at ?? null }
 }
 
-/** The older CSV-only upload. The Baaki screen now uses saveRcList with lib/rcfile.ts. */
+/** The older CSV-only upload. The Baaki tab now uses saveRcList with lib/rcfile.ts. */
 export async function uploadMaster(fps: string, file: File): Promise<MergeResult> {
   if (!file.name.toLowerCase().endsWith(".csv")) throw new Error("Only CSV files are accepted")
   if (file.size > 5 * 1024 * 1024) throw new Error("File is larger than 5 MB")

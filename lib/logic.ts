@@ -443,6 +443,17 @@ export function pendingFromHistory(previous: TxRow[][], thisMonth: TxRow[]) {
   }
 }
 
+/**
+ * How many different cards came in these months (newest month first). If the
+ * newest month has the new card numbers, months with only old ones are left
+ * out; `used` says which months were counted.
+ */
+export function uniqueCards(months: string[][]): { cards: number; used: boolean[] } {
+  const newest = months.find(m => m.length) ?? []
+  const used = months.map(m => m.length > 0 && sameNumbering(m, newest))
+  return { cards: new Set(months.filter((_, i) => used[i]).flat()).size, used }
+}
+
 /** New ration card numbers (December 2026 on) have 12 digits. */
 export const isNewRc = (rc: string) => /^\d{12}$/.test(rc)
 export const hasNewNumbers = (month: number, year: number) => year * 12 + month >= 2026 * 12 + 12
@@ -541,12 +552,4 @@ export function mergeMaster(existing: MasterRow[], incoming: MasterRow[], duplic
   }
   const rows = [...map.values()]
   return { rows, result: { added, updated, unchanged, duplicates_in_file: duplicatesInFile, total: rows.length } }
-}
-
-/** limit 0 = everything on one page. */
-export function paginate<T>(items: T[], page: number, limit: number): T[] {
-  if (limit === 0) return items
-  const p = Math.max(1, Math.floor(page) || 1)
-  const l = Math.max(1, Math.floor(limit) || 50)
-  return items.slice((p - 1) * l, p * l)
 }

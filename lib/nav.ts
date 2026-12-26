@@ -24,6 +24,8 @@ export function closeTopOverlay(): boolean {
 
 /** Go back one screen; if the app was opened straight onto this screen, go to `fallback`. */
 export function goBack(router: { back: () => void; push: (u: string) => void }, fallback: string) {
-  if (typeof window !== "undefined" && window.history.length > 1) router.back()
+  // history.length also counts screens ahead of this one; newer phones can say it exactly.
+  const nav = (window as { navigation?: { canGoBack: boolean } }).navigation
+  if (nav ? nav.canGoBack : window.history.length > 1) router.back()
   else router.push(fallback)
 }

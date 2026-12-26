@@ -133,6 +133,7 @@ export interface Stats {
   base_total: number | null     // unique RCs in the Baaki base (N months or uploaded list)
   baaki: number | null          // the Baaki list count (not at your shop, not found elsewhere)
   elsewhere: number | null      // found taking ration at another shop
+  checked: boolean              // see PendingList
   freshness: Freshness
 }
 
@@ -148,14 +149,18 @@ export interface DayWise {
 export interface TrendPoint {
   month: number
   year: number
-  distributed: number
-  total_cards: number
-  pct: number
+  distributed: number | null   // null: ePoS did not give that month
 }
 
 export interface Trends {
   fps_id: string
   trends: TrendPoint[]
+}
+
+/** Different cards that came in some months, and which months were counted. */
+export interface UniqueCards {
+  cards: number
+  months: { month: number; year: number }[]   // oldest first
 }
 
 export interface SchemeSplit {
@@ -199,8 +204,8 @@ export interface PendingList {
   base_total: number          // unique RCs in the base
   distributed: number         // Mila cards this month
   pending: PendingItem[]      // did not come at all
-  elsewhere: PendingItem[]    // took ration at another shop
-  partial: PendingItem[]      // took part, saved RC details show ration left
+  elsewhere: PendingItem[]    // took ration at another shop (`partial`: only part of it)
+  checked: boolean            // every other shop in the block was read for all of `pending`
 }
 
 export interface MasterStatus {

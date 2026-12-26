@@ -11,7 +11,7 @@ export default function DemoBanner() {
   useEffect(() => setBrowser(!isNative()), [])
   if (!demoShop && !browser) return null
   return (
-    <div style={{ background: "#f59e0b", color: "#1f2937", fontSize: "11px", fontWeight: 700, textAlign: "center", padding: "4px 8px" }}>
+    <div style={{ background: "#f59e0b", color: "#1f2937", fontSize: "13px", fontWeight: 700, textAlign: "center", padding: "4px 8px" }}>
       {demoShop
         ? "Demo mode: made-up shop and cards, not real ePoS data."
         : "Demo mode: browser preview with made-up data. Install the Android app for real portal data."}

@@ -15,6 +15,10 @@ export function mName(month: number, lang: Lang): string {
   return MONTH_NAMES[lang][month - 1] ?? ""
 }
 
+// Hindi months can't be cut after 3 letters: that would break a letter in two.
+const SHORT_HI = ["जन", "फ़र", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अग", "सितं", "अक्टू", "नवं", "दिसं"]
+export const mShort = (month: number, lang: Lang): string => (lang === "hi" ? SHORT_HI[month - 1] ?? "" : mName(month, lang).slice(0, month === 9 ? 4 : 3))
+
 type Strings = {
   // App identity
   appName: string
@@ -71,8 +75,6 @@ type Strings = {
   dataFetchedAt: string
   nightlyRefresh: string
   refresh: string
-  prevPage: string
-  nextPage: string
   pageLabel: string
   downloadCsv: string
   uploadMaster: string
@@ -103,8 +105,6 @@ type Strings = {
   vitranProgress: string
   milaLabel: string
   totalLabel: string
-  pendingList: string
-  cardsBaaki: string
   stockRegister: string
   stockDesc: string
   portabilityWhyTitle: string
@@ -121,20 +121,16 @@ type Strings = {
   cardsAbhiTak: string
   registeredMeinSe: string
   aaChuke: string
-  fullPendingList: string
   loadingData: string
   firstTimeSlow: string
   errorTitle: string
   wapasJao: string
 
   // DayWiseChart
-  dayWiseTitle: string
   noDataMonth: string
   cardsLabel: string
 
   // TrendChart
-  trendTitle: string
-  noTrendData: string
   vitrit: string
 
   // SchemePieChart
@@ -147,10 +143,7 @@ type Strings = {
   colScheme: string
 
   // Pending page
-  pendingListNav: string
   statTotal: string
-  statMila: string
-  statBaaki: string
   uploadMasterTitle: string
   uploadMasterDesc: string
   csvUploadBtn: string
@@ -256,8 +249,6 @@ const EN: Strings = {
   dataFetchedAt: "Data fetched at",
   nightlyRefresh: "Auto-refreshes nightly",
   refresh: "Refresh",
-  prevPage: "← Prev",
-  nextPage: "Next →",
   pageLabel: "Page",
   downloadCsv: "⬇ CSV",
   uploadMaster: "Upload Beneficiary List",
@@ -286,8 +277,6 @@ const EN: Strings = {
   vitranProgress: "Distribution progress",
   milaLabel: "distributed",
   totalLabel: "total",
-  pendingList: "Baaki Cards",
-  cardsBaaki: "cards remaining",
   stockRegister: "Stock Register",
   stockDesc: "Wheat & rice accounts",
   portabilityWhyTitle: "% why? — Portability",
@@ -304,18 +293,14 @@ const EN: Strings = {
   cardsAbhiTak: "cards not yet collected",
   registeredMeinSe: "out of",
   aaChuke: "have collected",
-  fullPendingList: "📋 View Full Baaki Cards →",
   loadingData: "Loading data from portal...",
   firstTimeSlow: "First time may take a moment",
   errorTitle: "Something went wrong",
   wapasJao: "Go Back",
 
-  dayWiseTitle: "📅 Day-wise Distribution —",
   noDataMonth: "No data for this month",
   cardsLabel: "Cards",
 
-  trendTitle: "📈 6 Month Trend",
-  noTrendData: "No data found",
   vitrit: "Distributed",
 
 
@@ -325,10 +310,7 @@ const EN: Strings = {
   colDate: "Date",
   colScheme: "Scheme",
 
-  pendingListNav: "📋 Baaki Cards",
   statTotal: "Total",
-  statMila: "Received",
-  statBaaki: "Remaining",
   uploadMasterTitle: "Upload Beneficiary Master List",
   uploadMasterDesc: "Upload RC numbers CSV — then individual pending cards will show.\nColumns: rc_number, scheme (optional), member_name (optional)",
   csvUploadBtn: "📂 Upload CSV",
@@ -431,8 +413,6 @@ const HI: Strings = {
   dataFetchedAt: "डेटा लिया गया",
   nightlyRefresh: "रात को स्वतः अपडेट होता है",
   refresh: "रिफ्रेश",
-  prevPage: "← पहले",
-  nextPage: "आगे →",
   pageLabel: "पृष्ठ",
   downloadCsv: "⬇ CSV",
   uploadMaster: "लाभार्थी सूची अपलोड करें",
@@ -461,8 +441,6 @@ const HI: Strings = {
   vitranProgress: "वितरण प्रगति",
   milaLabel: "वितरित",
   totalLabel: "कुल",
-  pendingList: "बाकी सूची",
-  cardsBaaki: "कार्ड बाकी",
   stockRegister: "स्टॉक रजिस्टर",
   stockDesc: "गेहूं-चावल का हिसाब",
   portabilityWhyTitle: "% क्यों? — पोर्टेबिलिटी",
@@ -479,18 +457,14 @@ const HI: Strings = {
   cardsAbhiTak: "कार्ड अभी तक नहीं आए",
   registeredMeinSe: "में से",
   aaChuke: "आ चुके हैं",
-  fullPendingList: "📋 पूरी बाकी सूची देखें →",
   loadingData: "पोर्टल से डेटा आ रहा है...",
   firstTimeSlow: "पहली बार में थोड़ा समय लगता है",
   errorTitle: "कुछ गलत हुआ",
   wapasJao: "वापस जाएं",
 
-  dayWiseTitle: "📅 दिन-वार वितरण —",
   noDataMonth: "इस महीने का डेटा नहीं मिला",
   cardsLabel: "कार्ड",
 
-  trendTitle: "📈 6 महीने का ट्रेंड",
-  noTrendData: "कोई डेटा नहीं मिला",
   vitrit: "वितरित",
 
 
@@ -500,10 +474,7 @@ const HI: Strings = {
   colDate: "तारीख",
   colScheme: "योजना",
 
-  pendingListNav: "📋 बाकी सूची",
   statTotal: "कुल",
-  statMila: "मिला",
-  statBaaki: "बाकी",
   uploadMasterTitle: "लाभार्थी मास्टर सूची अपलोड करें",
   uploadMasterDesc: "RC नंबर का CSV अपलोड करें — तब व्यक्तिगत बाकी कार्ड दिखेंगे।\nColumns: rc_number, scheme (optional), member_name (optional)",
   csvUploadBtn: "📂 CSV अपलोड करें",

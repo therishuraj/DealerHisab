@@ -15,8 +15,8 @@ export interface ElsewhereRow extends Elsewhere { key: string; fps_id: string; m
 /** Progress of the other-shop check for one shop and month (so it can resume). */
 export interface ScanState {
   key: string; fps_id: string; month: number; year: number
-  all?: boolean                     // also reads shops without portability (uploaded list in use)
-  dealers: Record<string, number>  // other shop → its portability (or, with `all`, transaction) count when last read
+  all?: boolean                     // every shop was read; older versions skipped shops without portability
+  dealers: Record<string, number>  // other shop → its transaction count when last read
   checked: string[]                 // Baaki cards this pass looks for
   total: number                     // shops to read in this pass
   finished_at: string | null

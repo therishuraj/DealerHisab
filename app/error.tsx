@@ -9,8 +9,8 @@ export default function ErrorPage({ error, reset }: { error: Error & { digest?: 
     <div className="nm-surface min-h-screen" style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "24px" }}>
       <div className="nm-raised" style={{ maxWidth: "360px", padding: "24px", textAlign: "center" }}>
         <p style={{ fontSize: "32px", marginBottom: "8px" }}>⚠️</p>
-        <p style={{ fontWeight: 800, fontSize: "16px", color: "var(--nm-text)", marginBottom: "6px" }}>Kuch galat ho gaya / Something went wrong</p>
-        <p style={{ fontSize: "12px", color: "var(--nm-text-muted)", marginBottom: "16px", wordBreak: "break-word" }}>{error.message}</p>
+        <p style={{ fontWeight: 800, fontSize: "17px", color: "var(--nm-text)", marginBottom: "6px" }}>Kuch galat ho gaya / Something went wrong</p>
+        <p style={{ fontSize: "14px", color: "var(--nm-text-muted)", marginBottom: "16px", wordBreak: "break-word" }}>{error.message}</p>
         <div style={{ display: "flex", gap: "8px", justifyContent: "center" }}>
           <button onClick={reset} className="nm-btn-primary" style={{ padding: "10px 16px" }}>Try again</button>
           <button onClick={() => { window.location.href = "/" }} className="nm-btn-secondary" style={{ padding: "10px 16px" }}>Home</button>
