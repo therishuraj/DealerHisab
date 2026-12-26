@@ -205,6 +205,39 @@ describe("on-phone api", () => {
     await expect(api.loadMonth(FPS, M === 1 ? 12 : M - 1, M === 1 ? Y - 1 : Y)).rejects.toBeInstanceOf(api.PortalDownError)
   })
 
+  it("opening a saved month: the saved copy at once, the new one after it is fetched", async () => {
+    let rows = [tx("1", ymd(Y, M, 1))]
+    const { p, calls } = fakePortal((m) => (m === M ? rows : []))
+    setPortalForTests(p)
+    expect(await api.openSavedMonth(FPS, M, Y)).toBe(false)   // nothing saved yet: the screen has to wait for ePoS
+    await api.refreshMonth(FPS, M, Y)
+
+    api._resetSession()   // the app was closed and opened again
+    rows = [tx("1", ymd(Y, M, 1)), tx("2", ymd(Y, M, 1))]
+    calls.length = 0
+    expect(await api.openSavedMonth(FPS, M, Y)).toBe(true)
+    const old = await api.fetchStats(FPS, M, Y, true)
+    expect([old.mila_cards, old.freshness.status]).toEqual([1, "updating"])
+    expect(calls).toEqual([])   // no waiting for ePoS
+
+    await api.refreshMonth(FPS, M, Y)
+    const now = await api.fetchStats(FPS, M, Y, true)
+    expect([now.mila_cards, now.freshness.status]).toEqual([2, "fresh"])
+    expect(await api.openSavedMonth(FPS, M, Y)).toBe(false)   // already up to date
+  })
+
+  it("opening a saved month while ePoS is down: the saved copy stays, marked as saved", async () => {
+    const { p } = fakePortal(() => [tx("1", ymd(Y, M, 1))])
+    setPortalForTests(p)
+    await api.refreshMonth(FPS, M, Y)
+    api._resetSession()
+    setPortalForTests({ ...p, post: async () => { throw new Error("offline") } })
+    expect(await api.openSavedMonth(FPS, M, Y)).toBe(true)
+    await api.refreshMonth(FPS, M, Y)
+    const s = await api.fetchStats(FPS, M, Y, true)
+    expect([s.mila_cards, s.freshness.status]).toEqual([1, "saved"])
+  })
+
   it("RC details need the typed captcha, then are saved with the mobile number", async () => {
     const { p } = fakePortal(() => [])
     setPortalForTests(p)

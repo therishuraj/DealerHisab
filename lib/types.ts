@@ -108,9 +108,12 @@ export interface MasterRow {
   phone?: string
 }
 
-/** Where the month's data came from. "saved" = ePoS could not be reached, older copy shown. */
+/**
+ * Where the month's data came from. "updating" = the saved copy is shown while
+ * the new one is on its way; "saved" = ePoS could not be reached, older copy shown.
+ */
 export interface Freshness {
-  status: "fresh" | "saved"
+  status: "fresh" | "updating" | "saved"
   fetched_at: string | null
 }
 

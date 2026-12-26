@@ -10,6 +10,7 @@ import { baseMonths } from "@/lib/prefs"
 import { useL } from "@/lib/tr"
 import type { Stats } from "@/lib/types"
 import { shortDate } from "./CardList"
+import Icon from "./Icon"
 import Sheet from "./Sheet"
 
 // Full class names, so Tailwind keeps them in the build.
@@ -23,29 +24,26 @@ function Tile({ label, value, sub, tone, onClick, onInfo }: {
     <>
       <span style={{ display: "block", fontSize: "14px", fontWeight: 700, color: "var(--nm-tint-label)", marginBottom: "5px" }}>{label}</span>
       <span style={{ display: "block", fontSize: typeof value === "string" && value.length > 4 ? "18px" : "30px", fontWeight: 800, lineHeight: 1.2 }}>
-        {value}{onClick && typeof value === "number" && <span style={{ fontSize: "15px", fontWeight: 700, marginLeft: "10px" }}>{L("See", "देखें")}</span>}
+        {value}{onClick && typeof value === "number" && <span style={{ fontSize: "16px", fontWeight: 700, marginLeft: "10px" }}>{L("See", "देखें")}</span>}
       </span>
-      {sub && <span style={{ display: "block", fontSize: "13px", color: "var(--nm-tint-label)", marginTop: "6px", lineHeight: 1.4 }}>{sub}</span>}
+      {sub && <span style={{ display: "block", fontSize: "14px", color: "var(--nm-tint-label)", marginTop: "6px", lineHeight: 1.4 }}>{sub}</span>}
     </>
   )
   const cls = tone ? TONE[tone] : "nm-tile"
-  if (onClick) return <button onClick={onClick} className={cls} style={{ cursor: "pointer" }}>{body}</button>
+  const tile = onClick ? <button onClick={onClick} className={`${cls} nm-tap`}>{body}</button> : <div className={cls}>{body}</div>
+  if (!onInfo) return tile
   return (
-    <div className={cls} style={{ position: "relative" }}>
-      {body}
-      {onInfo && (
-        <button onClick={onInfo} aria-label={L("About this number", "इस नंबर की जानकारी")}
-          style={{ position: "absolute", top: 0, right: 0, width: "48px", height: "48px", display: "flex", alignItems: "center", justifyContent: "center", background: "none", border: "none", color: "var(--nm-tint-label)", cursor: "pointer" }}>
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.5" /><path d="M12 11v5.5" /><path d="M12 7.4v.1" strokeWidth="2.6" />
-          </svg>
-        </button>
-      )}
+    <div style={{ position: "relative", display: "grid" }}>
+      {tile}
+      <button onClick={onInfo} aria-label={L("About this number", "इस नंबर की जानकारी")}
+        style={{ position: "absolute", top: 0, right: 0, width: "48px", height: "48px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--nm-tint-label)" }}>
+        <Icon name="info" size={25} />
+      </button>
     </div>
   )
 }
 
-export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null; onBaakiClick?: () => void }) {
+export default function StatCards({ stats, onMilaClick, onBaakiClick }: { stats: Stats | null; onMilaClick?: () => void; onBaakiClick?: () => void }) {
   const { lang } = useLang()
   const L = useL()
   const [info, setInfo] = useState(false)
@@ -72,7 +70,7 @@ export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
       <div style={grid}>
-        <Tile tone="mila" label={L("Mila (cards)", "मिला (कार्ड)")} value={stats.mila_cards} onInfo={() => setInfo(true)}
+        <Tile tone="mila" label={L("Mila (cards)", "मिला (कार्ड)")} value={stats.mila_cards} onClick={onMilaClick} onInfo={() => setInfo(true)}
           sub={`${stats.mila_txns} ${L("transactions", "लेन-देन")}${stats.repeat_cards ? ` · ${L(`${stats.repeat_cards} came more than once`, `${stats.repeat_cards} कार्ड एक से ज़्यादा बार आए`)}` : ""}`} />
         {!stats.list_available
           ? <Tile tone="baaki" label={L("Baaki", "बाकी")} onClick={onBaakiClick}
@@ -98,15 +96,15 @@ export default function StatCards({ stats, onBaakiClick }: { stats: Stats | null
       {/* Information is behind the ⓘ in the Mila box; only a real difference with ePoS is shown here. */}
       {p && !matches && !older && (
         <p style={{ fontSize: "14px", color: "var(--nm-text-faint)", lineHeight: 1.5, padding: "0 2px" }}>
-          ⚠ ePoS: {epos} — {L("tap refresh at the top", "ऊपर ताज़ा करें दबाएं")}.
+          <Icon name="warn" size={17} /> ePoS: {epos} — {L("tap refresh at the top", "ऊपर ताज़ा करें दबाएं")}.
         </p>
       )}
       {info && (
         <Sheet title={L("Mila (cards)", "मिला (कार्ड)")} onClose={closeInfo}>
           <div style={{ display: "flex", flexDirection: "column", gap: "12px", fontSize: "16px", lineHeight: 1.5, color: "var(--nm-text)" }}>
             {p && (matches || older) && (
-              <p>{matches
-                ? `✓ ${L("Matches ePoS", "ePoS से मेल खाता है")}: ${epos}.`
+              <p>{matches && <Icon name="check" color="var(--nm-mila-fg)" />} {matches
+                ? `${L("Matches ePoS", "ePoS से मेल खाता है")}: ${epos}.`
                 : `${L(`ePoS's own summary is only up to ${older}`, `ePoS का अपना सारांश ${older} तक का ही है`)}: ${epos}.`}</p>
             )}
             <p>{L("A card that came twice (e.g. wheat one day, rice another) counts once in Mila.", "जो कार्ड दो बार आया (जैसे एक दिन गेहूं, दूसरे दिन चावल) वो मिला में एक ही गिना जाता है।")}</p>

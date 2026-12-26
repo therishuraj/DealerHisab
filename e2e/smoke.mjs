@@ -58,22 +58,31 @@ try {
   await twice.waitFor()
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click()
 
-  // CSV: the file has every Mila card
-  const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()])
+  // Download: the file has every Mila card
+  const [csv] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: /^(Download|डाउनलोड)$/ }).click()])
   if (!/^mila_122300000001_\d+_\d+\.csv$/.test(csv.suggestedFilename())) fail("wrong CSV name: " + csv.suggestedFilename())
 
   // Only the cards scroll: the tabs and the search stay where they are
   const list = page.locator(".nm-listscroll")
-  const milaTab = page.getByRole("button", { name: /^✅/ })
+  const milaTab = page.getByRole("button", { name: /^(Mila|मिला) \(\d+\)$/ })
   await milaTab.scrollIntoViewIfNeeded()
   const before = await milaTab.boundingBox()
   await list.evaluate(e => { e.scrollTop = 2000 })
   if (!await list.evaluate(e => e.scrollTop > 1000)) fail("the Mila list does not scroll inside its box")
   if ((await milaTab.boundingBox()).y !== before.y || !await page.getByPlaceholder(/Card number|कार्ड नंबर/).isVisible()) fail("the tabs moved with the list")
 
-  // Baaki is a tab on the same screen
-  await page.getByRole("button", { name: /^⏳/ }).click()
+  // Opened again: the saved numbers are there at once and then updated, and the list does not go away
+  await page.reload()
+  await page.getByRole("status").filter({ hasText: /Updated|अपडेट (?!हो)/ }).waitFor({ timeout: 20_000 })
+  if (!await list.isVisible()) fail("the Mila list is gone after the update")
+
+  // Baaki is a tab on the same screen; the numbers at the top open their list
+  const baakiTab = page.getByRole("button", { name: /^(Baaki|बाकी) \(\d+\)$/ })
+  await baakiTab.click()
   await page.getByRole("button", { name: /आपसे नहीं लिया|Not from you/ }).waitFor({ timeout: 60_000 })
+  await page.getByRole("button", { name: /^(Mila \(cards\)|मिला \(कार्ड\))/ }).click()
+  if (await milaTab.getAttribute("aria-pressed") !== "true") fail("the Mila number does not open the Mila list")
+  await baakiTab.click()
 
   // The other-shop check must not start by itself, only from the button
   const scanLine = page.getByText(/Checking other shops|ब्लॉक की दूसरी दुकानें|Other shops in the block checked/)

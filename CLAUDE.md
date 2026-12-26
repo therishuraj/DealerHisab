@@ -36,9 +36,13 @@ Run typecheck, lint, tests and e2e before calling a change done.
   `components/BaakiList.tsx`) where only the cards scroll. There is no separate Baaki screen and no page size.
 - `components/NativeShell.tsx` + `lib/prefs.ts` — first screen: opened fresh → the shop's dashboard; back from recent
   apps → the screen last used. The FPS ID page shows first only when no shop was opened yet.
-- `lib/phone.ts` + `android/.../PhonePlugin.java` — our own small Android plugin: how the app was started, and saving a
-  CSV in the phone's Download folder (a normal web download does nothing inside the app).
+- `lib/phone.ts` + `android/.../PhonePlugin.java` — our own small Android plugin: how the app was started, saving a
+  CSV in the phone's Download folder (a normal web download does nothing inside the app), and the colours of the phone's own strips.
 - `app/globals.css` — all colours, day and night, as `--nm-*` variables (4.5 : 1 contrast or better); use these, not new hex colours.
+  Three levels of depth: list rows flat (`nm-row`), boxes with a very soft shadow (`nm-raised*`), buttons and boxes you can tap raised (`nm-btn-*`, `nm-tap`).
+  Only four text sizes: 30 big numbers, 18 headings, 16 text, 14 smallest. Buttons are at least 44px high.
+- `components/Icon.tsx` — the app's line icons; no emojis on the screens (only in the WhatsApp text of a shared list).
+- `openSavedMonth` in `lib/api.ts` — a saved month is shown at once and updated from ePoS behind it.
 - `lib/rcfile.ts` — reads the uploaded RC list (Excel .xlsx or CSV); must never take Aadhaar or FPS ID columns for RC numbers.
 - `lib/logic.ts` — pure parsing/calculation functions (unit-tested in `tests/logic.test.ts`).
 - `docs/portal_api.md` — the ePoS endpoints and reply formats.

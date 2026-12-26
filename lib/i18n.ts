@@ -76,7 +76,6 @@ type Strings = {
   nightlyRefresh: string
   refresh: string
   pageLabel: string
-  downloadCsv: string
   uploadMaster: string
   saveBtn: string
   savingBtn: string
@@ -146,12 +145,10 @@ type Strings = {
   statTotal: string
   uploadMasterTitle: string
   uploadMasterDesc: string
-  csvUploadBtn: string
   masterListUploaded: string
   rcSearch: string
   pendingCardsMeta: string
   sabhi: string
-  whatsappShareBtn: string
 
   // WhatsApp message parts
   waPendingList: string
@@ -250,9 +247,8 @@ const EN: Strings = {
   nightlyRefresh: "Auto-refreshes nightly",
   refresh: "Refresh",
   pageLabel: "Page",
-  downloadCsv: "⬇ CSV",
   uploadMaster: "Upload Beneficiary List",
-  saveBtn: "💾 Save",
+  saveBtn: "Save",
   savingBtn: "Saving...",
   notes: "Notes",
   yearLabel: "Year",
@@ -288,8 +284,8 @@ const EN: Strings = {
   actualColon: "Actual:",
   registeredBadge: "Registered:",
   portabilityBadge: "Portability:",
-  tabMila: "✅ Received",
-  tabBaaki: "⏳ Pending",
+  tabMila: "Mila",
+  tabBaaki: "Baaki",
   cardsAbhiTak: "cards not yet collected",
   registeredMeinSe: "out of",
   aaChuke: "have collected",
@@ -304,7 +300,7 @@ const EN: Strings = {
   vitrit: "Distributed",
 
 
-  cardSearch: "🔍 Card number search...",
+  cardSearch: "Card number",
   colHash: "#",
   colCardNumber: "Card Number",
   colDate: "Date",
@@ -313,36 +309,34 @@ const EN: Strings = {
   statTotal: "Total",
   uploadMasterTitle: "Upload Beneficiary Master List",
   uploadMasterDesc: "Upload RC numbers CSV — then individual pending cards will show.\nColumns: rc_number, scheme (optional), member_name (optional)",
-  csvUploadBtn: "📂 Upload CSV",
   masterListUploaded: "Master list uploaded",
-  rcSearch: "🔍 RC number search...",
+  rcSearch: "RC number",
   pendingCardsMeta: "pending cards · Page",
-  sabhi: "🎉 All cards have received ration!",
-  whatsappShareBtn: "📲 Share on WhatsApp",
+  sabhi: "All cards have received ration!",
 
   waPendingList: "Baaki Cards —",
   waTotal: "Total",
   waMila: "Received",
-  waBaaki: "Remaining",
-  waBaakiCards20: "Remaining cards (first 20):",
+  waBaaki: "Baaki",
+  waBaakiCards20: "Baaki cards (first 20):",
   waMorePre: "... and",
   waMorePost: "more",
   waFrom: "_From DealerHisab_",
 
-  stockRegisterNav: "🌾 Stock Register",
+  stockRegisterNav: "Stock Register",
   gehuWheat: "Wheat",
   chawalRice: "Rice",
-  predictionTitle: "📈 Next Month Prediction",
+  predictionTitle: "Next Month Prediction",
   predBasis: "month avg (",
   predAvgCards: " avg cards distributed)",
   gehuChahiye: "Wheat needed",
   chawalChahiye: "Rice needed",
   quintals: "quintals",
   stockEntry: "— Stock Entry",
-  wheatAllocatedField: "🌾 Wheat Allocated (kg)",
-  wheatDistField: "🌾 Wheat Distributed (kg)",
-  riceAllocatedField: "🍚 Rice Allocated (kg)",
-  riceDistField: "🍚 Rice Distributed (kg)",
+  wheatAllocatedField: "Wheat Allocated (kg)",
+  wheatDistField: "Wheat Distributed (kg)",
+  riceAllocatedField: "Rice Allocated (kg)",
+  riceDistField: "Rice Distributed (kg)",
   wheatBalance: "Wheat balance",
   riceBalance: "Rice balance",
   notesOptional: "Notes (optional)",
@@ -414,9 +408,8 @@ const HI: Strings = {
   nightlyRefresh: "रात को स्वतः अपडेट होता है",
   refresh: "रिफ्रेश",
   pageLabel: "पृष्ठ",
-  downloadCsv: "⬇ CSV",
   uploadMaster: "लाभार्थी सूची अपलोड करें",
-  saveBtn: "💾 सहेजें",
+  saveBtn: "सहेजें",
   savingBtn: "सहेज रहा है...",
   notes: "नोट्स",
   yearLabel: "वर्ष",
@@ -452,8 +445,8 @@ const HI: Strings = {
   actualColon: "वास्तविक:",
   registeredBadge: "पंजीकृत:",
   portabilityBadge: "पोर्टेबिलिटी:",
-  tabMila: "✅ मिला",
-  tabBaaki: "⏳ बाकी",
+  tabMila: "मिला",
+  tabBaaki: "बाकी",
   cardsAbhiTak: "कार्ड अभी तक नहीं आए",
   registeredMeinSe: "में से",
   aaChuke: "आ चुके हैं",
@@ -468,7 +461,7 @@ const HI: Strings = {
   vitrit: "वितरित",
 
 
-  cardSearch: "🔍 कार्ड नंबर खोजें...",
+  cardSearch: "कार्ड नंबर खोजें",
   colHash: "#",
   colCardNumber: "कार्ड नंबर",
   colDate: "तारीख",
@@ -477,12 +470,10 @@ const HI: Strings = {
   statTotal: "कुल",
   uploadMasterTitle: "लाभार्थी मास्टर सूची अपलोड करें",
   uploadMasterDesc: "RC नंबर का CSV अपलोड करें — तब व्यक्तिगत बाकी कार्ड दिखेंगे।\nColumns: rc_number, scheme (optional), member_name (optional)",
-  csvUploadBtn: "📂 CSV अपलोड करें",
   masterListUploaded: "मास्टर सूची अपलोड हो गई",
-  rcSearch: "🔍 RC नंबर खोजें...",
+  rcSearch: "RC नंबर खोजें",
   pendingCardsMeta: "बाकी कार्ड · पृष्ठ",
-  sabhi: "🎉 सभी कार्डों को राशन मिल गया!",
-  whatsappShareBtn: "📲 WhatsApp पर शेयर करें",
+  sabhi: "सभी कार्डों को राशन मिल गया!",
 
   waPendingList: "बाकी सूची —",
   waTotal: "कुल",
@@ -493,20 +484,20 @@ const HI: Strings = {
   waMorePost: "और",
   waFrom: "_DealerHisab से_",
 
-  stockRegisterNav: "🌾 स्टॉक रजिस्टर",
+  stockRegisterNav: "स्टॉक रजिस्टर",
   gehuWheat: "गेहूं",
   chawalRice: "चावल",
-  predictionTitle: "📈 अगले महीने का अनुमान",
+  predictionTitle: "अगले महीने का अनुमान",
   predBasis: "महीने के औसत के आधार पर (",
   predAvgCards: " औसत कार्ड वितरित)",
   gehuChahiye: "गेहूं चाहिए",
   chawalChahiye: "चावल चाहिए",
   quintals: "क्विंटल",
   stockEntry: "— स्टॉक एंट्री",
-  wheatAllocatedField: "🌾 गेहूं आवंटित (kg)",
-  wheatDistField: "🌾 गेहूं वितरित (kg)",
-  riceAllocatedField: "🍚 चावल आवंटित (kg)",
-  riceDistField: "🍚 चावल वितरित (kg)",
+  wheatAllocatedField: "गेहूं आवंटित (kg)",
+  wheatDistField: "गेहूं वितरित (kg)",
+  riceAllocatedField: "चावल आवंटित (kg)",
+  riceDistField: "चावल वितरित (kg)",
   wheatBalance: "गेहूं बैलेंस",
   riceBalance: "चावल बैलेंस",
   notesOptional: "नोट्स (वैकल्पिक)",

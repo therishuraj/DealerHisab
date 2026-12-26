@@ -7,6 +7,9 @@ import { useLang } from "@/lib/LanguageContext"
 import { useL } from "@/lib/tr"
 import { baakiMessage, telUrl, waUrl } from "@/lib/contact"
 import { removePhone, savePhone } from "@/lib/api"
+import Icon from "./Icon"
+
+const round: React.CSSProperties = { width: "44px", height: "44px", borderRadius: "50%", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none" }
 
 export function ContactIcons({ phone, rc, name, month, year, shop, onAdd }: {
   phone?: string; rc: string; name?: string; month: number; year: number; shop: string; onAdd: () => void
@@ -16,18 +19,17 @@ export function ContactIcons({ phone, rc, name, month, year, shop, onAdd }: {
   const stop = (e: React.MouseEvent) => e.stopPropagation()
   if (!phone) {
     return (
-      <button onClick={e => { stop(e); onAdd() }} className="nm-btn-secondary" style={{ padding: "4px 8px", fontSize: "13px", whiteSpace: "nowrap" }}>
+      <button onClick={e => { stop(e); onAdd() }} className="nm-btn-secondary" style={{ padding: "0 9px", fontSize: "14px", whiteSpace: "nowrap" }}>
         + {L("Number", "नंबर")}
       </button>
     )
   }
   return (
-    <span style={{ display: "inline-flex", gap: "6px" }} onClick={stop}>
-      <a href={telUrl(phone)} aria-label={L("Call", "कॉल करें")} title={phone}
-        style={{ width: "38px", height: "38px", borderRadius: "50%", background: "#0e6f86", color: "white", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", fontSize: "18px" }}>📞</a>
-      <a href={waUrl(phone, baakiMessage(lang, { name, rc, month, year, shop }))} target="_blank" rel="noreferrer" aria-label="WhatsApp" title={phone}
-        style={{ width: "38px", height: "38px", borderRadius: "50%", background: "var(--nm-wa-bg)", color: "var(--nm-wa-fg)", display: "inline-flex", alignItems: "center", justifyContent: "center", textDecoration: "none", fontSize: "16px" }}>
-        <WaIcon size={20} />
+    <span style={{ display: "inline-flex", gap: "4px" }} onClick={stop}>
+      <a href={telUrl(phone)} aria-label={L("Call", "कॉल करें")} title={phone} className="nm-tap" style={{ ...round, background: "#0e6f86", color: "white" }}><Icon name="call" size={21} /></a>
+      <a href={waUrl(phone, baakiMessage(lang, { name, rc, month, year, shop }))} target="_blank" rel="noreferrer" aria-label="WhatsApp" title={phone} className="nm-tap"
+        style={{ ...round, background: "var(--nm-wa-bg)", color: "var(--nm-wa-fg)" }}>
+        <WaIcon size={22} />
       </a>
     </span>
   )
@@ -63,11 +65,11 @@ export function PhoneEditor({ fps, rc, current, name, onDone }: { fps: string; r
         <span style={{ alignSelf: "center", fontSize: "16px", color: "var(--nm-text-muted)" }}>+91</span>
         <input className="nm-input" type="tel" inputMode="numeric" maxLength={14} autoFocus value={val}
           onChange={e => setVal(e.target.value.replace(/[^\d ]/g, ""))} placeholder="98XXXXXXXX"
-          style={{ flex: 1, minWidth: 0, fontSize: "17px", padding: "9px 12px", fontFamily: "monospace" }} />
-        <button type="submit" className="nm-btn-primary" style={{ padding: "9px 14px", fontSize: "15px" }}>{L("Save", "सेव")}</button>
+          style={{ flex: 1, minWidth: 0, fontSize: "16px", padding: "9px 12px", fontFamily: "monospace" }} />
+        <button type="submit" className="nm-btn-primary" style={{ padding: "9px 14px", fontSize: "16px" }}>{L("Save", "सेव")}</button>
       </div>
       {current && (
-        <button type="button" onClick={async () => { await removePhone(fps, rc); onDone("") }} style={{ alignSelf: "flex-start", background: "none", border: "none", color: "var(--nm-red)", fontSize: "14px", textDecoration: "underline", cursor: "pointer", padding: 0 }}>
+        <button type="button" onClick={async () => { await removePhone(fps, rc); onDone("") }} className="nm-link" style={{ alignSelf: "flex-start", color: "var(--nm-red)" }}>
           {L("Remove number", "नंबर हटाएं")}
         </button>
       )}

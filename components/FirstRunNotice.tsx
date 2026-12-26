@@ -2,6 +2,7 @@
 // "This is not a government app": shown once on first launch, and always in Settings → About.
 import { useCallback, useEffect, useState } from "react"
 import { useL } from "@/lib/tr"
+import Icon from "./Icon"
 import Sheet from "./Sheet"
 
 const KEY = "dealerhisab_notice_seen"
@@ -11,8 +12,8 @@ export function NotGovernment() {
   const L = useL()
   return (
     <p style={{ fontSize: "14px", color: "var(--nm-text-muted)", lineHeight: 1.6 }}>
-      ⚠ {L("Not affiliated with the Government of Bihar", "बिहार सरकार से संबद्ध नहीं")}; {L("data source", "डेटा स्रोत")}:{" "}
-      <a href={SOURCE} target="_blank" rel="noreferrer" style={{ color: "var(--nm-accent)", fontWeight: 700 }}>{SOURCE}</a>
+      <Icon name="warn" size={17} /> {L("Not affiliated with the Government of Bihar", "बिहार सरकार से संबद्ध नहीं")}; {L("data source", "डेटा स्रोत")}:{" "}
+      <a href={SOURCE} target="_blank" rel="noreferrer" style={{ display: "inline-block", padding: "11px 0", color: "var(--nm-accent)", fontWeight: 700 }}>{SOURCE}</a>
     </p>
   )
 }

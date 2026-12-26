@@ -9,6 +9,7 @@ import { RcFileError, readRcFile, type BadReason, type RcFile, type RcFileProble
 import { useL } from "@/lib/tr"
 import type { MasterStatus, PendingItem } from "@/lib/types"
 import { shortDate } from "./CardList"
+import Icon from "./Icon"
 import Sheet from "./Sheet"
 
 const MAX_BAD = 5
@@ -82,8 +83,8 @@ export default function RcListUpload({ fps, status, needed, notListed, done, onD
     void run(async () => { await removeRcList(fps); onChanged() })
   }
 
-  const small: React.CSSProperties = { fontSize: "13px", color: "var(--nm-text-muted)", lineHeight: 1.5 }
-  const btn: React.CSSProperties = { padding: "10px", fontSize: "15px", opacity: busy ? 0.6 : 1 }
+  const small: React.CSSProperties = { fontSize: "14px", color: "var(--nm-text-muted)", lineHeight: 1.5 }
+  const btn: React.CSSProperties = { padding: "10px", fontSize: "16px" }
   const has = !!status?.has_master
 
   return (
@@ -91,25 +92,25 @@ export default function RcListUpload({ fps, status, needed, notListed, done, onD
       {/* No file-type filter: Android greys out many CSV files because of a wrong type. */}
       <input ref={input} type="file" aria-label={L("RC list file", "RC सूची फ़ाइल")} style={{ display: "none" }} onChange={choose} />
       {has ? (
-        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <p style={{ fontSize: "15px", fontWeight: 700, color: "var(--nm-text)", lineHeight: 1.35 }}>
-              📂 {L("RC list", "RC सूची")}: {status?.total}
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+          <div style={{ gridColumn: "1 / -1" }}>
+            <p style={{ fontSize: "16px", fontWeight: 700, color: "var(--nm-text)", lineHeight: 1.35 }}>
+              <Icon name="file" size={18} /> {L("RC list", "RC सूची")}: {status?.total}
             </p>
             <p style={small}>{shortDate(status?.uploaded_at ?? "")} · {L("only on this phone", "सिर्फ इस फ़ोन में")}</p>
           </div>
-          <button onClick={() => input.current?.click()} disabled={busy} className="nm-btn-secondary" style={{ ...btn, padding: "9px 11px" }}>
+          <button onClick={() => input.current?.click()} disabled={busy} className="nm-btn-secondary" style={btn}>
             {busy ? L("Reading…", "पढ़ रहे हैं…") : L("New file", "नई फ़ाइल")}
           </button>
-          <button onClick={remove} disabled={busy} className="nm-btn-secondary" style={{ ...btn, padding: "9px 11px", color: "var(--nm-red)" }}>
+          <button onClick={remove} disabled={busy} className="nm-btn-secondary" style={{ ...btn, color: "var(--nm-red)" }}>
             {L("Remove", "हटाएं")}
           </button>
         </div>
       ) : (
         <>
           <button onClick={() => input.current?.click()} disabled={busy} className={needed ? "nm-btn-primary" : "nm-btn-secondary"}
-            style={{ ...btn, padding: "12px 8px", fontSize: needed ? "16px" : "15px" }}>
-            📂 {busy ? L("Reading…", "पढ़ रहे हैं…") : L("Upload RC list (Excel/CSV)", "RC सूची अपलोड करें (Excel/CSV)")}
+            style={{ ...btn, padding: "12px 6px" }}>
+            <Icon name="upload" /> {busy ? L("Reading…", "पढ़ रहे हैं…") : L("Upload RC list (Excel/CSV)", "RC सूची अपलोड करें (Excel/CSV)")}
           </button>
           {needed && (
             <p style={small}>
@@ -120,12 +121,12 @@ export default function RcListUpload({ fps, status, needed, notListed, done, onD
         </>
       )}
 
-      {error && <p role="alert" style={{ ...small, color: "var(--nm-red)" }}>❌ {error}</p>}
+      {error && <p role="alert" style={{ ...small, color: "var(--nm-red)" }}><Icon name="cross" size={17} /> {error}</p>}
 
       {done && (
         <div style={small} role="status">
           <p>
-            ✅ {done.file.rows.length} {L("RC numbers read", "RC नंबर पढ़े")}
+            <Icon name="check" size={17} color="var(--nm-mila-fg)" /> {done.file.rows.length} {L("RC numbers read", "RC नंबर पढ़े")}
             {done.file.duplicates > 0 && ` · ${done.file.duplicates} ${L("repeated, counted once", "दोहराए गए, एक बार गिने")}`}
             {` · ${L("list now has", "सूची में अब")} ${done.total}`}
           </p>
@@ -134,7 +135,7 @@ export default function RcListUpload({ fps, status, needed, notListed, done, onD
       )}
 
       {has && notListed.length > 0 && (
-        <div className="nm-flat" style={{ padding: "10px 12px", display: "flex", alignItems: "center", gap: "10px" }}>
+        <div style={{ borderTop: "1px solid var(--nm-line)", paddingTop: "10px", display: "flex", alignItems: "center", gap: "10px" }}>
           <p style={{ ...small, flex: 1 }}>
             {L(`${notListed.length} cards collected from you this month but are not in your list.`,
                `${notListed.length} कार्ड इस महीने आपसे राशन ले गए, पर आपकी सूची में नहीं हैं।`)}
@@ -149,7 +150,7 @@ export default function RcListUpload({ fps, status, needed, notListed, done, onD
       {asking && (
         <Sheet title={L("Save this RC list", "यह RC सूची सेव करें")} onClose={closeAsk}>
           <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-            <p style={{ ...small, fontSize: "15px" }}>
+            <p style={{ ...small, fontSize: "16px" }}>
               {L(`The file has ${asking.rows.length} RC numbers. Your saved list has ${status?.total}.`,
                  `फ़ाइल में ${asking.rows.length} RC नंबर हैं। आपकी सेव सूची में ${status?.total} हैं।`)}
             </p>
@@ -171,7 +172,7 @@ function BadRows({ bad, reason }: { bad: RcFile["bad"]; reason: Record<BadReason
   const L = useL()
   return (
     <div style={{ marginTop: "4px" }}>
-      <p>⚠ {L(`${bad.length} rows left out:`, `${bad.length} लाइनें छोड़ी गईं:`)}</p>
+      <p><Icon name="warn" size={17} /> {L(`${bad.length} rows left out:`, `${bad.length} लाइनें छोड़ी गईं:`)}</p>
       {bad.slice(0, MAX_BAD).map(b => (
         <p key={b.row} style={{ paddingLeft: "18px" }}>{L("Row", "लाइन")} {b.row}: {b.value} ({reason[b.why]})</p>
       ))}

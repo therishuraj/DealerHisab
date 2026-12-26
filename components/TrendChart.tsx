@@ -16,17 +16,17 @@ export default function TrendChart({ trends }: { trends: TrendPoint[] }) {
   const data = trends.map(p => ({ label: mShort(p.month, lang), count: p.distributed }))
   const missing = data.filter(d => d.count === null).map(d => d.label).join(", ")
   const axis = { stroke: "var(--nm-text-faint)", strokeWidth: 1.5 }
-  const note: React.CSSProperties = { fontSize: "13px", color: "var(--nm-text-faint)", marginTop: "2px" }
+  const note: React.CSSProperties = { fontSize: "14px", color: "var(--nm-text-faint)", marginTop: "2px" }
 
   return (
     <div className="nm-raised-sm" style={{ padding: "16px" }}>
-      <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--nm-text)" }}>
+      <h3 style={{ fontSize: "18px", fontWeight: 700, color: "var(--nm-text)" }}>
         {L("Cards each month", "हर महीने कितने कार्ड आए")}
       </h3>
       {running && <p style={note}>{L(`${mName(last.month, lang)} is still running`, `${mName(last.month, lang)} अभी चल रहा है`)}</p>}
       {missing && <p style={note}>{L(`ePoS did not give: ${missing}`, `ePoS से नहीं मिला: ${missing}`)}</p>}
       {data.length === 0 ? (
-        <div style={{ height: "160px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--nm-text-faint)", fontSize: "15px" }}>
+        <div style={{ height: "160px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--nm-text-faint)", fontSize: "16px" }}>
           {t.loading}
         </div>
       ) : (
@@ -43,7 +43,7 @@ export default function TrendChart({ trends }: { trends: TrendPoint[] }) {
                 <Tooltip formatter={(v: number) => [v, t.cardsLabel]} {...tooltipBox} />
                 <Line dataKey="count" type="monotone" stroke="var(--nm-accent)" strokeWidth={3} dot={{ r: 5, fill: "var(--nm-accent)", strokeWidth: 0 }} isAnimationActive={false}>
                   {/* the light edge keeps the number readable where the line passes behind it */}
-                  <LabelList dataKey="count" position="top" offset={11} {...barLabel} fontSize={15} stroke="var(--nm-bg)" strokeWidth={4} paintOrder="stroke" />
+                  <LabelList dataKey="count" position="top" offset={11} {...barLabel} fontSize={16} stroke="var(--nm-box)" strokeWidth={4} paintOrder="stroke" />
                 </Line>
               </LineChart>
             </ResponsiveContainer>

@@ -15,6 +15,7 @@ import { baseMonths } from "@/lib/prefs"
 import type { MasterStatus, PendingItem, PendingList } from "@/lib/types"
 import CardList, { Badge, shortDate } from "./CardList"
 import CsvButton from "./CsvButton"
+import Icon from "./Icon"
 import ListScroll from "./ListScroll"
 import OldNumbers from "./OldNumbers"
 import RcListUpload, { type UploadResult } from "./RcListUpload"
@@ -22,6 +23,7 @@ import ScanButton from "./ScanButton"
 import ScanStatus from "./ScanStatus"
 import { ContactIcons, PhoneEditor, WaIcon } from "./Contact"
 import RcSheet from "./RcSheet"
+import SearchBox from "./SearchBox"
 import Sheet from "./Sheet"
 
 
@@ -84,7 +86,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
 
   if (data === null) {
     return (
-      <p style={{ textAlign: "center", padding: "28px 0", color: "var(--nm-text-faint)", fontSize: "15px" }}>
+      <p style={{ textAlign: "center", padding: "28px 0", color: "var(--nm-text-faint)", fontSize: "16px" }}>
         {failed ? L("Could not load the Baaki list. Please try again after a while.", "बाकी सूची लोड नहीं हुई। थोड़ी देर बाद कोशिश करें।") : t.loading}
       </p>
     )
@@ -135,11 +137,10 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
       </div>
 
       <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
-        <input className="nm-input" type="search" placeholder={t.rcSearch} value={filter} onChange={e => setFilter(e.target.value)}
-          style={{ flex: 1, minWidth: 0, padding: "9px 12px" }} />
+        <SearchBox placeholder={t.rcSearch} value={filter} onChange={setFilter} />
         <CsvButton name={`${tab === "none" ? "baaki" : "dusri_dukaan"}_${fps_id}_${month}_${year}.csv`} lines={csvLines} disabled={!items.length} />
         <button onClick={shareList} disabled={!items.length} className="nm-btn-whatsapp" aria-label={L("Share this list on WhatsApp", "यह सूची WhatsApp पर भेजें")}
-          style={{ padding: "9px 12px", flexShrink: 0, opacity: items.length ? 1 : 0.5 }}><WaIcon size={21} /></button>
+          style={{ width: "46px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}><WaIcon size={23} /></button>
       </div>
 
       <ListScroll label={t.tabBaaki}>
@@ -147,7 +148,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
           {tab === "none" && upload}
           {tab === "none" && data.pending.length > 0 && <ScanButton fps={fps_id} month={month} year={year} again={data.checked} />}
           <ScanStatus fps={fps_id} month={month} year={year} checked={data.checked} onFound={changed} />
-          <p style={{ fontSize: "13px", color: "var(--nm-text-faint)", lineHeight: 1.5 }}>
+          <p style={{ fontSize: "14px", color: "var(--nm-text-faint)", lineHeight: 1.5 }}>
             {q ? `${filtered.length} ${L("found", "मिले")}` : tab === "none" ? from
               : L("These cards took ration at another shop", "इन कार्ड ने दूसरी दुकान से राशन ले लिया")}
             {" · "}{L("Tap a card for details", "विवरण के लिए कार्ड दबाएं")}
@@ -165,7 +166,7 @@ export default function BaakiList({ fps_id, month, year, shop, reloadKey, onChan
             n: i + 1,
             card: r.rc_number,
             sub: [name(r), tab === "elsewhere" && where(r)].filter(Boolean).join(" · "),
-            badge: r.partial ? <Badge>{L("Ration left", "अधूरा")}</Badge> : r.manual_conflict ? <Badge>⚠</Badge> : undefined,
+            badge: r.partial ? <Badge>{L("Ration left", "अधूरा")}</Badge> : r.manual_conflict ? <Badge><Icon name="warn" size={15} /></Badge> : undefined,
             scheme: r.scheme,
             actions: <ContactIcons phone={r.phone} rc={r.rc_number} name={r.member_name} month={month} year={year} shop={shop} onAdd={() => setAddFor(r)} />,
             onClick: () => setOpen(r),

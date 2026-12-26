@@ -3,13 +3,24 @@ package in.dealerhisab.app;
 import android.app.Activity;
 import android.content.ContentResolver;
 import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.database.Cursor;
+import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.view.View;
+import android.view.Window;
 import androidx.activity.result.ActivityResult;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -20,9 +31,66 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
-/** Used by lib/phone.ts: how the app was started, and saving a CSV on the phone. Needs no permission. */
+/** Used by lib/phone.ts: how the app was started, saving a CSV, and the colours of the phone's own strips. Needs no permission. */
 @CapacitorPlugin(name = "Phone")
 public class PhonePlugin extends Plugin {
+
+    // The last colours, kept for the next start so the strips are right before the page is loaded.
+    private static final String LOOK = "look";
+
+    @Override
+    public void load() {
+        colourStripsLater();
+    }
+
+    @Override
+    protected void handleOnConfigurationChanged(Configuration newConfig) {
+        super.handleOnConfigurationChanged(newConfig);
+        colourStripsLater(); // Capacitor's own SystemBars sets its colours again here
+    }
+
+    @PluginMethod
+    public void setStrips(PluginCall call) {
+        try {
+            look().edit()
+                .putInt("top", Color.parseColor(call.getString("top", "")))
+                .putInt("page", Color.parseColor(call.getString("page", "")))
+                .putBoolean("night", Boolean.TRUE.equals(call.getBoolean("night", false)))
+                .apply();
+        } catch (IllegalArgumentException e) {
+            call.reject("Not a colour", e);
+            return;
+        }
+        colourStripsLater();
+        call.resolve();
+    }
+
+    private SharedPreferences look() {
+        return getContext().getSharedPreferences(LOOK, Context.MODE_PRIVATE);
+    }
+
+    private void colourStripsLater() {
+        getActivity().getWindow().getDecorView().post(this::colourStrips);
+    }
+
+    @SuppressWarnings("deprecation") // setStatusBarColor: still needed before Android 15
+    private void colourStrips() {
+        int top = look().getInt("top", Color.parseColor("#0a5163"));
+        int page = look().getInt("page", Color.parseColor("#faf6ee"));
+        boolean night = look().getBoolean("night", false);
+        Window window = getActivity().getWindow();
+        View decor = window.getDecorView();
+        window.setStatusBarColor(top);
+        // Android 7 cannot show dark buttons on a light strip, so its bottom strip stays black.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) window.setNavigationBarColor(page);
+        // From Android 15 the strips are see-through: what shows is the window behind the page.
+        LayerDrawable behind = new LayerDrawable(new Drawable[] { new ColorDrawable(top), new ColorDrawable(page) });
+        behind.setLayerInset(1, 0, decor.getHeight() / 2, 0, 0);
+        decor.setBackground(behind);
+        WindowInsetsControllerCompat icons = WindowCompat.getInsetsController(window, decor);
+        icons.setAppearanceLightStatusBars(false);
+        icons.setAppearanceLightNavigationBars(!night);
+    }
 
     @PluginMethod
     public void startInfo(PluginCall call) {

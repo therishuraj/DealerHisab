@@ -8,9 +8,9 @@ import { mName } from "@/lib/i18n"
 import { useL } from "@/lib/tr"
 import { barLabel, ChartLabels, tooltipBox } from "./chart"
 
-const PER_DAY = 27   // px at least, enough for a 3-digit number
+const PER_DAY = 29   // px at least, enough for a 3-digit number
 
-export default function DayWiseChart({ data, month, year }: { data: { date: string; count: number }[]; month: number; year: number }) {
+export default function DayWiseChart({ data, month }: { data: { date: string; count: number }[]; month: number }) {
   const { lang, t } = useLang()
   const L = useL()
   const box = useRef<HTMLDivElement>(null)
@@ -29,12 +29,12 @@ export default function DayWiseChart({ data, month, year }: { data: { date: stri
 
   return (
     <div className="nm-raised-sm" style={{ padding: "16px" }}>
-      <h3 style={{ fontSize: "16px", fontWeight: 700, color: "var(--nm-text)" }}>
-        {L("Cards each day", "हर दिन कितने कार्ड आए")} — {mName(month, lang)} {year}
+      <h3 style={{ fontSize: "18px", fontWeight: 700, color: "var(--nm-text)" }}>
+        {L("Cards each day", "हर दिन कितने कार्ड आए")} — {mName(month, lang)}
       </h3>
-      {slides && <p style={{ fontSize: "13px", color: "var(--nm-text-faint)", marginTop: "2px" }}>{L("Slide right to see earlier days", "पहले के दिन देखने के लिए दाईं ओर खिसकाएं")}</p>}
+      {slides && <p style={{ fontSize: "14px", color: "var(--nm-text-faint)", marginTop: "2px" }}>{L("Slide right to see earlier days", "पहले के दिन देखने के लिए दाईं ओर खिसकाएं")}</p>}
       {days.length === 0 ? (
-        <div style={{ height: "160px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--nm-text-faint)", fontSize: "15px" }}>
+        <div style={{ height: "160px", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--nm-text-faint)", fontSize: "16px" }}>
           {t.noDataMonth}
         </div>
       ) : (
@@ -44,7 +44,7 @@ export default function DayWiseChart({ data, month, year }: { data: { date: stri
             <div style={{ minWidth: `${days.length * perDay}px`, height: "190px" }}>
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={days} margin={{ top: 22, right: 0, bottom: 0, left: 0 }}>
-                  <XAxis dataKey="day" interval={0} height={24} tick={{ fontSize: 13, fill: "var(--nm-text-muted)" }} axisLine={{ stroke: "var(--nm-line)" }} tickLine={false} />
+                  <XAxis dataKey="day" interval={0} height={24} tick={{ fontSize: 14, fill: "var(--nm-text-muted)" }} axisLine={{ stroke: "var(--nm-line)" }} tickLine={false} />
                   <YAxis hide domain={[0, "dataMax"]} />
                   <Tooltip cursor={{ fill: "var(--nm-tab-bg)" }} formatter={(v: number) => [v, t.cardsLabel]} labelFormatter={l => `${l} ${mName(month, lang)}`} {...tooltipBox} />
                   <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false}>

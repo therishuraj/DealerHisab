@@ -4,10 +4,12 @@
 
 /* ── Colours (day, then night). Every text/background pair is at least 4.5 : 1. ── */
 :root {
-  --nm-bg:           #faf6ee;
-  --nm-shadow-dark:  #c2c5c9;
-  --nm-shadow-light: #ffffff;
-  --nm-edge:         transparent;   /* thin line around boxes; only needed at night */
+  --nm-bg:           #faf6ee;       /* the page */
+  --nm-box:          #ffffff;       /* boxes on the page */
+  --nm-edge:         #ebe6da;       /* thin line around boxes */
+  --nm-lift-box:     0 1px 3px rgba(16, 28, 48, 0.09);    /* boxes: a very soft shadow */
+  --nm-lift-btn:     0 3px 7px rgba(16, 28, 48, 0.20);    /* buttons: clearly raised */
+  --nm-btn-edge:     #cfcabd;       /* lower edge of light buttons and of tiles you can tap */
   --nm-line:         #d7d7d7;
   --nm-field:        #6c8da0;       /* line around boxes you type in */
   --nm-text:         #101c30;
@@ -42,9 +44,11 @@
 
 html.dark {
   --nm-bg:           #191612;
-  --nm-shadow-dark:  rgba(0, 0, 0, 0.6);
-  --nm-shadow-light: rgba(255, 255, 255, 0.05);
-  --nm-edge:         #302d2a;
+  --nm-box:          #24211c;
+  --nm-edge:         #36322d;
+  --nm-lift-box:     0 1px 3px rgba(0, 0, 0, 0.35);
+  --nm-lift-btn:     0 3px 7px rgba(0, 0, 0, 0.5);
+  --nm-btn-edge:     #4d4841;
   --nm-line:         #3e3b38;
   --nm-field:        #7a7876;
   --nm-text:         #f2f0ea;
@@ -84,33 +88,30 @@ html.dark {
 }
 
 @layer components {
-  /* ── Boxes ────────────────────────────────────────── */
+  /* ── Three levels: list rows are flat, boxes have a very soft shadow, buttons are raised ── */
   .nm-surface {
     background: var(--nm-bg);
   }
-  .nm-raised, .nm-raised-lg, .nm-raised-sm, .nm-flat {
+  .nm-row {
+    border-bottom: 1px solid var(--nm-line);
+  }
+  .nm-row[role="button"]:active { background: var(--nm-tab-bg); }
+  .nm-raised, .nm-raised-lg, .nm-raised-sm {
+    background: var(--nm-box);
+    border: 1px solid var(--nm-edge);
+    border-radius: 14px;
+    box-shadow: var(--nm-lift-box);
+  }
+  .nm-raised-lg { border-radius: 20px; }
+  /* a part inside a box: no shadow, only a line */
+  .nm-flat {
     background: var(--nm-bg);
     border: 1px solid var(--nm-edge);
-  }
-  .nm-raised {
-    box-shadow: 5px 5px 11px var(--nm-shadow-dark), -5px -5px 11px var(--nm-shadow-light);
-    border-radius: 16px;
-  }
-  .nm-raised-lg {
-    box-shadow: 8px 8px 20px var(--nm-shadow-dark), -8px -8px 20px var(--nm-shadow-light);
-    border-radius: 24px;
-  }
-  .nm-raised-sm {
-    box-shadow: 4px 4px 9px var(--nm-shadow-dark), -4px -4px 9px var(--nm-shadow-light);
-    border-radius: 14px;
+    border-radius: 11px;
   }
   .nm-pressed {
-    background: var(--nm-bg);
-    box-shadow: inset 3px 3px 7px var(--nm-shadow-dark), inset -3px -3px 7px var(--nm-shadow-light);
-    border-radius: 12px;
-  }
-  .nm-flat {
-    box-shadow: 2px 2px 5px var(--nm-shadow-dark), -2px -2px 5px var(--nm-shadow-light);
+    background: var(--nm-tab-bg);
+    border: 1px solid var(--nm-accent);
     border-radius: 11px;
   }
 
@@ -121,50 +122,77 @@ html.dark {
     border-radius: 14px;
     padding: 14px;
     text-align: left;
-    background: var(--nm-tab-bg);
+    background: var(--nm-box);
+    border: 1px solid var(--nm-edge);
+    box-shadow: var(--nm-lift-box);
     color: var(--nm-text);
   }
-  .nm-tile-mila  { background: var(--nm-mila-bg);  color: var(--nm-mila-fg); }
-  .nm-tile-baaki { background: var(--nm-baaki-bg); color: var(--nm-baaki-fg); }
-  .nm-tile-shop  { background: var(--nm-shop-bg);  color: var(--nm-shop-fg); }
+  .nm-tile-mila  { background: var(--nm-mila-bg);  color: var(--nm-mila-fg);  border-color: transparent; }
+  .nm-tile-baaki { background: var(--nm-baaki-bg); color: var(--nm-baaki-fg); border-color: transparent; }
+  .nm-tile-shop  { background: var(--nm-shop-bg);  color: var(--nm-shop-fg);  border-color: transparent; }
 
-  /* ── Buttons ──────────────────────────────────────── */
+  /* a box, tile or picture button that opens something: raised like a button */
+  .nm-tap {
+    box-shadow: 0 2px 0 var(--nm-btn-edge), var(--nm-lift-btn);
+    transition: transform 0.1s;
+  }
+  .nm-tap:active { transform: translateY(2px); box-shadow: none; }
+
+  /* ── Buttons: raised, and at least 44px high for a thumb ── */
   .nm-btn-primary, .nm-btn-secondary, .nm-btn-whatsapp, .nm-btn-danger {
+    min-height: 44px;
     border-radius: 12px;
     font-weight: 700;
     transition: transform 0.1s, opacity 0.15s;
   }
-  .nm-btn-primary:active:not(:disabled), .nm-btn-secondary:active:not(:disabled),
-  .nm-btn-whatsapp:active:not(:disabled), .nm-btn-danger:active:not(:disabled) {
-    transform: scale(0.98);
-  }
   .nm-btn-primary {
     background: var(--nm-btn);
     color: white;
-  }
-  .nm-btn-primary:disabled, .nm-btn-danger:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+    box-shadow: 0 2px 0 #0b4d23, var(--nm-lift-btn);
   }
   .nm-btn-secondary {
-    background: var(--nm-bg);
-    border: 1px solid var(--nm-edge);
-    box-shadow: 3px 3px 7px var(--nm-shadow-dark), -3px -3px 7px var(--nm-shadow-light);
+    background: var(--nm-box);
+    border: 1px solid var(--nm-btn-edge);
+    box-shadow: 0 2px 0 var(--nm-btn-edge), var(--nm-lift-btn);
     color: var(--nm-text);
     font-weight: 600;
   }
   .nm-btn-whatsapp {
     background: var(--nm-wa-bg);
     color: var(--nm-wa-fg);
+    box-shadow: 0 2px 0 var(--nm-btn-edge), var(--nm-lift-btn);
   }
   .nm-btn-danger {
     background: #b91c1c;
     color: white;
+    box-shadow: 0 2px 0 #7a1010, var(--nm-lift-btn);
+  }
+  .nm-btn-primary:active, .nm-btn-secondary:active, .nm-btn-whatsapp:active, .nm-btn-danger:active {
+    transform: translateY(2px);
+    box-shadow: none;
+  }
+  .nm-btn-primary:disabled, .nm-btn-secondary:disabled, .nm-btn-whatsapp:disabled, .nm-btn-danger:disabled {
+    opacity: 0.5;
+    box-shadow: none;
+    transform: none;
+    cursor: not-allowed;
+  }
+
+  /* a small action written as a link */
+  .nm-link {
+    min-height: 44px;
+    padding: 0 8px;
+    margin: 0 -8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--nm-accent);
+    text-decoration: underline;
+    white-space: nowrap;
   }
 
   /* ── Box to type in ───────────────────────────────── */
   .nm-input {
-    background: var(--nm-bg);
+    background: var(--nm-box);
     border: 1.5px solid var(--nm-field);
     border-radius: 12px;
     outline: none;
@@ -239,6 +267,7 @@ html.dark {
     display: flex;
     gap: 4px;
   }
+  .nm-tab-active, .nm-tab-inactive { min-height: 44px; }
   .nm-tab-active {
     background: #0e6f86;
     border-radius: 9px;
@@ -272,9 +301,10 @@ html.dark {
 
   /* ── Labels ───────────────────────────────────────── */
   .nm-badge-green, .nm-badge-orange {
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
-    padding: 2px 8px;
+    padding: 1px 8px;
+    white-space: nowrap;
     border-radius: 20px;
     display: inline-flex;
     align-items: center;
@@ -285,3 +315,6 @@ html.dark {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+/* The loading picture waits a moment: saved data is usually there sooner. */
+.nm-late { animation: nm-late 0.2s 0.5s both; }
+@keyframes nm-late { from { opacity: 0; } }

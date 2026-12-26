@@ -1,5 +1,6 @@
 "use client"
 import { createContext, useContext, useEffect, useState } from "react"
+import { colourPhoneStrips } from "./phone"
 
 type DarkModeContextType = {
   isDark: boolean
@@ -17,15 +18,15 @@ export function DarkModeProvider({ children }: { children: React.ReactNode }) {
     const initial = saved !== null ? saved === "1" : prefersDark
     setIsDark(initial)
     document.documentElement.classList.toggle("dark", initial)
+    colourPhoneStrips(initial)
   }, [])
 
   function toggleDark() {
-    setIsDark(prev => {
-      const next = !prev
-      document.documentElement.classList.toggle("dark", next)
-      localStorage.setItem("dealerhisab_dark", next ? "1" : "0")
-      return next
-    })
+    const next = !isDark
+    setIsDark(next)
+    document.documentElement.classList.toggle("dark", next)
+    localStorage.setItem("dealerhisab_dark", next ? "1" : "0")
+    colourPhoneStrips(next)
   }
 
   return (

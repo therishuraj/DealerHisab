@@ -12,6 +12,7 @@ import CardList, { Badge, shortDate } from "./CardList"
 import CsvButton from "./CsvButton"
 import ListScroll from "./ListScroll"
 import RcSheet from "./RcSheet"
+import SearchBox from "./SearchBox"
 
 interface Props { fps_id: string; month: number; year: number; shop: string; reloadKey?: unknown }
 
@@ -24,11 +25,13 @@ export default function DistributedList({ fps_id, month, year, shop, reloadKey }
   const [open, setOpen] = useState<TxRow | null>(null)
   const [tick, setTick] = useState(0)
 
+  useEffect(() => { setRows(null) }, [fps_id, month, year])
   useEffect(() => {
-    setRows(null)
+    let stop = false
     fetchDistributed(fps_id, month, year)
-      .then(setRows)
-      .catch(e => { log.error("mila", "Could not load Mila list", e); setRows([]) })
+      .then(r => { if (!stop) setRows(r) })
+      .catch(e => { log.error("mila", "Could not load Mila list", e); if (!stop) setRows(old => old ?? []) })
+    return () => { stop = true }
   }, [fps_id, month, year, reloadKey])
   useEffect(() => {
     fetchPartial(fps_id, month, year).then(setPartial).catch(e => log.warn("mila", "Saved card details not read", e))
@@ -46,18 +49,17 @@ export default function DistributedList({ fps_id, month, year, shop, reloadKey }
     return out
   }
 
-  if (rows === null) return <p style={{ textAlign: "center", padding: "32px 0", color: "var(--nm-text-faint)", fontSize: "15px" }}>{t.loading}</p>
+  if (rows === null) return <p style={{ textAlign: "center", padding: "32px 0", color: "var(--nm-text-faint)", fontSize: "16px" }}>{t.loading}</p>
 
   return (
     <>
       <div style={{ display: "flex", gap: "8px", marginBottom: "10px" }}>
-        <input type="search" placeholder={t.cardSearch} value={filter} onChange={e => setFilter(e.target.value)}
-          className="nm-input" inputMode="numeric" style={{ flex: 1, minWidth: 0, padding: "9px 12px" }} />
+        <SearchBox placeholder={t.cardSearch} value={filter} onChange={setFilter} numeric />
         <CsvButton name={`mila_${fps_id}_${month}_${year}.csv`} lines={csvLines} disabled={!rows.length} />
       </div>
 
       <ListScroll label={t.tabMila}>
-        <p style={{ fontSize: "13px", color: "var(--nm-text-faint)", marginBottom: "8px" }}>
+        <p style={{ fontSize: "14px", color: "var(--nm-text-faint)", marginBottom: "8px" }}>
           {q
             ? `${filtered.length} ${L("found", "मिले")}`
             : `${rows.length} ${L("cards", "कार्ड")} · ${txnCount(rows)} ${L("transactions", "लेन-देन")}`}

@@ -246,7 +246,24 @@ export function loadSummary(fps: string, month: number, year: number, mode: Load
   })
 }
 
-/** The 🔄 Refresh button: fetch the month again. Returns the number of Mila cards. */
+/**
+ * Show a month's saved copy at once: every screen then reads that copy, marked
+ * "updating", until refreshMonth() has brought the new one. False when nothing
+ * is saved, or when the month was already fetched since the app was opened.
+ */
+export async function openSavedMonth(fps: string, month: number, year: number): Promise<boolean> {
+  checkMonth(month, year)
+  const [tx, sum] = [`tx|${fps}|${year}|${month}`, `sum|${fps}|${year}|${month}`]
+  const saved = session.has(tx) ? undefined : await store.getTx(fps, month, year)
+  if (saved && !session.has(tx)) {
+    const f: Freshness = { status: "updating", fetched_at: saved.fetched_at }
+    session.set(tx, f)
+    if (!session.has(sum)) session.set(sum, f)
+  }
+  return session.get(tx)?.status === "updating"
+}
+
+/** The Refresh button: fetch the month again. Returns the number of Mila cards. */
 export async function refreshMonth(fps: string, month: number, year: number): Promise<number> {
   const d = await loadMonth(fps, month, year, "force")
   await loadSummary(fps, month, year, "force")
